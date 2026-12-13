@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
+import { LandingSection } from "@/components/landing/landing-section";
 import { landingContentByLanguage } from "@/components/landing/landing-content";
 import { useLanguage } from "@/lib/i18n/language-context";
 
@@ -16,6 +16,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
  * Images come from landing-content config (admin CMS later);
  * current files are brand-designed placeholders, no stock photos.
  * This replaced the old text carousel — one slider only, no duplicate.
+ * No visible text above the slider (user, 2026-12-13): images only.
  */
 export function SliderSection() {
   const { language } = useLanguage();
@@ -23,12 +24,11 @@ export function SliderSection() {
   const track = [...slider.images, ...slider.images];
 
   return (
-    <LandingSection sectionKey="slider" className="overflow-hidden py-10 sm:py-14">
-      <SectionHeading {...slider.heading} />
+    <LandingSection sectionKey="slider" className="overflow-hidden py-8 sm:py-10">
       <div
         role="region"
         aria-label={slider.ariaLabel}
-        className="group relative mt-8 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+        className="group relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
       >
         <div className="animate-marquee flex w-max gap-4 pr-4 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] group-active:[animation-play-state:paused]">
           {track.map((image, index) => {

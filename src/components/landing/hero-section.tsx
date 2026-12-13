@@ -61,7 +61,9 @@ export function HeroSection() {
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600">{hero.subtitle}</p>
           <ProductSearchBar className="mt-7 max-w-xl" />
-          <div className="mt-6">
+          {/* Mobile/stacked view: CTA button centered (user,
+              2026-12-13); desktop two-column keeps it left-aligned. */}
+          <div className="mt-6 flex justify-center lg:justify-start">
             <JoinCta cta={hero.cta} ctaLoggedIn={hero.ctaLoggedIn} />
           </div>
         </div>

@@ -3,7 +3,6 @@
 import Image from "next/image";
 
 import type { AudienceSectionCopy } from "@/components/landing/landing-content";
-import { JoinCta } from "@/components/landing/join-cta";
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
 import type { LandingSectionKey } from "@/lib/config/section-theme";
 import { cn } from "@/lib/utils/cn";
@@ -13,9 +12,8 @@ import { cn } from "@/lib/utils/cn";
  * with alternating image/content sides (user design, 2026-12-13):
  * image and content columns are equal height on desktop (image
  * fills its column), benefits are a plain text list — no cards,
- * no icons (user feedback, 2026-12-13). Copy/image from
- * landing-content (admin CMS later); CTA follows the hero
- * login/dashboard rule via the shared JoinCta.
+ * no icons, and no CTA button in these sections (user feedback,
+ * 2026-12-13). Copy/image from landing-content (admin CMS later).
  */
 export function AudienceSection({
   id,
@@ -65,9 +63,6 @@ export function AudienceSection({
               </li>
             ))}
           </ul>
-          <div className="mt-8">
-            <JoinCta cta={content.cta} ctaLoggedIn={content.ctaLoggedIn} />
-          </div>
         </div>
       </div>
     </LandingSection>

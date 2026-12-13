@@ -37,7 +37,6 @@ export type HeroStatIcon = "store" | "market" | "grid" | "box";
 export type HeroStatKey = "totalBusinesses" | "totalMarkets" | "totalCategories" | "totalProducts";
 
 interface SectionHeadingCopy {
-  eyebrow: string;
   title: string;
   description: string;
 }
@@ -57,8 +56,6 @@ export interface AudienceSectionCopy {
   image: string;
   imageAlt: string;
   items: Array<{ icon: LandingFeatureIcon; title: string; description: string }>;
-  cta: { label: string; href: string };
-  ctaLoggedIn: { label: string; href: string };
 }
 
 export interface LandingContent {
@@ -118,7 +115,6 @@ export interface LandingContent {
    * placeholders — no stock photos, no fake business claims.
    */
   slider: {
-    heading: SectionHeadingCopy;
     ariaLabel: string;
     images: Array<{ src: string; alt: string; href: string }>;
   };
@@ -215,12 +211,6 @@ const bnContent: LandingContent = {
     backgroundImage: "/images/hero-background.svg",
   },
   slider: {
-    heading: {
-      eyebrow: "কেন বেচাকেনা",
-      title: "ক্রেতার সুবিধা, ব্যবসায়ীর নিশ্চিন্তি",
-      description:
-        "একই প্ল্যাটফর্মে দুই পক্ষেরই লাভ — ক্রেতা সহজে কিনবেন, ব্যবসায়ী সহজে বিক্রি আর হিসাব সামলাবেন।",
-    },
     ariaLabel: "বেচাকেনার ছবির স্লাইডার",
     images: [
       { src: "/images/slider-cart.svg", alt: "কেনাকাটার ঝুড়ির ছবি", href: routes.search },
@@ -233,7 +223,6 @@ const bnContent: LandingContent = {
   },
   customer: {
     heading: {
-      eyebrow: "ক্রেতাদের জন্য",
       title: "কাছের ব্যবসা, ঘরে বসেই কেনাকাটা",
       description:
         "পাড়ার পরিচিত ব্যবসা থেকে মার্কেটের পছন্দের পণ্য — খুঁজুন, অর্ডার করুন, আর নিজের বাকির হিসাব নিজেই দেখুন।",
@@ -272,12 +261,9 @@ const bnContent: LandingContent = {
         description: "অর্ডারের অবস্থা আর ব্যবসায়ীর বার্তা নোটিফিকেশনে পেয়ে যান।",
       },
     ],
-    cta: { label: "আজই যোগ দিন", href: routes.auth.login },
-    ctaLoggedIn: { label: "ড্যাশবোর্ড", href: routes.dashboard },
   },
   business: {
     heading: {
-      eyebrow: "ব্যবসায়ীদের জন্য",
       title: "আমার নিজের ব্যবসা",
       description:
         "নিজের ব্যবসা অনলাইনে তুলুন, বিক্রি বাড়ান, আর স্টক-বাকি-হিসাব সব এক জায়গা থেকে সামলান — খাতার ঝামেলা ছাড়াই।",
@@ -316,12 +302,9 @@ const bnContent: LandingContent = {
         description: "বিক্রি, খরচ আর লাভ এক নজরে; নেট না থাকলেও এন্ট্রি চলবে, পরে সিঙ্ক হবে।",
       },
     ],
-    cta: { label: "আজই যোগ দিন", href: routes.auth.login },
-    ctaLoggedIn: { label: "ড্যাশবোর্ড", href: routes.dashboard },
   },
   market: {
     heading: {
-      eyebrow: "মার্কেট",
       title: "আপনার এলাকার সব ব্যবসা, এক মার্কেটে",
       description:
         "পাড়ার মুদি ব্যবসা থেকে পোশাকের বড় মার্কেট — ক্রেতা খুঁজে পাবেন পছন্দের ব্যবসা, ব্যবসায়ী পাবেন নতুন ক্রেতা।",
@@ -334,7 +317,6 @@ const bnContent: LandingContent = {
   },
   about: {
     heading: {
-      eyebrow: "আমাদের সম্পর্কে",
       title: "পাড়ার ব্যবসা থেকে বড় মার্কেট — সবার জন্য",
       description:
         "বেচাকেনা তৈরি হচ্ছে বাংলাদেশের প্রতিদিনের কেনাবেচার কথা ভেবে — যাতে ক্রেতা আস্থা নিয়ে কিনতে পারেন, আর ছোট ব্যবসাও অনলাইনে বিক্রি করে হিসাব রাখতে পারে নিশ্চিন্তে।",
@@ -371,7 +353,6 @@ const bnContent: LandingContent = {
   },
   pricing: {
     heading: {
-      eyebrow: "প্যাকেজ",
       title: "ছোট ব্যবসার জন্যও মানানসই প্যাকেজ",
       description:
         "পাড়ার ছোট ব্যবসা থেকে বড় মার্কেট — যার যেমন দরকার, তেমন প্যাকেজই আসছে, লুকানো খরচ ছাড়া।",
@@ -384,7 +365,6 @@ const bnContent: LandingContent = {
   },
   contact: {
     heading: {
-      eyebrow: "যোগাযোগ",
       title: "কথা বলুন, আমরা শুনছি",
       description: "ক্রেতা হিসেবে প্রশ্ন হোক বা ব্যবসা শুরু করার পরামর্শ — আমাদের টিম দুই পক্ষের পাশেই আছে।",
     },
@@ -439,12 +419,6 @@ const enContent: LandingContent = {
     backgroundImage: "/images/hero-background.svg",
   },
   slider: {
-    heading: {
-      eyebrow: "Why BechaKena",
-      title: "Easy for buyers, reassuring for businesses",
-      description:
-        "Both sides win on one platform — buyers shop with ease, business owners sell and keep accounts with ease.",
-    },
     ariaLabel: "BechaKena image slider",
     images: [
       { src: "/images/slider-cart.svg", alt: "Shopping basket illustration", href: routes.search },
@@ -457,7 +431,6 @@ const enContent: LandingContent = {
   },
   customer: {
     heading: {
-      eyebrow: "For customers",
       title: "Nearby businesses, shopping from home",
       description:
         "From your familiar neighbourhood business to favourite market finds — search, order, and see your own credit account yourself.",
@@ -496,12 +469,9 @@ const enContent: LandingContent = {
         description: "Order updates and messages from the business arrive as notifications.",
       },
     ],
-    cta: { label: "Join today", href: routes.auth.login },
-    ctaLoggedIn: { label: "Dashboard", href: routes.dashboard },
   },
   business: {
     heading: {
-      eyebrow: "For business owners",
       title: "My Own Business",
       description:
         "Take your own business online, grow your sales, and manage stock, credit and accounts from one place — without the ledger hassle.",
@@ -540,12 +510,9 @@ const enContent: LandingContent = {
         description: "Sales, expenses and profit at a glance; entries work offline and sync later.",
       },
     ],
-    cta: { label: "Join today", href: routes.auth.login },
-    ctaLoggedIn: { label: "Dashboard", href: routes.dashboard },
   },
   market: {
     heading: {
-      eyebrow: "Market",
       title: "Every business in your area, one market",
       description:
         "From neighbourhood grocery businesses to big clothing markets — buyers find businesses they love, businesses find new buyers.",
@@ -558,7 +525,6 @@ const enContent: LandingContent = {
   },
   about: {
     heading: {
-      eyebrow: "About us",
       title: "From neighbourhood businesses to big markets",
       description:
         "BechaKena is being built around everyday buying and selling in Bangladesh — so buyers can shop with confidence, and even a small business can sell online and keep accounts without worry.",
@@ -595,7 +561,6 @@ const enContent: LandingContent = {
   },
   pricing: {
     heading: {
-      eyebrow: "Packages",
       title: "Packages that fit small businesses too",
       description:
         "From a small neighbourhood business to a big market — packages shaped to your needs, with no hidden costs.",
@@ -608,7 +573,6 @@ const enContent: LandingContent = {
   },
   contact: {
     heading: {
-      eyebrow: "Contact",
       title: "Talk to us, we are listening",
       description:
         "A buyer's question or advice on starting your business — our team is here for both sides.",

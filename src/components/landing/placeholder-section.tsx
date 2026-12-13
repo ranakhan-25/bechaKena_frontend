@@ -23,7 +23,7 @@ export function PlaceholderSection({
   sectionKey: LandingSectionKey;
   backgroundColor?: string;
   className?: string;
-  heading: { eyebrow: string; title: string; description: string };
+  heading: { title: string; description: string };
   placeholderTitle: string;
   placeholderDescription: string;
   cta: { label: string; href: string };

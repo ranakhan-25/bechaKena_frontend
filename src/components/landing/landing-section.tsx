@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { sectionBackground, type LandingSectionKey } from "@/lib/config/section-theme";
 import { cn } from "@/lib/utils/cn";
 
@@ -35,21 +34,22 @@ export function LandingSection({
   );
 }
 
+/**
+ * Section title + description only — no small badge/kicker text
+ * above titles in any section (user rule, 2026-12-13).
+ */
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   align = "center",
 }: {
-  eyebrow: string;
   title: string;
   description?: string;
   align?: "center" | "left";
 }) {
   return (
     <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
-      <Badge className="bg-emerald-100 text-emerald-900">{eyebrow}</Badge>
-      <h2 className="bk-title mt-4 pb-1 text-3xl font-extrabold leading-snug sm:text-4xl">
+      <h2 className="bk-title pb-1 text-3xl font-extrabold leading-snug sm:text-4xl">
         {title}
       </h2>
       {description ? (
