@@ -32,7 +32,7 @@ export function SliderSection() {
   }, [paused, slides.length]);
 
   return (
-    <LandingSection className="bg-white">
+    <LandingSection sectionKey="slider">
       <SectionHeading {...slider.heading} />
       <div
         className="relative mt-10 overflow-hidden rounded-2xl shadow-lg shadow-emerald-900/10"
@@ -76,7 +76,7 @@ export function SliderSection() {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-24 right-32 h-64 w-64 rounded-full bg-black/10"
+                className="pointer-events-none absolute -bottom-24 right-32 h-64 w-64 rounded-full bg-white/25"
               />
               <div className="relative max-w-2xl">
                 <h3 className="text-2xl font-bold sm:text-3xl">{slide.title}</h3>

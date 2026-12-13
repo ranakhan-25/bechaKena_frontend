@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 
+import { AuthProvider } from "@/lib/auth/auth-context";
+
 import { QueryProvider } from "./query-provider";
 
 /**
@@ -9,5 +11,9 @@ import { QueryProvider } from "./query-provider";
  * offline sync, realtime socket). Add new providers here only.
  */
 export function AppProviders({ children }: { children: ReactNode }) {
-  return <QueryProvider>{children}</QueryProvider>;
+  return (
+    <QueryProvider>
+      <AuthProvider>{children}</AuthProvider>
+    </QueryProvider>
+  );
 }

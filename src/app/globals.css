@@ -1,11 +1,43 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  /* Hind Siliguri covers Bangla + Latin, so mixed Bangla/English text
+     (brand, bKash/Nagad, numbers) renders in one coordinated face. */
+  --font-sans: var(--font-bengali), "Noto Sans Bengali", ui-sans-serif,
+    system-ui, sans-serif;
 }
 
 body {
   font-family: var(--font-sans);
+  /* Bangla typography: generous line-height so conjuncts/matras never clip. */
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  /* No negative tracking on Bangla headings — it breaks glyph joins. */
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* BechaKena signature pattern: soft dot grid (light backgrounds only). */
+.bg-bk-dots {
+  background-image: radial-gradient(circle, rgb(4 120 87 / 0.14) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+/* BechaKena signature shape: market arch window. */
+.bk-arch {
+  border-radius: 999px 999px 1rem 1rem;
 }
 
 html {

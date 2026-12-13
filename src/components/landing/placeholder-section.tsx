@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
 import { buttonClassName } from "@/components/ui/button";
+import type { LandingSectionKey } from "@/lib/config/section-theme";
 
 /**
  * Honest empty-state block for sections whose real data does not exist
@@ -11,6 +12,8 @@ import { buttonClassName } from "@/components/ui/button";
  */
 export function PlaceholderSection({
   id,
+  sectionKey,
+  backgroundColor,
   className,
   heading,
   placeholderTitle,
@@ -18,6 +21,8 @@ export function PlaceholderSection({
   cta,
 }: {
   id: string;
+  sectionKey: LandingSectionKey;
+  backgroundColor?: string;
   className?: string;
   heading: { eyebrow: string; title: string; description: string };
   placeholderTitle: string;
@@ -25,7 +30,7 @@ export function PlaceholderSection({
   cta: { label: string; href: string };
 }) {
   return (
-    <LandingSection id={id} className={className}>
+    <LandingSection id={id} sectionKey={sectionKey} backgroundColor={backgroundColor} className={className}>
       <SectionHeading {...heading} />
       <div className="mx-auto mt-10 max-w-2xl rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-6 py-12 text-center">
         <span

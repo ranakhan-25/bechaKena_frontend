@@ -18,7 +18,7 @@ export function ContentSection() {
   const { features } = landingContent;
 
   return (
-    <LandingSection id="features" className="bg-[#fbf8f1]">
+    <LandingSection id="features" sectionKey="features">
       <SectionHeading {...features.heading} />
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {features.items.map((item) => (

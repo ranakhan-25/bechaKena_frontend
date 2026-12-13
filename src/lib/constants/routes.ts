@@ -4,6 +4,8 @@
  */
 export const routes = {
   home: "/",
+  notifications: "/notifications",
+  settings: "/settings",
   auth: {
     login: "/login",
     register: "/register",

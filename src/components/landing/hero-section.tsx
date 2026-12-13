@@ -5,13 +5,18 @@ import { landingContent } from "@/components/landing/landing-content";
 import { Badge } from "@/components/ui/badge";
 import { buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { sectionBackground } from "@/lib/config/section-theme";
 import { cn } from "@/lib/utils/cn";
 
 export function HeroSection() {
   const { hero } = landingContent;
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50 via-[#fbf8f1] to-stone-50">
+    <section
+      className="relative overflow-hidden"
+      style={{ background: sectionBackground("hero") }}
+    >
+      <div aria-hidden="true" className="bg-bk-dots pointer-events-none absolute inset-0 opacity-60" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-emerald-200/40 blur-3xl"
@@ -28,7 +33,7 @@ export function HeroSection() {
       >
         <div className="animate-fade-up">
           <Badge className="bg-emerald-100 px-3 py-1 text-sm text-emerald-900">{hero.badge}</Badge>
-          <h1 className="mt-5 text-4xl font-bold leading-tight tracking-tight text-stone-900 sm:text-5xl">
+          <h1 className="mt-5 text-4xl font-bold leading-snug text-stone-900 sm:text-5xl">
             {hero.title}
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600">{hero.description}</p>

@@ -8,7 +8,7 @@ export function AboutSection() {
   const { about } = landingContent;
 
   return (
-    <LandingSection id="about" className="bg-gradient-to-b from-emerald-50/70 to-stone-50">
+    <LandingSection id="about" sectionKey="about">
       <SectionHeading {...about.heading} />
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {about.points.map((point) => (
