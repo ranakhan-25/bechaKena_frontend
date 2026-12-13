@@ -13,13 +13,73 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Navbar profile menu (logged-in state): avatar + name button, gradient-
- * highlighted dropdown (user rule, 2026-12-13) with প্রোফাইল /
- * ড্যাশবোর্ড / সেটিংস / লগআউট. The panel header carries the site
- * gradient with the user's name/role; items get gradient icon chips.
- * Smooth open/close with the shared menu motion; the panel stays
- * mounted (inert while closed) so closing animates too.
+ * Navbar profile menu (logged-in state): the navbar button shows ONLY
+ * the profile image — no name (user rule, 2026-12-13); without an
+ * image (or if it fails to load) it shows the first letter of the
+ * name on the gradient avatar. Gradient-highlighted dropdown with
+ * প্রোফাইল / ড্যাশবোর্ড / সেটিংস / লগআউট; the panel header carries
+ * the site gradient with the user's name/role; items get gradient
+ * icon chips. Smooth open/close with the shared menu motion; the
+ * panel stays mounted (inert while closed) so closing animates too.
  */
+
+/** First grapheme of the name (Bangla-safe), uppercased for Latin. */
+function nameInitial(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return "";
+  const segmenter =
+    typeof Intl !== "undefined" && "Segmenter" in Intl
+      ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+      : null;
+  const first = segmenter
+    ? (segmenter.segment(trimmed)[Symbol.iterator]().next().value?.segment ?? "")
+    : (Array.from(trimmed)[0] ?? "");
+  return first.toLocaleUpperCase();
+}
+
+function Avatar({
+  user,
+  sizeClass,
+  textClass,
+  ringClass,
+  fallbackText,
+}: {
+  user: SessionUser;
+  sizeClass: string;
+  textClass: string;
+  ringClass: string;
+  fallbackText: string;
+}) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(user.imageUrl) && failedSrc !== user.imageUrl;
+
+  if (showImage) {
+    return (
+      <Image
+        src={user.imageUrl as string}
+        alt=""
+        width={40}
+        height={40}
+        unoptimized
+        onError={() => setFailedSrc(user.imageUrl ?? null)}
+        className={cn(sizeClass, "shrink-0 rounded-full object-cover", ringClass)}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "bk-arch flex shrink-0 items-center justify-center bg-gradient-to-br from-emerald-700 via-teal-600 to-amber-500 font-bold text-white",
+        sizeClass,
+        textClass,
+        ringClass,
+      )}
+    >
+      {nameInitial(user.name) || fallbackText}
+    </span>
+  );
+}
 export function ProfileMenu({ user, className }: { user: SessionUser; className?: string }) {
   const { logout } = useAuth();
   const { t } = useLanguage();
@@ -67,44 +127,15 @@ export function ProfileMenu({ user, className }: { user: SessionUser; className?
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`${t.common.profileMenu} — ${user.name}`}
-        className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-emerald-50"
+        className="flex items-center rounded-full p-0.5 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
       >
-        {user.imageUrl ? (
-          <Image
-            src={user.imageUrl}
-            alt=""
-            width={36}
-            height={36}
-            unoptimized
-            className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-emerald-100"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="bk-arch flex h-9 w-9 shrink-0 items-center justify-center bg-gradient-to-br from-emerald-700 via-teal-600 to-amber-500 text-sm font-bold text-white"
-          >
-            {user.name.trim().charAt(0) || t.common.brandShort}
-          </span>
-        )}
-        <span className="hidden max-w-28 truncate text-sm font-semibold text-stone-800 md:block">
-          {user.name}
-        </span>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className={cn(
-            "h-4 w-4 text-emerald-700 transition-transform",
-            menuMotionClass,
-            open && "rotate-180",
-          )}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <Avatar
+          user={user}
+          sizeClass="h-9 w-9"
+          textClass="text-sm"
+          ringClass="ring-1 ring-emerald-100"
+          fallbackText={t.common.brandShort}
+        />
       </button>
 
       <div
@@ -122,23 +153,13 @@ export function ProfileMenu({ user, className }: { user: SessionUser; className?
       >
         {/* Gradient header highlight with the logged-in user's identity. */}
         <div className="flex items-center gap-3 bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-500 px-4 py-3">
-          {user.imageUrl ? (
-            <Image
-              src={user.imageUrl}
-              alt=""
-              width={40}
-              height={40}
-              unoptimized
-              className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white/70"
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="bk-arch flex h-10 w-10 shrink-0 items-center justify-center bg-white/20 text-base font-bold text-white ring-2 ring-white/40"
-            >
-              {user.name.trim().charAt(0) || t.common.brandShort}
-            </span>
-          )}
+          <Avatar
+            user={user}
+            sizeClass="h-10 w-10"
+            textClass="text-base"
+            ringClass="ring-2 ring-white/70"
+            fallbackText={t.common.brandShort}
+          />
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-sm font-bold text-white">{user.name}</span>
             <span className="block text-xs font-medium text-white/85">
