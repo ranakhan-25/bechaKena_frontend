@@ -33,6 +33,7 @@ export const routes = {
   packages: "/packages",
   contact: "/contact",
   settings: "/settings",
+  profile: "/profile",
   auth: {
     login: "/login",
     register: "/register",

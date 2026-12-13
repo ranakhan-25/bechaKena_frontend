@@ -249,6 +249,26 @@ export function SiteHeader() {
 
               {user ? (
                 <div className="mt-1 flex flex-col gap-1 border-t border-stone-100 pt-2">
+                  {/* Gradient profile highlight (same as desktop dropdown). */}
+                  <div className="mb-1 flex items-center gap-3 rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-500 px-3 py-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="bk-arch flex h-9 w-9 shrink-0 items-center justify-center bg-white/20 text-sm font-bold text-white ring-2 ring-white/40"
+                    >
+                      {user.name.trim().charAt(0) || t.common.brandShort}
+                    </span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block truncate text-sm font-bold text-white">
+                        {user.name}
+                      </span>
+                      <span className="block text-xs font-medium text-white/85">
+                        {t.profilePage.roles[user.role]}
+                      </span>
+                    </span>
+                  </div>
+                  <Link href={routes.profile} onClick={closeMenu} className={mobileItemClass}>
+                    {t.common.profile}
+                  </Link>
                   <Link
                     href={homeRouteForRole(user.role)}
                     onClick={closeMenu}

@@ -172,6 +172,14 @@ const bn = {
       "ব্যবসায়ীরা পণ্য যোগ করলে এখানে ফলাফল দেখা যাবে। অন্য নামে আবার খুঁজে দেখতে পারেন।",
     browseMarket: "শপ দেখুন",
   },
+  profilePage: {
+    description: "আপনার অ্যাকাউন্টের আসল তথ্য এখানে দেখা যাচ্ছে।",
+    roles: {
+      CUSTOMER: "ক্রেতা",
+      SHOPKEEPER: "ব্যবসায়ী",
+      ADMIN: "অ্যাডমিন",
+    },
+  },
   shopPages: {
     total: (count: string) => `মোট ${count}টি`,
     businessCount: (count: string) => `${count}টি ব্যবসা`,
@@ -451,6 +459,14 @@ const en: Dictionary = {
     emptyDescription:
       "Results will appear here once businesses add their products. Try searching with another name.",
     browseMarket: "Browse the shop",
+  },
+  profilePage: {
+    description: "Your real account information is shown here.",
+    roles: {
+      CUSTOMER: "Customer",
+      SHOPKEEPER: "Business owner",
+      ADMIN: "Admin",
+    },
   },
   shopPages: {
     total: (count: string) => `${count} in total`,
