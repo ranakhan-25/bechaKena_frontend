@@ -6,9 +6,6 @@ import { pageMetadata } from "@/lib/config/seo";
 const AboutSection = dynamic(() =>
   import("@/components/landing/about-section").then((m) => m.AboutSection),
 );
-const ContactSection = dynamic(() =>
-  import("@/components/landing/contact-section").then((m) => m.ContactSection),
-);
 const CustomerSection = dynamic(() =>
   import("@/components/landing/audience-sections").then((m) => m.CustomerSection),
 );
@@ -27,12 +24,6 @@ const CustomerBenefitsSection = dynamic(() =>
   ),
 );
 import { HeroSection } from "@/components/landing/hero-section";
-const MarketSection = dynamic(() =>
-  import("@/components/landing/market-section").then((m) => m.MarketSection),
-);
-const PricingSection = dynamic(() =>
-  import("@/components/landing/pricing-section").then((m) => m.PricingSection),
-);
 const CategoryArchSection = dynamic(() =>
   import("@/components/landing/category-arch-section").then((m) => m.CategoryArchSection),
 );
@@ -67,8 +58,10 @@ export const metadata: Metadata = pageMetadata("home");
  * seller/business section -> business-growth section ->
  * customer-benefits section -> collections section ->
  * showcase collage section ->
- * trust section -> testimonials slider -> market/about/pricing/
- * contact. The old
+ * trust section -> testimonials slider -> about.
+ * Market/pricing/contact landing sections removed 2026-12-13 at the
+ * user's request (component files kept in the repo for easy re-add;
+ * their standalone pages /markets, /packages, /contact stay). The old
  * generic features section was merged into the customer/business
  * sections so benefits are not repeated.
  */
@@ -88,10 +81,7 @@ export default function HomePage() {
         <ShowcaseSection />
         <TrustSection />
         <TestimonialsSection />
-        <MarketSection />
         <AboutSection />
-        <PricingSection />
-        <ContactSection />
       </main>
       <SiteFooter />
     </>

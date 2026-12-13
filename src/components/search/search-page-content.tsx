@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { ProductSearchBar } from "@/components/search/product-search-bar";
 import { publicService } from "@/lib/api/public";
+import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -52,7 +53,7 @@ export function SearchPageContent() {
                 {t.searchPage.emptyDescription}
               </p>
               <Link
-                href="/#market"
+                href={routes.markets}
                 className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:scale-[1.03] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
               >
                 {t.searchPage.browseMarket}
