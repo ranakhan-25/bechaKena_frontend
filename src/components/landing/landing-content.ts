@@ -55,7 +55,7 @@ export interface AudienceSectionCopy {
   /** Admin-changeable later via CMS; brand placeholder for now. */
   image: string;
   imageAlt: string;
-  items: Array<{ icon: LandingFeatureIcon; title: string; description: string }>;
+  items: Array<{ icon?: LandingFeatureIcon; title: string; description: string }>;
 }
 
 export interface LandingContent {
@@ -128,6 +128,23 @@ export interface LandingContent {
    */
   customer: AudienceSectionCopy;
   business: AudienceSectionCopy;
+  /**
+   * Business-growth section (user design, 2026-12-13): image + plain
+   * text telling how a business gradually develops step by step with
+   * BechaKena. No chart, no fake numbers/statistics, no cards/icons/
+   * eyebrow/button. Admin-changeable later via CMS.
+   */
+  growth: AudienceSectionCopy;
+  /**
+   * Customer-benefits section (user design, 2026-12-13): what
+   * benefits buyers get and how, plain text + small images.
+   * No cards/icons/eyebrow/button, no fake numbers.
+   */
+  customerBenefits: {
+    heading: SectionHeadingCopy;
+    items: Array<{ title: string; description: string }>;
+    images: Array<{ src: string; alt: string }>;
+  };
   market: PlaceholderCopy;
   about: {
     heading: SectionHeadingCopy;
@@ -301,6 +318,92 @@ const bnContent: LandingContent = {
         title: "দৈনিক হিসাব ও রিপোর্ট",
         description: "বিক্রি, খরচ আর লাভ এক নজরে; নেট না থাকলেও এন্ট্রি চলবে, পরে সিঙ্ক হবে।",
       },
+    ],
+  },
+  growth: {
+    heading: {
+      title: "ধীরে ধীরে এগিয়ে যাক আপনার ব্যবসা",
+      description:
+        "একদিনে নয় — ধাপে ধাপে। বেচাকেনার সঙ্গে আপনার ব্যবসা যেভাবে আস্তে আস্তে গুছিয়ে ওঠে আর বড় হয়, সেই যাত্রাটাই এখানে।",
+    },
+    image: "/images/business-growth.svg",
+    imageAlt: "ব্যবসার ধীরে ধীরে উন্নতির ছবি",
+    items: [
+      {
+        title: "১. শুরুটা হয় অনলাইনে",
+        description:
+          "প্রথমে আপনার ব্যবসা আর পণ্যগুলো অনলাইনে তুলুন। মার্কেটে আপনার উপস্থিতি তৈরি হবে, কাছের পাশাপাশি দূরের নতুন ক্রেতারাও আপনাকে খুঁজে পাবেন।",
+      },
+      {
+        title: "২. অর্ডার আসতে থাকে",
+        description:
+          "ক্রেতা বাড়ার সঙ্গে সঙ্গে অর্ডারও বাড়ে। প্রতিটা অর্ডার গোছানোভাবে সামলান, আর নতুন অর্ডার বা বার্তা এলে নোটিফিকেশনে সঙ্গে সঙ্গে জেনে যান।",
+      },
+      {
+        title: "৩. স্টক থাকে নিয়ন্ত্রণে",
+        description:
+          "কোন পণ্য কত আছে সবসময় জানা থাকে, শেষ হয়ে যাওয়া পণ্যের তালিকা তৈরি থাকে মহাজনের জন্য। খুচরা আর পাইকারি — দুই দামেই বিক্রি করা যায়।",
+      },
+      {
+        title: "৪. বাকির হিসাব হয় স্বচ্ছ",
+        description:
+          "কার কত বাকি, কত শোধ — ক্রেতা নিজের হিসাব নিজেই দেখতে পারেন, তাই ভুল বোঝাবুঝি কমে। বিকাশ বা নগদে পেমেন্ট নিয়ে বাকি আদায়ও হয় সহজে।",
+      },
+      {
+        title: "৫. প্রতিদিনের হিসাব গোছানো",
+        description:
+          "দৈনিক বিক্রি আর খরচের হিসাব থাকে পরিষ্কার, ইন্টারনেট না থাকলেও এন্ট্রি দেওয়া যায়, পরে নিজে থেকে সিঙ্ক হয়। রিপোর্ট দেখে সিদ্ধান্ত নেওয়া হয় সহজ।",
+      },
+      {
+        title: "৬. দল আর বাজার বড় হয়",
+        description:
+          "ব্যবসা বড় হলে কর্মচারীদের ঠিক ততটুকুই অনুমতি দিয়ে কাজ ভাগ করে দিন। মার্কেটে উপস্থিতি বাড়তে বাড়তে ব্যবসা এগিয়ে যায় স্থির গতিতে।",
+      },
+    ],
+  },
+  customerBenefits: {
+    heading: {
+      title: "ক্রেতা হিসেবে আপনি যা যা পাবেন",
+      description:
+        "কেনাকাটা শুধু সহজ নয়, নিশ্চিন্তও। বেচাকেনায় ক্রেতা হিসেবে যেসব সুবিধা পাবেন আর যেভাবে পাবেন, সব এক জায়গায়।",
+    },
+    items: [
+      {
+        title: "কাছের ব্যবসা ও মার্কেট খুঁজুন",
+        description:
+          "আপনার এলাকার ব্যবসা আর মার্কেটের নাম লিখেই খুঁজে পান — পাড়ার পরিচিত ব্যবসা থেকে বড় মার্কেট পর্যন্ত সব এক জায়গায়।",
+      },
+      {
+        title: "পণ্য খুঁজুন, দাম দেখে কিনুন",
+        description:
+          "পণ্যের নাম আর এলাকা লিখে খুঁজুন কোন ব্যবসায় পাওয়া যাচ্ছে। খুচরা ও পাইকারি দাম আগেই দেখে নিতে পারবেন, লুকানো কিছু নেই।",
+      },
+      {
+        title: "ঘরে বসে অর্ডার করুন",
+        description:
+          "পছন্দের পণ্য অর্ডার করুন ঘরে বসেই। ব্যবসা অনুযায়ী ডেলিভারি পাবেন, চাইলে নিজে গিয়ে pickup-ও করতে পারবেন।",
+      },
+      {
+        title: "নিজের বাকির হিসাব নিজেই দেখুন",
+        description:
+          "কোন ব্যবসায় কত বাকি, কত শোধ — সব নিজেই দেখতে পারবেন। কোথাও ভুল মনে হলে ব্যবসায়ীকে জানাতেও পারবেন, হিসাব থাকবে স্বচ্ছ।",
+      },
+      {
+        title: "বিকাশ / নগদে সহজ পেমেন্ট",
+        description:
+          "পরিচিত মাধ্যমেই পেমেন্ট করুন আর বাকি মিলিয়ে নিন। টাকা দেওয়ার হিসাবও থেকে যাবে আপনার নিজের খাতায়।",
+      },
+      {
+        title: "অর্ডারের খবর সঙ্গে সঙ্গে",
+        description:
+          "অর্ডার কনফার্ম, প্যাকিং, ডেলিভারি — প্রতিটা ধাপের খবর নোটিফিকেশনে পাবেন, দরকারে ব্যবসায়ীর সঙ্গে চ্যাটও করতে পারবেন। অফার আর কুপনও আসছে শীঘ্রই।",
+      },
+    ],
+    images: [
+      { src: "/images/slider-cart.svg", alt: "কেনাকাটার ঝুড়ির ছবি" },
+      { src: "/images/slider-store.svg", alt: "ব্যবসার ছবি" },
+      { src: "/images/slider-wallet.svg", alt: "পেমেন্টের ওয়ালেটের ছবি" },
+      { src: "/images/slider-book.svg", alt: "হিসাবের খাতার ছবি" },
     ],
   },
   market: {
@@ -509,6 +612,92 @@ const enContent: LandingContent = {
         title: "Daily accounts and reports",
         description: "Sales, expenses and profit at a glance; entries work offline and sync later.",
       },
+    ],
+  },
+  growth: {
+    heading: {
+      title: "Let your business grow, step by step",
+      description:
+        "Not overnight — gradually. This is the journey of how your business gets organised and grows, little by little, with BechaKena.",
+    },
+    image: "/images/business-growth.svg",
+    imageAlt: "Illustration of a business gradually growing",
+    items: [
+      {
+        title: "1. It starts online",
+        description:
+          "First, put your business and products online. Your presence in the market takes shape, and new customers near and far can find you.",
+      },
+      {
+        title: "2. Orders start coming in",
+        description:
+          "As customers grow, so do orders. Manage every order in an organised way, and get notified right away when a new order or message arrives.",
+      },
+      {
+        title: "3. Stock stays under control",
+        description:
+          "You always know what you have, with a ready stock-out list for your supplier. Sell at both retail and wholesale prices.",
+      },
+      {
+        title: "4. Credit becomes transparent",
+        description:
+          "Who owes how much and who repaid — customers can see their own account, so misunderstandings fade. Collect credit easily with bKash or Nagad payments.",
+      },
+      {
+        title: "5. Daily accounts stay tidy",
+        description:
+          "Daily sales and expenses stay clear, entries work even without internet and sync later. Reports make decisions easier.",
+      },
+      {
+        title: "6. Your team and market grow",
+        description:
+          "As the business grows, share work with employees by giving each exactly the permission you choose. With a growing market presence, your business moves ahead steadily.",
+      },
+    ],
+  },
+  customerBenefits: {
+    heading: {
+      title: "What you get as a customer",
+      description:
+        "Shopping that is not just easy, but reassuring. Every benefit you get as a buyer on BechaKena, and how you get it, in one place.",
+    },
+    items: [
+      {
+        title: "Find nearby businesses and markets",
+        description:
+          "Search by your area or market name and find businesses near you — from familiar neighbourhood shops to big markets, all in one place.",
+      },
+      {
+        title: "Search products, see prices first",
+        description:
+          "Search by product name and location to see which business has it. Retail and wholesale prices are visible upfront, nothing hidden.",
+      },
+      {
+        title: "Order from home",
+        description:
+          "Order what you need from home. Get delivery where the business offers it, or pick it up yourself if you prefer.",
+      },
+      {
+        title: "See your own credit account",
+        description:
+          "How much you owe and how much you repaid at each business — you can see it all yourself, and flag anything that looks wrong. Accounts stay transparent.",
+      },
+      {
+        title: "Easy bKash / Nagad payment",
+        description:
+          "Pay through familiar channels and settle your credit with ease. Every payment stays recorded in your own account.",
+      },
+      {
+        title: "Order news right away",
+        description:
+          "Confirmation, packing, delivery — every step reaches you as a notification, and you can chat with the business when needed. Offers and coupons are coming soon too.",
+      },
+    ],
+    images: [
+      { src: "/images/slider-cart.svg", alt: "Shopping basket illustration" },
+      { src: "/images/slider-store.svg", alt: "Business illustration" },
+      { src: "/images/slider-wallet.svg", alt: "Payment wallet illustration" },
+      { src: "/images/slider-book.svg", alt: "Accounts ledger illustration" },
     ],
   },
   market: {

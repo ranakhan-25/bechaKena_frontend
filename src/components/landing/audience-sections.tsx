@@ -28,3 +28,15 @@ export function BusinessSection() {
     />
   );
 }
+
+/** Business-growth section (image left, gradual-growth story right). */
+export function GrowthSection() {
+  const { language } = useLanguage();
+  return (
+    <AudienceSection
+      id="growth"
+      sectionKey="growth"
+      content={landingContentByLanguage[language].growth}
+    />
+  );
+}

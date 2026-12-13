@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 
 import { AboutSection } from "@/components/landing/about-section";
 import { ContactSection } from "@/components/landing/contact-section";
-import { BusinessSection, CustomerSection } from "@/components/landing/audience-sections";
+import {
+  BusinessSection,
+  CustomerSection,
+  GrowthSection,
+} from "@/components/landing/audience-sections";
+import { CustomerBenefitsSection } from "@/components/landing/customer-benefits-section";
 import { HeroSection } from "@/components/landing/hero-section";
 import { MarketSection } from "@/components/landing/market-section";
 import { PricingSection } from "@/components/landing/pricing-section";
@@ -22,7 +27,8 @@ export const metadata: Metadata = {
  * src/components/landing/landing-content.ts.
  * Order (user design, 2026-12-13): hero (search + location input +
  * stat cards) -> infinite image slider -> customer section ->
- * seller/business section -> market/about/pricing/contact. The old
+ * seller/business section -> business-growth section ->
+ * customer-benefits section -> market/about/pricing/contact. The old
  * generic features section was merged into the customer/business
  * sections so benefits are not repeated.
  */
@@ -35,6 +41,8 @@ export default function HomePage() {
         <SliderSection />
         <CustomerSection />
         <BusinessSection />
+        <GrowthSection />
+        <CustomerBenefitsSection />
         <MarketSection />
         <AboutSection />
         <PricingSection />

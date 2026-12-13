@@ -17,6 +17,8 @@ export type LandingSectionKey =
   | "slider"
   | "customer"
   | "business"
+  | "growth"
+  | "customerBenefits"
   | "market"
   | "about"
   | "pricing"
@@ -38,6 +40,10 @@ export const sectionTheme: Record<LandingSectionKey, SectionTheme> = {
     backgroundColor: "linear-gradient(to bottom, #ffffff, rgba(236, 253, 245, 0.7))",
   },
   customer: { backgroundColor: "#fbf8f1" },
+  growth: {
+    backgroundColor: "linear-gradient(to bottom, rgba(236, 253, 245, 0.7), #ffffff)",
+  },
+  customerBenefits: { backgroundColor: "#fbf8f1" },
   market: { backgroundColor: "#ffffff" },
   about: {
     backgroundColor: "linear-gradient(to bottom, rgba(236, 253, 245, 0.7), #fafaf9)",
