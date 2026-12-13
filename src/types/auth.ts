@@ -35,10 +35,11 @@ import type { Role } from "@/lib/constants/roles";
  * SHOPKEEPER (ব্যবসায়ী), registration also carries the business info
  * as text fields businessName, businessCategory (stable category key
  * from lib/config/business-categories.ts; admin-managed categories
- * later), ownerName, businessPhone, businessLocation, plus OPTIONAL
- * `businessImage` (JPG/PNG/WebP, max 5 MB) and `businessVideo`
- * (MP4/WebM, max 50 MB) file parts. Backend must require the text
- * fields for SHOPKEEPER, ignore/reject them for other roles, store
+ * later), ownerName, businessPhone, businessLocation, plus REQUIRED
+ * `businessImage` (JPG/PNG/WebP, max 5 MB — user rule, 2026-12-13)
+ * and OPTIONAL `businessVideo` (MP4/WebM, max 50 MB) file parts.
+ * Backend must require the text fields and businessImage for
+ * SHOPKEEPER, ignore/reject them for other roles, store
  * the files and return the info as user.business (SessionUser).
  * Google sign-in as ব্যবসায়ী has no business form yet — completing
  * business info after Google OAuth is a backend-phase step.
@@ -50,7 +51,11 @@ import type { Role } from "@/lib/constants/roles";
  * (at least one required, both allowed; frontend validates, backend
  * must too) so the backend can resolve and link the employee to that
  * seller/business UUID from that contact. Business NAME is not a
- * validation field and is not collected for employees. Employee data
+ * validation field and is not collected for employees. If the
+ * business EMAIL is given, businessPassword is also REQUIRED
+ * (user rule, 2026-12-13): backend verifies it against the seller
+ * account server-side and must never store or log it plainly.
+ * Business phone alone needs no password. Employee data
  * is scoped to that seller only; owner approval and per-employee
  * tick-style permissions are granted by the owner afterwards
  * (backend/dashboard phase) — an employee never sees owner profit or
@@ -65,7 +70,8 @@ import type { Role } from "@/lib/constants/roles";
  * session; resend (POST /auth/otp/send, purpose REGISTER) re-sends
  * to the same business contact. No field may be dropped
  * (no-data-missed rule): name, phone, email, password, role, image,
- * businessEmail, businessPhone all need DB columns.
+ * businessEmail, businessPhone all need DB columns (businessPassword
+ * is verification-only, never persisted plainly).
  *
  * Login/OTP requests carry the role the user picked
  * (ক্রেতা/ব্যবসায়ী/কর্মচারী on the public pages, ADMIN only from the
@@ -139,6 +145,12 @@ export interface EmployeeLinkInput {
   businessEmail?: string;
   /** ব্যবসার ফোন নম্বর, normalised to 01XXXXXXXXX. */
   businessPhone?: string;
+  /**
+   * ব্যবসার পাসওয়ার্ড — REQUIRED when businessEmail is given,
+   * verified server-side against the seller account; never returned
+   * in SessionUser and never stored/logged plainly.
+   */
+  businessPassword?: string;
 }
 
 export interface RegisterRequest {
@@ -152,7 +164,7 @@ export interface RegisterRequest {
   image?: File;
   /** Required when role is SHOPKEEPER; omitted for other roles. */
   business?: BusinessInfoInput;
-  /** Optional business photo; multipart `businessImage` file part. */
+  /** Business photo — REQUIRED for SHOPKEEPER; multipart `businessImage`. */
   businessImage?: File;
   /** Optional business video; multipart `businessVideo` file part. */
   businessVideo?: File;

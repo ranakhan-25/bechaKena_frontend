@@ -131,7 +131,8 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
       // section on /register. Fields stay in the form state for every
       // role but are only REQUIRED when role is ব্যবসায়ী/SHOPKEEPER
       // (superRefine below); customer/admin submit ignores them.
-      // Photo and video are optional even for ব্যবসায়ী.
+      // Business photo is REQUIRED for ব্যবসায়ী (user rule,
+      // 2026-12-13, superRefine below); business video stays optional.
       business: z.object({
         name: z.string().trim(),
         category: z.string(),
@@ -149,6 +150,8 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
       employee: z.object({
         businessEmail: z.string().trim(),
         businessPhone: z.string().trim(),
+        // Required only when businessEmail is given (superRefine).
+        businessPassword: z.string(),
       }),
     })
     .refine((values) => values.password === values.confirmPassword, {
@@ -172,6 +175,18 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
             code: "custom",
             message: m.employeeBusinessRequired,
             path: ["employee", "businessEmail"],
+          });
+        }
+        // Business email given → business password also required
+        // (user rule, 2026-12-13). Phone-only needs no password.
+        if (link.businessEmail && link.businessPassword.length < 8) {
+          ctx.addIssue({
+            code: "custom",
+            message:
+              link.businessPassword.length === 0
+                ? m.employeeBusinessPasswordRequired
+                : m.passwordMin,
+            path: ["employee", "businessPassword"],
           });
         }
         return;
@@ -204,6 +219,15 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
           code: "custom",
           message: m.businessLocation,
           path: ["business", "location"],
+        });
+      }
+      // Business photo REQUIRED for ব্যবসায়ী (user rule, 2026-12-13);
+      // business video remains optional.
+      if (!values.businessImage) {
+        ctx.addIssue({
+          code: "custom",
+          message: m.businessImageRequired,
+          path: ["businessImage"],
         });
       }
     });

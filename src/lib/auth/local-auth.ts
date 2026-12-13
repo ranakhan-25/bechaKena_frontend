@@ -74,8 +74,15 @@ interface LocalAccount {
    * in API mode the real file is uploaded as `businessVideo`.
    */
   business?: BusinessInfo;
-  /** Business link for কর্মচারী accounts (user rule, 2026-12-13). */
-  employee?: EmployeeLinkInput;
+  /**
+   * Business validation contact for কর্মচারী (user rule, 2026-12-13).
+   * The business password itself is never stored — only a salted hash
+   * for check mode, and it is stripped from SessionUser.
+   */
+  employee?: EmployeeLinkInput & {
+    businessPasswordHash?: string;
+    businessPasswordSalt?: string;
+  };
   /** Employee accounts must OTP-verify before first login. */
   otpVerified?: boolean;
   createdAt: string;
@@ -174,7 +181,18 @@ function toSessionUser(account: LocalAccount): SessionUser {
     role: account.role,
     imageUrl: account.imageUrl,
     ...(account.business ? { business: account.business } : {}),
-    ...(account.employee ? { employee: account.employee } : {}),
+    ...(account.employee
+      ? {
+          employee: {
+            ...(account.employee.businessEmail
+              ? { businessEmail: account.employee.businessEmail }
+              : {}),
+            ...(account.employee.businessPhone
+              ? { businessPhone: account.employee.businessPhone }
+              : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -303,6 +321,12 @@ export const localAuth = {
       throw new LocalAuthError("DUPLICATE_PHONE");
     }
     const salt = randomHex(16);
+    // Business password (employee + business email): hash only, never plain.
+    const businessPasswordSalt = body.employee?.businessPassword ? randomHex(16) : undefined;
+    const businessPasswordHash =
+      body.employee?.businessPassword && businessPasswordSalt
+        ? await hashSecret(businessPasswordSalt, body.employee.businessPassword)
+        : undefined;
     const account: LocalAccount = {
       id: crypto.randomUUID(),
       name: body.name.trim(),
@@ -334,6 +358,9 @@ export const localAuth = {
                 : {}),
               ...(body.employee.businessPhone?.trim()
                 ? { businessPhone: normalisePhone(body.employee.businessPhone) }
+                : {}),
+              ...(businessPasswordHash && businessPasswordSalt
+                ? { businessPasswordHash, businessPasswordSalt }
                 : {}),
             },
             otpVerified: false,

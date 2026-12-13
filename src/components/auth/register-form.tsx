@@ -73,7 +73,7 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
       role: isAdmin ? ROLES.ADMIN : "",
       image: undefined,
       business: { name: "", category: "", ownerName: "", phone: "", location: "" },
-      employee: { businessEmail: "", businessPhone: "" },
+      employee: { businessEmail: "", businessPhone: "", businessPassword: "" },
       businessImage: undefined,
       businessVideo: undefined,
     },
@@ -434,6 +434,24 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
                         errors.employee?.businessPhone?.message,
                       )}
                       {...form.register("employee.businessPhone")}
+                    />
+                  </FormField>
+                  <FormField
+                    id="employeeBusinessPassword"
+                    label={t.authForm.employeeBusinessPassword}
+                    hint={t.authForm.employeeBusinessPasswordHint}
+                    error={errors.employee?.businessPassword?.message}
+                  >
+                    <PasswordInput
+                      id="employeeBusinessPassword"
+                      autoComplete="off"
+                      placeholder={t.authForm.employeeBusinessPasswordPlaceholder}
+                      className="py-2"
+                      {...fieldErrorProps(
+                        "employeeBusinessPassword",
+                        errors.employee?.businessPassword?.message,
+                      )}
+                      {...form.register("employee.businessPassword")}
                     />
                   </FormField>
                 </div>

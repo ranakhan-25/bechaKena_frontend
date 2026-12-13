@@ -62,6 +62,8 @@ export const authApi = {
     // businessPhone — any one — identifies the seller; OTP goes there.
     if (body.employee) {
       if (body.employee.businessEmail) formData.append("businessEmail", body.employee.businessEmail);
+      if (body.employee.businessPassword)
+        formData.append("businessPassword", body.employee.businessPassword);
       if (body.employee.businessPhone)
         formData.append("businessPhone", normalisePhone(body.employee.businessPhone));
     }
