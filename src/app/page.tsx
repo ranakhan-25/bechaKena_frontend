@@ -14,6 +14,8 @@ import { MarketSection } from "@/components/landing/market-section";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { CategoryArchSection } from "@/components/landing/category-arch-section";
 import { ShowcaseSection } from "@/components/landing/showcase-section";
+import { TestimonialsSection } from "@/components/landing/testimonials-section";
+import { TrustSection } from "@/components/landing/trust-section";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SliderSection } from "@/components/landing/slider-section";
@@ -33,7 +35,8 @@ export const metadata: Metadata = {
  * seller/business section -> business-growth section ->
  * customer-benefits section -> collections section ->
  * showcase collage section -> category arch + banner section ->
- * market/about/pricing/contact. The old
+ * trust section -> testimonials slider -> market/about/pricing/
+ * contact. The old
  * generic features section was merged into the customer/business
  * sections so benefits are not repeated.
  */
@@ -51,6 +54,8 @@ export default function HomePage() {
         <CollectionsSection />
         <ShowcaseSection />
         <CategoryArchSection />
+        <TrustSection />
+        <TestimonialsSection />
         <MarketSection />
         <AboutSection />
         <PricingSection />
