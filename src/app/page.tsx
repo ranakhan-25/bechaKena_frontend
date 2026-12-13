@@ -7,7 +7,7 @@ import { HeroSection } from "@/components/landing/hero-section";
 import { MarketSection } from "@/components/landing/market-section";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { SiteFooter } from "@/components/landing/site-footer";
-import { SiteHeader } from "@/components/landing/site-header";
+import { SiteHeader } from "@/components/layout/site-header";
 import { SliderSection } from "@/components/landing/slider-section";
 import { siteConfig } from "@/lib/config/site";
 

@@ -16,7 +16,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 export function DashboardHome() {
   const { t } = useLanguage();
   const { user } = useAuth();
-  if (!user) return <p className="py-12 text-center text-stone-500">{t.common.loading}</p>;
+  if (!user) return <p className="py-12 text-center font-medium text-stone-600">{t.common.loading}</p>;
 
   switch (user.role) {
     case ROLES.SHOPKEEPER:

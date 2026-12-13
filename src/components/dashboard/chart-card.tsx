@@ -39,7 +39,7 @@ export function ChartCard({ title }: { title: string }) {
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
           <p className="font-semibold text-stone-800">{t.dashboards.chart.emptyTitle}</p>
-          <p className="mt-1 max-w-md text-sm leading-relaxed text-stone-500">
+          <p className="mt-1 max-w-md text-sm leading-relaxed text-stone-600">
             {t.dashboards.chart.emptyDescription}
           </p>
         </div>

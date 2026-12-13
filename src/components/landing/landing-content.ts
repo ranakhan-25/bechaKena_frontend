@@ -97,23 +97,31 @@ export interface LandingContent {
   };
 }
 
+/**
+ * Navbar menus (user change, 2026-12-13): no Features item — Home
+ * takes its place; the Market item is labelled Shop/শপ in the navbar
+ * ONLY (landing Market section heading/copy unchanged; this label
+ * intentionally overrides the shop→business copy rule for this one
+ * menu item). Hrefs are root-anchored (/#market) so the same shared
+ * navbar works from the dashboard too, not only on the landing page.
+ */
 export const landingNavLinksByLanguage: Record<
   Language,
   Array<{ label: string; href: string }>
 > = {
   bn: [
-    { label: "সুবিধা", href: "#features" },
-    { label: "মার্কেট", href: "#market" },
-    { label: "আমাদের সম্পর্কে", href: "#about" },
-    { label: "প্যাকেজ", href: "#pricing" },
-    { label: "যোগাযোগ", href: "#contact" },
+    { label: "হোম", href: routes.home },
+    { label: "শপ", href: "/#market" },
+    { label: "আমাদের সম্পর্কে", href: "/#about" },
+    { label: "প্যাকেজ", href: "/#pricing" },
+    { label: "যোগাযোগ", href: "/#contact" },
   ],
   en: [
-    { label: "Features", href: "#features" },
-    { label: "Market", href: "#market" },
-    { label: "About", href: "#about" },
-    { label: "Packages", href: "#pricing" },
-    { label: "Contact", href: "#contact" },
+    { label: "Home", href: routes.home },
+    { label: "Shop", href: "/#market" },
+    { label: "About", href: "/#about" },
+    { label: "Packages", href: "/#pricing" },
+    { label: "Contact", href: "/#contact" },
   ],
 };
 

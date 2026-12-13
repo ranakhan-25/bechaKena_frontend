@@ -34,7 +34,7 @@ export function DashboardSection({ section }: { section: string }) {
   }, [item, router, user]);
 
   if (!user || !item || !item.section) {
-    return <p className="py-12 text-center text-stone-500">{t.common.loading}</p>;
+    return <p className="py-12 text-center font-medium text-stone-600">{t.common.loading}</p>;
   }
 
   const sectionKey: DashboardSectionKey = item.section;

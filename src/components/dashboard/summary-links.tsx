@@ -25,7 +25,7 @@ export function SummaryLinks({ items }: { items: DashboardMenuItem[] }) {
                   {t.dashboards.menu[item.key]}
                 </span>
                 {item.section ? (
-                  <span className="block truncate text-xs text-stone-500">
+                  <span className="block truncate text-xs font-medium text-stone-600">
                     {t.dashboards.sections[item.section]}
                   </span>
                 ) : null}

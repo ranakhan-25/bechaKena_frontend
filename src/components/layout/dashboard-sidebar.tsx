@@ -44,7 +44,7 @@ export function DashboardSidebar({
             className={cn(
               "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition",
               active
-                ? "bg-gradient-to-r from-emerald-700 via-teal-600 to-teal-500 text-white shadow-sm [&_svg]:brightness-0 [&_svg]:invert"
+                ? "bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-600 text-white shadow-sm [&_svg]:brightness-0 [&_svg]:invert"
                 : "text-stone-700 hover:bg-emerald-50 hover:text-emerald-800",
             )}
           >

@@ -25,7 +25,7 @@ export function DashboardEmptyState({
       )}
     >
       <p className="text-lg font-semibold text-stone-800">{title ?? t.dashboards.emptyTitle}</p>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-500">{description}</p>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-600">{description}</p>
     </div>
   );
 }

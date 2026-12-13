@@ -28,7 +28,10 @@ p {
   text-wrap: pretty;
 }
 
-/* BechaKena signature pattern: soft dot grid (light backgrounds only). */
+/* BechaKena signature pattern: soft dot grid (light backgrounds only).
+   Never combine with a Tailwind bg-gradient-* class: this unlayered
+   background-image overrides the gradient (white text on white bug,
+   dashboard welcome banner, 2026-12-13). */
 .bg-bk-dots {
   background-image: radial-gradient(circle, rgb(4 120 87 / 0.14) 1.5px, transparent 1.5px);
   background-size: 22px 22px;

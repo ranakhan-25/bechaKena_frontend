@@ -65,11 +65,17 @@ export interface RoleDashboardConfig {
 
 const section = (key: DashboardSectionKey): string => routes.dashboardSection(key);
 
+/**
+ * Deep/saturated gradients only: white icons/text sit on these
+ * (stat-card icon chip, accents), so light ends (yellow-400,
+ * lime-500, amber-500) made them unreadable — user feedback
+ * 2026-12-13. Keep every stop at 600 or darker.
+ */
 const gradients = {
-  emerald: "from-emerald-700 via-teal-600 to-teal-500",
-  teal: "from-teal-700 via-emerald-600 to-lime-500",
-  amber: "from-amber-600 via-amber-500 to-yellow-400",
-  orange: "from-orange-600 via-amber-500 to-yellow-400",
+  emerald: "from-emerald-800 via-emerald-700 to-teal-600",
+  teal: "from-teal-800 via-teal-700 to-emerald-600",
+  amber: "from-amber-700 via-amber-600 to-orange-600",
+  orange: "from-orange-700 via-orange-600 to-amber-600",
 } as const;
 
 /** Business owner (ব্যবসায়ী) dashboard — products, stock, sales, baki, creditors, staff. */

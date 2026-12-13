@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { SiteFooter } from "@/components/landing/site-footer";
-import { SiteHeader } from "@/components/landing/site-header";
+import { SiteHeader } from "@/components/layout/site-header";
 import { NotificationsPageContent } from "@/components/notifications/notifications-page-content";
 
 export const metadata: Metadata = { title: "নোটিফিকেশন" };
