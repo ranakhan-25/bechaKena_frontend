@@ -48,10 +48,10 @@ function ChildIcon({ index, className }: { index: number; className?: string }) 
     >
       <svg
         viewBox="0 0 24 24"
-        className="h-[55%] w-[55%]"
+        className="h-[60%] w-[60%]"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -175,7 +175,7 @@ export function DesktopNavDropdown({
           inert={!open}
           aria-hidden={!open}
           className={cn(
-            "w-72 rounded-lg border border-emerald-900/10 bg-white p-1.5 shadow-xl shadow-emerald-900/10 transition-[opacity,transform,visibility]",
+            "w-64 rounded-lg border border-emerald-900/10 bg-white p-1.5 shadow-xl shadow-emerald-900/10 transition-[opacity,transform,visibility]",
             menuMotionClass,
             open
               ? "visible translate-y-0 opacity-100"
@@ -189,11 +189,11 @@ export function DesktopNavDropdown({
               role="menuitem"
               onClick={close}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600",
+                "flex items-center gap-2.5 rounded-lg px-3 py-2 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600",
                 pathname === item.href && "bg-emerald-50",
               )}
             >
-              <ChildIcon index={index} className="h-9 w-9" />
+              <ChildIcon index={index} className="h-5 w-5" />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-stone-800">{item.label}</span>
                 <span className="block truncate text-xs text-stone-500">{item.description}</span>
@@ -275,11 +275,11 @@ export function MobileNavSubmenu({
                 role="menuitem"
                 onClick={onNavigate}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800",
+                  "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800",
                   pathname === item.href && "bg-emerald-50 text-emerald-800",
                 )}
               >
-                <ChildIcon index={index} className="h-7 w-7" />
+                <ChildIcon index={index} className="h-[18px] w-[18px]" />
                 {item.label}
               </Link>
             ))}
