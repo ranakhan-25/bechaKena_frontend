@@ -191,6 +191,12 @@ export interface LandingContent {
   showcase: {
     title: string;
     hashtag: string;
+    /**
+     * Background image shown lightly behind the whole section with a
+     * strong blur (hazy wash, user request 2026-12-13). Brand
+     * placeholder — user replaces the file, admin CMS later.
+     */
+    backgroundImage: string;
     images: Array<{ src: string; alt: string }>;
   };
   /**
@@ -212,6 +218,43 @@ export interface LandingContent {
       imageAlt: string;
       ctaLabel: string;
     };
+  };
+  /**
+   * Trust section (user request, 2026-12-13): why both buyers and
+   * sellers can trust BechaKena, split into buyer-trust and
+   * seller-trust groups. Trust comes from how the system works —
+   * transparent ledger, append-only records, role-based privacy,
+   * verified payments, dispute handling. NO fake testimonials,
+   * ratings, user counts, partner logos or invented guarantees.
+   * Admin-changeable later via CMS. No eyebrow/badge text.
+   */
+  trust: {
+    heading: SectionHeadingCopy;
+    buyerGroup: { title: string; items: Array<{ title: string; description: string }> };
+    sellerGroup: { title: string; items: Array<{ title: string; description: string }> };
+    closing: string;
+  };
+  /**
+   * Testimonials section (user request, 2026-12-13): one person at
+   * a time, auto-sliding. Data-driven — entries live here now and
+   * come from admin CMS/API later (same shape). Honesty rule: no
+   * invented people/reviews/ratings presented as real. Until real
+   * testimonials are added from admin, entries are clearly marked
+   * examples (isExample) with generic role labels only.
+   */
+  testimonials: {
+    heading: SectionHeadingCopy;
+    /** Shown under the heading while entries are examples. */
+    exampleNote: string;
+    exampleLabel: string;
+    previousLabel: string;
+    nextLabel: string;
+    items: Array<{
+      quote: string;
+      /** Generic role label (ক্রেতা/ব্যবসায়ী) — real name from CMS later. */
+      roleLabel: string;
+      isExample: boolean;
+    }>;
   };
   market: PlaceholderCopy;
   about: {
@@ -513,6 +556,7 @@ const bnContent: LandingContent = {
   showcase: {
     title: "বেচাকেনা",
     hashtag: "#কেনাবেচা_সহজে",
+    backgroundImage: "/images/showcase-bg.svg",
     images: [
       { src: "/images/showcase-1.svg", alt: "ব্যবসার ছবি" },
       { src: "/images/showcase-2.svg", alt: "কেনাকাটার ঝুড়ির ছবি" },
@@ -539,6 +583,103 @@ const bnContent: LandingContent = {
       imageAlt: "নতুন কালেকশনের ছবি",
       ctaLabel: "আরও দেখুন",
     },
+  },
+  trust: {
+    heading: {
+      title: "বিশ্বাসের জায়গা, দুই পক্ষের জন্যই",
+      description:
+        "বেচাকেনায় বিশ্বাস আসে কথায় নয়, হিসাবের স্বচ্ছতায়। ক্রেতা আর ব্যবসায়ী — দুজনের জন্যই প্রতিটা লেনদেন পরিষ্কার, যাচাইযোগ্য আর নিজের নিয়ন্ত্রণে।",
+    },
+    buyerGroup: {
+      title: "ক্রেতার আস্থা",
+      items: [
+        {
+          title: "বাকির হিসাব দুই পক্ষই দেখে",
+          description:
+            "কোন ব্যবসায় কত বাকি, কত শোধ — আপনার \"আমার হিসাব\"-এ সব নিজেই দেখতে পারবেন। কোথাও ভুল মনে হলে \"ভুল আছে\" জানাতে পারবেন, হিসাব লুকানো থাকবে না।",
+        },
+        {
+          title: "যাচাই করা ব্যবসা",
+          description:
+            "প্রতিটা ব্যবসা অ্যাডমিনের অনুমোদনের পরই সক্রিয় হয়। তাই অচেনা কারো কাছে নয়, যাচাই করা ব্যবসা থেকেই কেনাকাটা করবেন।",
+        },
+        {
+          title: "পেমেন্টের প্রমাণ থাকে",
+          description:
+            "বিকাশ/নগদে টাকা পাঠিয়ে TrxID দিলে ব্যবসায়ী যাচাই করার পরই বাকি কমবে। প্রতিটা পেমেন্টের রেকর্ড থেকে যাবে, পরে মিলিয়ে দেখতে পারবেন।",
+        },
+        {
+          title: "অভিযোগের জায়গা আছে",
+          description:
+            "অর্ডারের প্রতিটা ধাপ নোটিফিকেশনে জানতে পারবেন। কোনো সমস্যা হলে অভিযোগ জানাতে পারবেন — অ্যাডমিন সেটা দেখে ব্যবস্থা নেবে।",
+        },
+      ],
+    },
+    sellerGroup: {
+      title: "ব্যবসায়ীর আস্থা",
+      items: [
+        {
+          title: "হিসাব মুছে ফেলা যায় না",
+          description:
+            "খাতার প্রতিটা এন্ট্রি থেকে যায় — ভুল হলে বিপরীত এন্ট্রি দিয়ে সংশোধন হয়, মুছে নয়। কে, কখন, কী করেছে তার রেকর্ডও থাকে, তাই হিসাব নিয়ে বিতর্কের সুযোগ কমে।",
+        },
+        {
+          title: "নিজের ডেটা শুধু নিজের",
+          description:
+            "আপনার বিক্রি, স্টক, বাকি আর পাওনাদারের হিসাব শুধু আপনিই দেখবেন। ক্রেতা দেখবে শুধু নিজের হিসাব, অন্য ব্যবসা আপনার কিছুই দেখতে পারবে না।",
+        },
+        {
+          title: "কর্মচারীর ক্ষমতা আপনার হাতে",
+          description:
+            "কোন কর্মচারী কোন কাজ করতে পারবে, তা টিক দিয়ে আপনিই ঠিক করে দেবেন। লাভের হিসাব আর পাওনাদারের তথ্য কর্মচারীর কাছে থাকবে না।",
+        },
+        {
+          title: "অফলাইন এন্ট্রিও হারায় না",
+          description:
+            "ইন্টারনেট না থাকলেও বিক্রি, খরচ আর বাকির এন্ট্রি দিতে পারবেন — সংযোগ ফিরলেই সব নিজে থেকে সিঙ্ক হয়ে যাবে। পাওনাদারের হিসাব মেটানোর তারিখের আগেই রিমাইন্ডারও পাবেন।",
+        },
+      ],
+    },
+    closing:
+      "স্বচ্ছ হিসাব, যাচাই করা ব্যবসা আর দুই পক্ষের নিজের ডেটার সুরক্ষা — এই ভিত্তির ওপরই বেচাকেনা গড়া।",
+  },
+  testimonials: {
+    heading: {
+      title: "যারা ব্যবহার করছেন, তাদের কথা",
+      description:
+        "ক্রেতা আর ব্যবসায়ীদের আসল অভিজ্ঞতাই আমাদের সবচেয়ে বড় পরিচয়।",
+    },
+    exampleNote:
+      "এখন উদাহরণ মতামত দেখানো হচ্ছে — আসল ক্রেতা ও ব্যবসায়ীদের মতামত অ্যাডমিন থেকে যোগ হলে এখানেই দেখা যাবে।",
+    exampleLabel: "উদাহরণ মতামত",
+    previousLabel: "আগের মতামত",
+    nextLabel: "পরের মতামত",
+    items: [
+      {
+        quote:
+          "এখানে একজন ক্রেতার আসল মতামত দেখা যাবে — নিজের বাকির হিসাব নিজে দেখতে পারার অভিজ্ঞতা নিয়ে।",
+        roleLabel: "ক্রেতা",
+        isExample: true,
+      },
+      {
+        quote:
+          "এখানে একজন ব্যবসায়ীর আসল মতামত দেখা যাবে — প্রতিদিনের বিক্রি আর হিসাব এক জায়গায় রাখার অভিজ্ঞতা নিয়ে।",
+        roleLabel: "ব্যবসায়ী",
+        isExample: true,
+      },
+      {
+        quote:
+          "এখানে আরেকজন ক্রেতার আসল মতামত দেখা যাবে — কাছের ব্যবসা থেকে ঘরে বসে অর্ডার করার অভিজ্ঞতা নিয়ে।",
+        roleLabel: "ক্রেতা",
+        isExample: true,
+      },
+      {
+        quote:
+          "এখানে আরেকজন ব্যবসায়ীর আসল মতামত দেখা যাবে — কর্মচারীদের কাজ আর স্টকের হিসাব গোছানো থাকার অভিজ্ঞতা নিয়ে।",
+        roleLabel: "ব্যবসায়ী",
+        isExample: true,
+      },
+    ],
   },
   market: {
     heading: {
@@ -873,6 +1014,7 @@ const enContent: LandingContent = {
   showcase: {
     title: "BechaKena",
     hashtag: "#BuySellEasy",
+    backgroundImage: "/images/showcase-bg.svg",
     images: [
       { src: "/images/showcase-1.svg", alt: "Business illustration" },
       { src: "/images/showcase-2.svg", alt: "Shopping basket illustration" },
@@ -899,6 +1041,103 @@ const enContent: LandingContent = {
       imageAlt: "New collection illustration",
       ctaLabel: "See more",
     },
+  },
+  trust: {
+    heading: {
+      title: "A place of trust, for both sides",
+      description:
+        "On BechaKena, trust comes not from words but from transparent accounts. For buyers and sellers alike, every transaction is clear, verifiable and under your own control.",
+    },
+    buyerGroup: {
+      title: "Trust for buyers",
+      items: [
+        {
+          title: "Both sides see the credit ledger",
+          description:
+            "How much you owe and how much you repaid at each business — you can see it all in your own account, and flag anything that looks wrong. Nothing stays hidden.",
+        },
+        {
+          title: "Verified businesses",
+          description:
+            "Every business becomes active only after admin approval, so you buy from verified businesses, not unknown sellers.",
+        },
+        {
+          title: "Proof of every payment",
+          description:
+            "Pay by bKash/Nagad and share the TrxID — your balance drops only after the business verifies it, and every payment stays on record for you to check later.",
+        },
+        {
+          title: "A place to complain",
+          description:
+            "You get a notification at every step of your order, and if something goes wrong you can raise a complaint for the admin to act on.",
+        },
+      ],
+    },
+    sellerGroup: {
+      title: "Trust for sellers",
+      items: [
+        {
+          title: "Records cannot be erased",
+          description:
+            "Every ledger entry stays — mistakes are corrected with a reversing entry, never deleted, and who did what, when, is recorded. Far less room for disputes.",
+        },
+        {
+          title: "Your data stays yours",
+          description:
+            "Your sales, stock, credit and creditor accounts are visible only to you. Customers see only their own account, and no other business can see yours.",
+        },
+        {
+          title: "You control employee access",
+          description:
+            "You tick exactly which work each employee can do. Profit figures and creditor details stay hidden from staff.",
+        },
+        {
+          title: "Offline entries are never lost",
+          description:
+            "Record sales, expenses and credit even without internet — everything syncs by itself when the connection returns, with reminders before creditor settlement dates.",
+        },
+      ],
+    },
+    closing:
+      "Transparent accounts, verified businesses and each side's data kept private — that is the foundation BechaKena is built on.",
+  },
+  testimonials: {
+    heading: {
+      title: "In the words of our users",
+      description:
+        "The real experience of buyers and sellers is our best introduction.",
+    },
+    exampleNote:
+      "Example testimonials are shown for now — real reviews from buyers and sellers will appear here once added from admin.",
+    exampleLabel: "Example testimonial",
+    previousLabel: "Previous testimonial",
+    nextLabel: "Next testimonial",
+    items: [
+      {
+        quote:
+          "A real customer's testimonial will appear here — about being able to see their own credit account themselves.",
+        roleLabel: "Customer",
+        isExample: true,
+      },
+      {
+        quote:
+          "A real business owner's testimonial will appear here — about keeping daily sales and accounts in one place.",
+        roleLabel: "Business owner",
+        isExample: true,
+      },
+      {
+        quote:
+          "Another real customer's testimonial will appear here — about ordering from a nearby business from home.",
+        roleLabel: "Customer",
+        isExample: true,
+      },
+      {
+        quote:
+          "Another real business owner's testimonial will appear here — about keeping employee work and stock accounts organised.",
+        roleLabel: "Business owner",
+        isExample: true,
+      },
+    ],
   },
   market: {
     heading: {

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!--
+    Showcase section background placeholder (user/admin replace later).
+    A soft market scene in brand emerald/amber: arch shopfronts with
+    striped awnings under a warm sun. Rendered behind the showcase
+    collage with a strong blur + light scrim in showcase-section.tsx,
+    so it reads as a hazy, faint wash — never sharp.
+  -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a7f3d0"/>
+      <stop offset="0.45" stop-color="#ecfdf5"/>
+      <stop offset="0.78" stop-color="#fef3c7"/>
+      <stop offset="1" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="shopA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#059669"/>
+      <stop offset="1" stop-color="#065f46"/>
+    </linearGradient>
+    <linearGradient id="shopB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="shopC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+    <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="3" fill="#047857" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#dots)"/>
+
+  <!-- Sun and soft clouds -->
+  <circle cx="1290" cy="165" r="150" fill="url(#sun)" fill-opacity="0.85"/>
+  <circle cx="1290" cy="165" r="215" fill="#f59e0b" fill-opacity="0.18"/>
+  <g fill="#ffffff" fill-opacity="0.75">
+    <ellipse cx="300" cy="150" rx="190" ry="52"/>
+    <ellipse cx="430" cy="125" rx="130" ry="44"/>
+    <ellipse cx="820" cy="105" rx="160" ry="42"/>
+    <ellipse cx="1470" cy="330" rx="150" ry="40"/>
+    <ellipse cx="130" cy="360" rx="140" ry="38"/>
+  </g>
+
+  <!-- Distant arch skyline -->
+  <g fill="#0f766e" fill-opacity="0.28">
+    <path d="M-40 900V520a110 110 0 0 1 220 0v380Z"/>
+    <path d="M300 900V470a95 95 0 0 1 190 0v430Z"/>
+    <path d="M610 900V540a120 120 0 0 1 240 0v360Z"/>
+    <path d="M960 900V480a100 100 0 0 1 200 0v420Z"/>
+    <path d="M1280 900V530a115 115 0 0 1 230 0v370Z"/>
+  </g>
+  <g fill="#d97706" fill-opacity="0.30">
+    <path d="M140 900V600a85 85 0 0 1 170 0v300Z"/>
+    <path d="M760 900V615a80 80 0 0 1 160 0v285Z"/>
+    <path d="M1140 900V605a85 85 0 0 1 170 0v295Z"/>
+  </g>
+
+  <!-- Foreground market shopfronts -->
+  <g>
+    <path d="M60 900V640a130 130 0 0 1 260 0v260Z" fill="url(#shopA)"/>
+    <path d="M430 900V600a145 145 0 0 1 290 0v300Z" fill="url(#shopC)"/>
+    <path d="M830 900V630a135 135 0 0 1 270 0v270Z" fill="url(#shopB)"/>
+    <path d="M1210 900V590a150 150 0 0 1 300 0v310Z" fill="url(#shopA)"/>
+  </g>
+  <!-- Striped awnings -->
+  <g>
+    <path d="M85 655h210l-18-58a16 16 0 0 0-15-11H118a16 16 0 0 0-15 11Z" fill="#f59e0b"/>
+    <path d="M140 590h34l10 65h-36Z M205 590h34l8 65h-36Z" fill="#ffffff" fill-opacity="0.55"/>
+    <path d="M458 618h234l-20-64a16 16 0 0 0-15-11H493a16 16 0 0 0-15 11Z" fill="#047857"/>
+    <path d="M520 548h38l11 70h-40Z M592 548h38l9 70h-40Z" fill="#ffffff" fill-opacity="0.55"/>
+    <path d="M855 648h220l-19-60a16 16 0 0 0-15-11H889a16 16 0 0 0-15 11Z" fill="#f59e0b"/>
+    <path d="M912 582h36l10 66h-38Z M980 582h36l8 66h-38Z" fill="#ffffff" fill-opacity="0.55"/>
+    <path d="M1240 610h240l-20-66a16 16 0 0 0-15-11h-170a16 16 0 0 0-15 11Z" fill="#d97706"/>
+    <path d="M1304 538h38l11 72h-40Z M1378 538h38l9 72h-40Z" fill="#ffffff" fill-opacity="0.55"/>
+  </g>
+  <!-- Arch doorways -->
+  <g fill="#ffffff" fill-opacity="0.82">
+    <path d="M150 900V745a40 40 0 0 1 80 0v155Z"/>
+    <path d="M530 900V720a45 45 0 0 1 90 0v180Z"/>
+    <path d="M920 900V740a42 42 0 0 1 84 0v160Z"/>
+    <path d="M1312 900V715a48 48 0 0 1 96 0v185Z"/>
+  </g>
+
+  <!-- Ground wash -->
+  <path d="M0 815C260 770 520 845 800 810S1340 765 1600 820V900H0Z" fill="#ffffff" fill-opacity="0.38"/>
+  <circle cx="210" cy="470" r="16" fill="#d97706" fill-opacity="0.55"/>
+  <circle cx="745" cy="410" r="13" fill="#047857" fill-opacity="0.5"/>
+  <circle cx="1120" cy="455" r="17" fill="#d97706" fill-opacity="0.5"/>
+  <circle cx="520" cy="300" r="11" fill="#0f766e" fill-opacity="0.45"/>
+</svg>

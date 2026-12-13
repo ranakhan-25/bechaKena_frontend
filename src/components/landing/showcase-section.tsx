@@ -21,6 +21,14 @@ import { cn } from "@/lib/utils/cn";
  * will replace later, admin CMS after that. Desktop collage is
  * absolutely positioned; mobile reflows to centre text + a neat
  * 3-column image grid below — no overlap, no horizontal scroll.
+ *
+ * Background (user request 2026-12-13): one background image over
+ * the whole section, shown lightly with the entire background
+ * blurred — a hazy, faint wash ("ঝাপসা, হালকা দেখা যাবে"), clearly
+ * present but soft. Only the background layer is blurred (26px
+ * blur at 65% opacity under a white scrim, scaled 110% so blurred
+ * edges show no transparent fringe); title, hashtag and the six
+ * small images sit above it sharp and fully readable.
  */
 
 /** Desktop collage positions/sizes for the 6 small images. */
@@ -54,7 +62,20 @@ export function ShowcaseSection() {
       className="relative overflow-hidden"
       style={{ background: sectionBackground("showcase") }}
     >
-      <div className={cn(landingContainerClass, "relative py-10 sm:py-20")}>
+      {/* Hazy blurred background image wash — background only, the
+          foreground content above stays sharp. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <Image
+          src={showcase.backgroundImage}
+          alt=""
+          fill
+          unoptimized
+          sizes="100vw"
+          className="scale-110 object-cover opacity-[0.65] blur-[26px]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-white/35 to-white/55" />
+      </div>
+      <div className={cn(landingContainerClass, "relative z-10 py-10 sm:py-20")}>
         {/* Mobile/tablet: centre text, images in a grid below. */}
         <div className="animate-fade-up text-center lg:hidden">
           {centre}
