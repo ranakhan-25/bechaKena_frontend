@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils/cn";
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const hamburgerGradientId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const { user, logout } = useAuth();
+  const { user, logoutToLogin } = useAuth();
   const { language, t } = useLanguage();
   const { auth, brand, brandTagline } = landingContentByLanguage[language];
   const landingNavLinks = landingNavLinksByLanguage[language];
@@ -283,7 +283,7 @@ export function SiteHeader() {
                     type="button"
                     onClick={() => {
                       closeMenu();
-                      void logout();
+                      void logoutToLogin();
                     }}
                     className="rounded-md px-3 py-2.5 text-left text-sm font-medium text-red-700 transition hover:bg-red-50"
                   >

@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { menuMotionClass } from "@/components/ui/motion";
@@ -81,9 +80,8 @@ function Avatar({
   );
 }
 export function ProfileMenu({ user, className }: { user: SessionUser; className?: string }) {
-  const { logout } = useAuth();
+  const { logoutToLogin } = useAuth();
   const { t } = useLanguage();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -105,9 +103,7 @@ export function ProfileMenu({ user, className }: { user: SessionUser; className?
 
   const handleLogout = async () => {
     setOpen(false);
-    await logout();
-    router.push(routes.home);
-    router.refresh();
+    await logoutToLogin();
   };
 
   const itemClass =

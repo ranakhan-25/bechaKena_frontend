@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -9,7 +10,7 @@ import {
 } from "react";
 
 import { authApi } from "@/lib/api/auth-api";
-import type { SessionUser } from "@/lib/auth/session";
+import { loginRouteForRole, type SessionUser } from "@/lib/auth/session";
 
 /**
  * Global auth state. In api mode the session lives in the backend
@@ -23,6 +24,8 @@ interface AuthContextValue {
   isLoading: boolean;
   refresh: () => Promise<void>;
   logout: () => Promise<void>;
+  /** Logout, then redirect to the role's login page (user rule). */
+  logoutToLogin: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
@@ -30,10 +33,12 @@ const AuthContext = createContext<AuthContextValue>({
   isLoading: true,
   refresh: async () => {},
   logout: async () => {},
+  logoutToLogin: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["auth", "me"],
     queryFn: authApi.me,
@@ -56,9 +61,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
   }, [queryClient]);
 
+  // Every logout button (profile dropdown, mobile menu) uses this one
+  // path: clear the session, then land on the role's login page.
+  const logoutToLogin = useCallback(async () => {
+    const loginRoute = loginRouteForRole(data?.role);
+    await logout();
+    router.push(loginRoute);
+    router.refresh();
+  }, [data?.role, logout, router]);
+
   return (
     <AuthContext.Provider
-      value={{ user: data ?? null, isLoading, refresh, logout }}
+      value={{ user: data ?? null, isLoading, refresh, logout, logoutToLogin }}
     >
       {children}
     </AuthContext.Provider>

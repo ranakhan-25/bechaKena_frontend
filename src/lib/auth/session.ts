@@ -42,3 +42,12 @@ export function homeRouteForRole(role: Role): string {
   void role; // every role lands on /dashboard; it renders that role's own dashboard
   return routes.dashboard;
 }
+
+/**
+ * Where logout sends the user (user rule, 2026-12-13): the login page —
+ * /login for ক্রেতা/ব্যবসায়ী/কর্মচারী, /admin/login for admin (separate
+ * admin auth pages). One shared helper so every logout button agrees.
+ */
+export function loginRouteForRole(role: Role | undefined): string {
+  return role === "ADMIN" ? routes.adminAuth.login : routes.auth.login;
+}

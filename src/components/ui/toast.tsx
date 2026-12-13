@@ -16,11 +16,11 @@ function ToastIcon({ kind }: { kind: ToastKind }) {
     <span
       aria-hidden="true"
       className={cn(
-        "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-sm",
+        "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-sm sm:h-9 sm:w-9",
         kindStyles[kind].iconBg,
       )}
     >
-      <svg viewBox="0 0 20 20" fill="none" className="h-3.5 w-3.5">
+      <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5">
         {kind === "success" ? (
           <path
             d="m4.5 10.5 3.5 3.5 7.5-8"
@@ -48,8 +48,9 @@ function ToastIcon({ kind }: { kind: ToastKind }) {
 }
 
 /**
- * Popup message stack: full-width at the top on mobile, top corner on
- * desktop. Rendered once by ToastProvider — pages only call useToast().
+ * Popup message stack: large, centred over the main content just below
+ * the navbar (never in a corner), on mobile and desktop alike.
+ * Rendered once by ToastProvider — pages only call useToast().
  */
 export function ToastViewport({
   toasts,
@@ -64,7 +65,7 @@ export function ToastViewport({
   return (
     <div
       aria-label={t.common.messages}
-      className="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-6 sm:top-6 sm:w-96"
+      className="pointer-events-none fixed inset-x-0 top-[4.5rem] z-50 flex flex-col items-center gap-2 px-4 lg:top-20"
     >
       {toasts.map((toast) => (
         <div
@@ -72,19 +73,21 @@ export function ToastViewport({
           role={toast.kind === "error" ? "alert" : "status"}
           aria-live={toast.kind === "error" ? "assertive" : "polite"}
           className={cn(
-            "animate-toast-in pointer-events-auto flex items-start gap-3 rounded-xl border bg-white/95 p-3.5 shadow-lg shadow-emerald-900/10 backdrop-blur",
+            "animate-toast-in pointer-events-auto flex w-full max-w-2xl items-start gap-3 rounded-lg border-2 bg-white/95 p-4 shadow-xl shadow-emerald-900/15 backdrop-blur sm:gap-4 sm:p-5",
             kindStyles[toast.kind].border,
           )}
         >
           <ToastIcon kind={toast.kind} />
-          <p className="flex-1 text-sm leading-relaxed text-stone-800">{toast.message}</p>
+          <p className="flex-1 text-base font-medium leading-relaxed text-stone-800 sm:text-lg">
+            {toast.message}
+          </p>
           <button
             type="button"
             onClick={() => onDismiss(toast.id)}
             aria-label={t.common.close}
-            className="shrink-0 rounded-md p-1 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+            className="shrink-0 rounded-md p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
           >
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-5 w-5">
               <path
                 d="m5 5 10 10M15 5L5 15"
                 stroke="currentColor"
