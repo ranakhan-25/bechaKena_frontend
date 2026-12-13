@@ -18,9 +18,11 @@ type NavChild = NonNullable<LandingNavLink["children"]>[number];
  * items as a submenu. One shared component pair so the landing and
  * dashboard navbars (the same SiteHeader) can never drift apart.
  *
- * Desktop: opens on hover and on click, keyboard accessible
- * (ArrowDown opens + focuses the first item, Escape closes and
- * returns focus), closes on outside click and on route change.
+ * Desktop: opens on click only, never on hover (user rule,
+ * 2026-12-13); second click toggles it closed. Keyboard accessible
+ * (Enter/Space via the button, ArrowDown opens + focuses the first
+ * item, Escape closes and returns focus), closes on outside click,
+ * on item select and on route change.
  * Animation reuses the shared menu motion timing; the panel stays
  * mounted so opening AND closing are smooth, `inert` while closed.
  */
@@ -88,7 +90,6 @@ export function DesktopNavDropdown({
   menuLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  const pinnedRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -97,10 +98,7 @@ export function DesktopNavDropdown({
   const pathname = usePathname();
   const isActive = items.some((item) => pathname === item.href);
 
-  const close = () => {
-    pinnedRef.current = false;
-    setOpen(false);
-  };
+  const close = () => setOpen(false);
 
   // Close on route change (adjust state during render, per React docs).
   const [lastPathname, setLastPathname] = useState(pathname);
@@ -129,20 +127,11 @@ export function DesktopNavDropdown({
     };
   }, [open]);
 
-  const handleClick = () => {
-    if (open && !pinnedRef.current) {
-      // Opened by hover: first click pins it open instead of closing.
-      pinnedRef.current = true;
-      return;
-    }
-    pinnedRef.current = !open;
-    setOpen(!open);
-  };
+  const handleClick = () => setOpen((value) => !value);
 
   const handleButtonKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      pinnedRef.current = true;
       setOpen(true);
       requestAnimationFrame(() => {
         panelRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
@@ -154,15 +143,8 @@ export function DesktopNavDropdown({
     <div
       ref={rootRef}
       className="relative"
-      onMouseEnter={() => {
-        if (!open) pinnedRef.current = false;
-        setOpen(true);
-      }}
-      onMouseLeave={() => {
-        if (!pinnedRef.current) setOpen(false);
-      }}
       onBlur={(event) => {
-        if (!pinnedRef.current && !rootRef.current?.contains(event.relatedTarget as Node)) {
+        if (!rootRef.current?.contains(event.relatedTarget as Node)) {
           setOpen(false);
         }
       }}
