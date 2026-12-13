@@ -8,13 +8,13 @@ markets. Backend lives in the separate `bechaKena_backend` repository (NestJS).
 
 ```bash
 git checkout rana
-npm install
+pnpm install
 cp .env.example .env.local   # NEXT_PUBLIC_API_URL ঠিক করুন
-npm run dev                  # http://localhost:3000
+pnpm run dev                  # http://localhost:3000
 ```
 
-Other scripts: `npm run build`, `npm run start`, `npm run lint`,
-`npm run typecheck`, `npm run format`.
+Other scripts: `pnpm run build`, `pnpm run start`, `pnpm run lint`,
+`pnpm run typecheck`, `pnpm run format`.
 
 ## কাঠামো (Structure)
 
