@@ -15,7 +15,6 @@ export type PageBannerKey =
   | "products"
   | "businesses"
   | "markets"
-  | "about"
   | "packages"
   | "contact";
 
@@ -53,16 +52,6 @@ export const pageBannerContentByLanguage: Record<
         { src: "/images/dukan1.jpg", alt: "মুদি ব্যবসার সামনের দৃশ্য" },
         { src: "/images/dukan6.jpg", alt: "পোশাকের ব্যবসা" },
         { src: "/img3.jpg", alt: "মার্কেটের গলিতে ক্রেতাদের ভিড়" },
-      ],
-    },
-    about: {
-      title: "আমাদের সম্পর্কে",
-      subtitle:
-        "বেচাকেনা ক্রেতা আর ব্যবসায়ীকে এক জায়গায় আনে — কেনাকাটা, বিক্রি আর হিসাব, সব একসাথে।",
-      images: [
-        { src: "/img10.jpg", alt: "ব্যবসায় ক্রেতাকে পণ্য দিচ্ছেন" },
-        { src: "/img11.jpg", alt: "ব্যবসার কাউন্টারে হিসাব চলছে" },
-        { src: "/img9.jpg", alt: "ব্যবসা ধীরে ধীরে বড় হচ্ছে" },
       ],
     },
     packages: {
@@ -105,16 +94,6 @@ export const pageBannerContentByLanguage: Record<
         { src: "/images/dukan1.jpg", alt: "Front of a grocery business" },
         { src: "/images/dukan6.jpg", alt: "A clothing business" },
         { src: "/img3.jpg", alt: "Shoppers in a market lane" },
-      ],
-    },
-    about: {
-      title: "About us",
-      subtitle:
-        "BechaKena brings buyers and business owners together — shopping, selling and accounts, all in one place.",
-      images: [
-        { src: "/img10.jpg", alt: "Handing a product to a customer" },
-        { src: "/img11.jpg", alt: "Accounts being kept at the counter" },
-        { src: "/img9.jpg", alt: "A business growing step by step" },
       ],
     },
     packages: {

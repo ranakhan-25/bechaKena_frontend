@@ -31,8 +31,6 @@ export function PageBanner({ page }: { page: PageBannerKey }) {
       return <BusinessesBanner content={content} />;
     case "markets":
       return <MarketsBanner content={content} />;
-    case "about":
-      return <AboutBanner content={content} />;
     case "packages":
       return <PackagesBanner content={content} />;
     case "contact":
@@ -183,37 +181,6 @@ function MarketsBanner({ content }: { content: PageBannerContent }) {
             </div>
           ))}
         </div>
-      </div>
-    </BannerShell>
-  );
-}
-
-/** About: centred text on light gradient, three-image strip below. */
-function AboutBanner({ content }: { content: PageBannerContent }) {
-  return (
-    <BannerShell className="bg-gradient-to-b from-emerald-50 via-white to-teal-50">
-      <div className="mx-auto max-w-2xl text-center">
-        <BannerTitle content={content} />
-      </div>
-      <div className="mx-auto mt-4 grid max-w-3xl grid-cols-3 gap-2.5 sm:mt-5 sm:gap-3">
-        {content.images.map((image, index) => (
-          <div
-            key={image.src}
-            className={cn(
-              "relative aspect-[4/3] overflow-hidden rounded-lg shadow-sm",
-              index === 1 && "-translate-y-2 sm:-translate-y-3",
-            )}
-          >
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              priority={index === 0}
-              sizes="(max-width: 768px) 33vw, 256px"
-              className="object-cover"
-            />
-          </div>
-        ))}
       </div>
     </BannerShell>
   );
