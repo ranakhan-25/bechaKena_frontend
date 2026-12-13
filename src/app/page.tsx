@@ -62,10 +62,11 @@ export const metadata: Metadata = pageMetadata("home");
  * CMS wiring comes after). All copy lives in
  * src/components/landing/landing-content.ts.
  * Order (user design, 2026-12-13): hero (search + location input +
- * stat cards) -> infinite image slider -> customer section ->
+ * stat cards) -> infinite image slider ->
+ * category arch + banner section -> customer section ->
  * seller/business section -> business-growth section ->
  * customer-benefits section -> collections section ->
- * showcase collage section -> category arch + banner section ->
+ * showcase collage section ->
  * trust section -> testimonials slider -> market/about/pricing/
  * contact. The old
  * generic features section was merged into the customer/business
@@ -78,20 +79,13 @@ export default function HomePage() {
       <main>
         <HeroSection />
         <SliderSection />
-<<<<<<< HEAD
         <CategoryArchSection />
-=======
->>>>>>> 5d1869ac7d91f5d625f3082c2e4af1ad27d9396f
         <CustomerSection />
         <BusinessSection />
         <GrowthSection />
         <CustomerBenefitsSection />
         <CollectionsSection />
         <ShowcaseSection />
-<<<<<<< HEAD
-=======
-        <CategoryArchSection />
->>>>>>> 5d1869ac7d91f5d625f3082c2e4af1ad27d9396f
         <TrustSection />
         <TestimonialsSection />
         <MarketSection />

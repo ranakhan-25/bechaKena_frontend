@@ -46,14 +46,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-<<<<<<< HEAD
-    <html lang="bn" className={`${bengaliFont.variable} ${displayFont.variable}`}>
-      <body className="min-h-screen max-w-7xl mx-auto bg-stone-50 text-stone-900 antialiased">
-=======
     <html lang="bn">
       <body className="min-h-screen bg-stone-50 text-stone-900 antialiased">
         <StructuredData />
->>>>>>> 5d1869ac7d91f5d625f3082c2e4af1ad27d9396f
         <AppProviders>{children}</AppProviders>
       </body>
     </html>
