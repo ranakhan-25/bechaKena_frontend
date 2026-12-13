@@ -36,9 +36,10 @@ const server = net.createServer((client) => {
 server.on("error", (error) => {
   if (error.code === "EADDRINUSE") {
     console.error(
-      `\n❌ Port ${listenPort} ইতিমধ্যে ব্যবহার হচ্ছে (already in use).\n` +
-        `   অন্য terminal-এ আগের proxy/server চললে সেটা Ctrl+C দিয়ে বন্ধ করুন,\n` +
-        `   অথবা অন্য port দিন: PHONE_PROXY_PORT=3003 pnpm dev:phone\n`,
+      `\n❌ Port ${listenPort} is already in use.\n` +
+        `   If a previous proxy/server is running in another terminal,\n` +
+        `   stop it with Ctrl+C, or use another port:\n` +
+        `   PHONE_PROXY_PORT=3003 pnpm dev:phone\n`,
     );
   } else {
     console.error(`\n❌ Phone proxy error: ${error.message}\n`);
@@ -48,17 +49,17 @@ server.on("error", (error) => {
 
 server.listen(listenPort, "0.0.0.0", () => {
   console.log(`
-📱 Phone proxy চালু: port ${listenPort} -> ${targetHost}:${targetPort}
+📱 Phone proxy running: port ${listenPort} -> ${targetHost}:${targetPort}
 
-1. অন্য terminal-এ Next dev server চালু রাখুন:  pnpm dev
+1. Keep the Next dev server running in another terminal:  pnpm dev
    (desktop: http://localhost:${targetPort})
-2. ফোন আর PC একই Wi-Fi-তে রাখুন।
-3. PC-র Wi-Fi IPv4 বের করুন: Windows-এ ipconfig চালিয়ে
-   "Wireless LAN adapter Wi-Fi" অংশের "IPv4 Address" দেখুন
-   (সাধারণত 192.168.x.x দিয়ে শুরু হয়)।
-4. ফোনের browser-এ খুলুন:  http://<PC-Wi-Fi-IPv4>:${listenPort}
-5. Windows Firewall অনুমতি চাইলে Private network-এ Allow করুন।
+2. Keep the phone and the PC on the same Wi-Fi.
+3. Find the PC's Wi-Fi IPv4: on Windows, run ipconfig and look at
+   "IPv4 Address" under "Wireless LAN adapter Wi-Fi"
+   (it usually starts with 192.168.x.x).
+4. Open on the phone browser:  http://<PC-Wi-Fi-IPv4>:${listenPort}
+5. If Windows Firewall asks, allow it on Private networks.
 
-বন্ধ করতে Ctrl+C চাপুন। (Press Ctrl+C to stop.)
+Press Ctrl+C to stop.
 `);
 });
