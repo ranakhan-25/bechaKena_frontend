@@ -36,8 +36,12 @@ export function HeroSection() {
         )}
       >
         <div className="animate-fade-up">
-          <h1 className="text-4xl font-bold leading-snug text-stone-900 sm:text-5xl">
-            {hero.title}
+          <h1 className="text-4xl font-bold leading-snug sm:text-5xl">
+            {hero.titleParts.map((part) => (
+              <span key={part.text} style={{ color: part.color }}>
+                {part.text}
+              </span>
+            ))}
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600">
             {hero.subtitle}

@@ -49,7 +49,12 @@ export interface LandingContent {
     register: { label: string; href: string };
   };
   hero: {
-    title: string;
+    /**
+     * Two-colour hero title (user design, 2026-12-13): ordered parts,
+     * each with its own colour, so admin CMS can change the text and
+     * colours later without touching the component.
+     */
+    titleParts: Array<{ text: string; color: string }>;
     subtitle: string;
     cta: { label: string; href: string };
     /** Right-side hero image (admin-changeable later via CMS). */
@@ -120,7 +125,10 @@ const bnContent: LandingContent = {
     register: { label: "রেজিস্টার", href: routes.auth.register },
   },
   hero: {
-    title: "অনলাইনে বেচাকেনা, ব্যবসার হিসাব এক জায়গায়",
+    titleParts: [
+      { text: "অনলাইনে বেচাকেনা, ", color: "#047857" },
+      { text: "ব্যবসার হিসাব এক জায়গায়", color: "#d97706" },
+    ],
     subtitle:
       "পাড়ার ব্যবসা থেকে বড় মার্কেট — বিক্রি, স্টক আর বাকির খাতা এখন একই প্ল্যাটফর্মে।",
     cta: { label: "ব্যবসা শুরু করুন", href: routes.auth.register },
@@ -290,7 +298,10 @@ const enContent: LandingContent = {
     register: { label: "Register", href: routes.auth.register },
   },
   hero: {
-    title: "Sell online, keep your business accounts in one place",
+    titleParts: [
+      { text: "Sell online, ", color: "#047857" },
+      { text: "keep your business accounts in one place", color: "#d97706" },
+    ],
     subtitle:
       "From neighbourhood stores to big markets — sales, stock and the credit ledger on one platform.",
     cta: { label: "Start your business", href: routes.auth.register },
