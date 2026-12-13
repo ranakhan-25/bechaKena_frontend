@@ -84,52 +84,69 @@ export function ContactPageContent() {
 
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div className="relative h-52 sm:h-72">
-          <Image
-            src={contactConfig.bannerImage}
-            alt={c.bannerAlt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div aria-hidden="true" className="absolute inset-0 bg-teal-950/45" />
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-            <h1 className="bk-title pb-1 text-3xl font-extrabold leading-[1.25] text-white [text-shadow:0_2px_14px_rgba(8,47,73,0.65)] sm:text-5xl">
-              {c.bannerTitle}
-            </h1>
-            {socials.length > 0 ? (
-              <div className="mt-3 flex items-center gap-3">
-                {socials.map(([name, url]) => (
-                  <a
-                    key={name}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={name}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      {socialIcons[name]}
-                    </svg>
-                  </a>
-                ))}
+      {/* Banner stays inside the content container (same max-w-7xl +
+          padding as navbar/page content) — user screenshot feedback
+          2026-12-13: full-viewport bleed looked outside the content.
+          Title must NOT use .bk-title: that class paints dark
+          gradient text (background-clip:text + transparent colour),
+          which overrode text-white and was unreadable on the photo.
+          Same pattern as BusinessesBanner: font-display + solid white
+          over a deep-blue gradient overlay. */}
+      <section className="bg-white pt-5 sm:pt-8">
+        <div className={landingContainerClass}>
+          <div className="relative overflow-hidden rounded-lg shadow-md">
+            <div className="relative h-44 sm:h-64">
+              <Image
+                src={contactConfig.bannerImage}
+                alt={c.bannerAlt}
+                fill
+                priority
+                sizes="(max-width: 1280px) 100vw, 1280px"
+                className="object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-b from-blue-950/70 via-blue-950/55 to-teal-950/45"
+              />
+              <div className="absolute inset-0 flex flex-col items-center justify-center px-4 pb-6 text-center sm:pb-8">
+                <h1 className="pb-1 font-display text-3xl font-extrabold leading-[1.25] text-white [text-shadow:0_2px_16px_rgba(8,47,73,0.85)] sm:text-5xl">
+                  {c.bannerTitle}
+                </h1>
+                {socials.length > 0 ? (
+                  <div className="mt-3 flex items-center gap-3">
+                    {socials.map(([name, url]) => (
+                      <a
+                        key={name}
+                        href={url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={name}
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
+                      >
+                        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          {socialIcons[name]}
+                        </svg>
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
               </div>
-            ) : null}
+              {/* White wave cut along the banner's bottom edge, inside
+                  the contained rounded banner. */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 1440 90"
+                preserveAspectRatio="none"
+                className="absolute inset-x-0 bottom-0 block h-8 w-full text-white sm:h-11"
+              >
+                <path
+                  d="M0,90 L0,55 C240,95 480,10 720,35 C960,60 1200,95 1440,45 L1440,90 Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </div>
           </div>
         </div>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 90"
-          preserveAspectRatio="none"
-          className="relative -mt-10 block h-10 w-full text-white sm:-mt-14 sm:h-14"
-        >
-          <path
-            d="M0,90 L0,55 C240,95 480,10 720,35 C960,60 1200,95 1440,45 L1440,90 Z"
-            fill="currentColor"
-          />
-        </svg>
       </section>
 
       <section className="bg-white pb-6 pt-2 sm:pb-10">
