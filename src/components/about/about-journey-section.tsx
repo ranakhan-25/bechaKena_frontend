@@ -13,10 +13,13 @@ import { cn } from "@/lib/utils/cn";
 /**
  * About page journey section (user example, 2026-12-13): the About
  * banner was removed and the page is now eyebrow + centred title +
- * subtitle, then 5 alternating image/text rows, each wrapped in a
- * thick dark-teal curved capsule outline like the example (user-
- * requested exception to the usual rounded-lg rule, this section
- * only). Content: about-journey-content.ts (admin CMS later).
+ * subtitle, then 5 alternating image/text rows.
+ * User correction (2026-12-13): NOT separate capsule cards per row —
+ * one single section flowing like a page/leaf (পাতা/লতার মতো): a
+ * single continuous dark-teal vine path winds behind/through all 5
+ * rows, connecting row 1→2→3→4→5. No per-row card background,
+ * shadow, or closed outline; images keep a capsule crop, text is
+ * plain. Content: about-journey-content.ts (admin CMS later).
  * The landing page's own About section is unchanged.
  */
 
@@ -63,12 +66,12 @@ function JourneyRow({ row, index }: { row: AboutJourneyRow; index: number }) {
   return (
     <article
       className={cn(
-        "flex flex-col gap-4 rounded-[2.5rem] border-[3px] border-teal-900 bg-white p-4 shadow-sm sm:p-5",
-        "md:flex-row md:items-center md:gap-8 md:rounded-[999px] md:p-6 lg:gap-12 lg:px-10",
+        "relative z-10 flex flex-col gap-4 py-4 sm:py-5",
+        "md:flex-row md:items-center md:gap-8 md:py-6 lg:gap-12",
         reversed && "md:flex-row-reverse",
       )}
     >
-      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[2rem] md:aspect-auto md:h-56 md:w-[46%] md:rounded-[999px] lg:h-64">
+      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[2.5rem] shadow-sm md:aspect-auto md:h-56 md:w-[46%] md:rounded-[999px] lg:h-64">
         <Image
           src={row.image.src}
           alt={row.image.alt}
@@ -123,10 +126,42 @@ export function AboutJourneySection() {
             {content.subtitle}
           </p>
         </div>
-        <div className="mt-6 space-y-5 sm:mt-8 sm:space-y-7">
-          {content.rows.map((row, index) => (
-            <JourneyRow key={row.title} row={row} index={index} />
+        {/* One continuous vine (লতা) threading all rows: a single
+            SVG S-curve behind the rows, crossing the centre at each
+            row boundary and bulging to alternating sides, with a
+            small node dot where it passes between rows. Scales with
+            the container on mobile too (simpler vertical flow, no
+            horizontal overflow). */}
+        <div className="relative mt-4 sm:mt-6">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1000 2000"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          >
+            <path
+              d="M500 0 C150 120 150 280 500 400 C850 520 850 680 500 800 C150 920 150 1080 500 1200 C850 1320 850 1480 500 1600 C150 1720 150 1880 500 2000"
+              fill="none"
+              stroke="#134e4a"
+              strokeOpacity="0.55"
+              strokeWidth="3"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          {[20, 40, 60, 80].map((top) => (
+            <span
+              key={top}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 z-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-teal-900/60 bg-amber-400"
+              style={{ top: `${top}%` }}
+            />
           ))}
+          <div className="relative">
+            {content.rows.map((row, index) => (
+              <JourneyRow key={row.title} row={row} index={index} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
