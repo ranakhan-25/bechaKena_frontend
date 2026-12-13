@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-import {
-  isAcceptedImageType,
-  isWithinImageSizeLimit,
-} from "@/lib/constants/image-upload";
+import { businessCategoryKeys } from "@/lib/config/business-categories";
+import { isAcceptedImageType, isWithinImageSizeLimit } from "@/lib/constants/image-upload";
+import { isAcceptedVideoType, isWithinVideoSizeLimit } from "@/lib/constants/video-upload";
 import { ROLES } from "@/lib/constants/roles";
 import { dictionaries, type Dictionary } from "@/lib/i18n/dictionary";
 import type { RegisterableRole } from "@/types/auth";
@@ -70,6 +69,15 @@ function createOptionalImageSchema(m: ValidationMessages) {
     .optional();
 }
 
+function createOptionalVideoSchema(m: ValidationMessages) {
+  /** Optional business video: absent is always valid; if given, type+size checked. */
+  return z
+    .custom<File>((value) => value instanceof File)
+    .refine(isAcceptedVideoType, m.videoType)
+    .refine(isWithinVideoSizeLimit, m.videoSize)
+    .optional();
+}
+
 function createOtpSchema(m: ValidationMessages) {
   return z.string().regex(/^\d{6}$/, m.otp);
 }
@@ -119,10 +127,56 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
       role: createVariantRoleSchema(m, variant),
       // Profile image is optional (user rule) — never required to register.
       image: createOptionalImageSchema(m),
+      // Business info (user rule, 2026-12-13): the extra ব্যবসার তথ্য
+      // section on /register. Fields stay in the form state for every
+      // role but are only REQUIRED when role is ব্যবসায়ী/SHOPKEEPER
+      // (superRefine below); customer/admin submit ignores them.
+      // Photo and video are optional even for ব্যবসায়ী.
+      business: z.object({
+        name: z.string().trim(),
+        category: z.string(),
+        ownerName: z.string().trim(),
+        phone: z.string().trim(),
+        location: z.string().trim(),
+      }),
+      businessImage: createOptionalImageSchema(m),
+      businessVideo: createOptionalVideoSchema(m),
     })
     .refine((values) => values.password === values.confirmPassword, {
       message: m.passwordMismatch,
       path: ["confirmPassword"],
+    })
+    .superRefine((values, ctx) => {
+      if (values.role !== ROLES.SHOPKEEPER) return;
+      const business = values.business;
+      if (business.name.length < 2) {
+        ctx.addIssue({ code: "custom", message: m.businessName, path: ["business", "name"] });
+      }
+      if (!(businessCategoryKeys as readonly string[]).includes(business.category)) {
+        ctx.addIssue({
+          code: "custom",
+          message: m.businessCategory,
+          path: ["business", "category"],
+        });
+      }
+      if (business.ownerName.length < 2) {
+        ctx.addIssue({
+          code: "custom",
+          message: m.ownerName,
+          path: ["business", "ownerName"],
+        });
+      }
+      const businessPhone = business.phone.replace(/^\+?880/, "0").replace(/[\s-]/g, "");
+      if (!/^01[3-9]\d{8}$/.test(businessPhone)) {
+        ctx.addIssue({ code: "custom", message: m.phone, path: ["business", "phone"] });
+      }
+      if (business.location.length < 2) {
+        ctx.addIssue({
+          code: "custom",
+          message: m.businessLocation,
+          path: ["business", "location"],
+        });
+      }
     });
 }
 

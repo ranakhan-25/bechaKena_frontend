@@ -4,12 +4,13 @@ import Image from "next/image";
 
 import { Card } from "@/components/ui/card";
 import type { SessionUser } from "@/lib/auth/session";
+import { businessCategoryLabel } from "@/lib/config/business-categories";
 import { ROLES } from "@/lib/constants/roles";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 /** Real logged-in account info from the session — never demo data. */
 export function ProfileCard({ user }: { user: SessionUser }) {
-  const { t, formatNumber } = useLanguage();
+  const { language, t, formatNumber } = useLanguage();
   const roleLabel =
     user.role === ROLES.SHOPKEEPER
       ? t.authForm.businessOwner
@@ -18,7 +19,15 @@ export function ProfileCard({ user }: { user: SessionUser }) {
         : t.authForm.customer;
 
   // Real value from the actual account fields the user has filled in.
-  const fields = [user.name, user.email, user.phone, user.imageUrl];
+  const fields = [
+    user.name,
+    user.email,
+    user.phone,
+    user.imageUrl,
+    ...(user.role === ROLES.SHOPKEEPER
+      ? [user.business?.name, user.business?.category, user.business?.location]
+      : []),
+  ];
   const completeness = Math.round((fields.filter(Boolean).length / fields.length) * 100);
 
   return (
@@ -54,7 +63,9 @@ export function ProfileCard({ user }: { user: SessionUser }) {
         </div>
         {user.email ? (
           <div className="flex flex-wrap gap-x-3">
-            <dt className="w-28 shrink-0 font-semibold text-stone-600">{t.dashboards.emailLabel}</dt>
+            <dt className="w-28 shrink-0 font-semibold text-stone-600">
+              {t.dashboards.emailLabel}
+            </dt>
             <dd className="break-all text-stone-800">{user.email}</dd>
           </div>
         ) : null}
@@ -66,6 +77,30 @@ export function ProfileCard({ user }: { user: SessionUser }) {
           <dt className="w-28 shrink-0 font-semibold text-stone-600">{t.dashboards.roleLabel}</dt>
           <dd className="text-stone-800">{roleLabel}</dd>
         </div>
+        {user.business ? (
+          <>
+            <div className="flex flex-wrap gap-x-3">
+              <dt className="w-28 shrink-0 font-semibold text-stone-600">
+                {t.profilePage.businessName}
+              </dt>
+              <dd className="text-stone-800">{user.business.name}</dd>
+            </div>
+            <div className="flex flex-wrap gap-x-3">
+              <dt className="w-28 shrink-0 font-semibold text-stone-600">
+                {t.profilePage.businessCategory}
+              </dt>
+              <dd className="text-stone-800">
+                {businessCategoryLabel(user.business.category, language)}
+              </dd>
+            </div>
+            <div className="flex flex-wrap gap-x-3">
+              <dt className="w-28 shrink-0 font-semibold text-stone-600">
+                {t.profilePage.businessLocation}
+              </dt>
+              <dd className="text-stone-800">{user.business.location}</dd>
+            </div>
+          </>
+        ) : null}
       </dl>
       <div className="mt-5">
         <div className="flex items-center justify-between text-xs font-semibold text-stone-600">

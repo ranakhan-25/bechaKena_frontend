@@ -1,7 +1,7 @@
 import { ApiError, api } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
 import { env, isLocalAuthMode } from "@/lib/config/env";
-import { localAuth, LocalAuthError } from "@/lib/auth/local-auth";
+import { localAuth, LocalAuthError, normalisePhone } from "@/lib/auth/local-auth";
 import type { SessionUser } from "@/lib/auth/session";
 import { dictionaries } from "@/lib/i18n/dictionary";
 import type { Language } from "@/types/i18n";
@@ -48,6 +48,16 @@ export const authApi = {
     formData.append("password", body.password);
     formData.append("role", body.role);
     if (body.image) formData.append("image", body.image);
+    // Business info (ব্যবসায়ী only): text fields + optional photo/video.
+    if (body.business) {
+      formData.append("businessName", body.business.name);
+      formData.append("businessCategory", body.business.category);
+      formData.append("ownerName", body.business.ownerName);
+      formData.append("businessPhone", normalisePhone(body.business.phone));
+      formData.append("businessLocation", body.business.location);
+      if (body.businessImage) formData.append("businessImage", body.businessImage);
+      if (body.businessVideo) formData.append("businessVideo", body.businessVideo);
+    }
     return api.post<RegisterResponse>(endpoints.auth.register, formData);
   },
   sendOtp: (body: SendOtpRequest) =>

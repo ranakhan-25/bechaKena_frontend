@@ -7,6 +7,7 @@ import { AuthGuard } from "@/components/auth/auth-guard";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { buttonClassName } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/auth-context";
+import { businessCategoryLabel } from "@/lib/config/business-categories";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -29,7 +30,7 @@ export function ProfilePageContent() {
 
 function ProfileDetails() {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   if (!user) return null;
 
   const rows = [
@@ -38,6 +39,25 @@ function ProfileDetails() {
     ...(user.phone ? [{ label: t.dashboards.phoneLabel, value: user.phone }] : []),
     { label: t.dashboards.roleLabel, value: t.profilePage.roles[user.role] },
   ];
+
+  // Business info given at registration (ব্যবসায়ী only) — real session
+  // data, shown only when the account actually has it.
+  const business = user.business;
+  const businessRows = business
+    ? [
+        { label: t.profilePage.businessName, value: business.name },
+        {
+          label: t.profilePage.businessCategory,
+          value: businessCategoryLabel(business.category, language),
+        },
+        { label: t.profilePage.ownerName, value: business.ownerName },
+        { label: t.profilePage.businessPhone, value: business.phone },
+        { label: t.profilePage.businessLocation, value: business.location },
+        ...(business.videoName && !business.videoUrl
+          ? [{ label: t.profilePage.businessVideo, value: business.videoName }]
+          : []),
+      ]
+    : [];
 
   return (
     <main className="bg-stone-50">
@@ -93,6 +113,46 @@ function ProfileDetails() {
                 </div>
               ))}
             </dl>
+
+            {business ? (
+              <div className="border-t border-stone-100">
+                <h2 className="px-4 pt-4 text-sm font-bold text-stone-900 sm:px-6 sm:text-base">
+                  {t.profilePage.businessTitle}
+                </h2>
+                {business.imageUrl ? (
+                  <Image
+                    src={business.imageUrl}
+                    alt={business.name}
+                    width={640}
+                    height={360}
+                    unoptimized
+                    className="mt-3 h-40 w-full object-cover sm:h-48"
+                  />
+                ) : null}
+                {business.videoUrl ? (
+                  <video
+                    src={business.videoUrl}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="mt-3 aspect-video w-full bg-stone-900 object-contain"
+                  />
+                ) : null}
+                <dl className="divide-y divide-stone-100">
+                  {businessRows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6"
+                    >
+                      <dt className="text-sm font-medium text-stone-500">{row.label}</dt>
+                      <dd className="min-w-0 truncate text-sm font-semibold text-stone-800 sm:text-base">
+                        {row.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ) : null}
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">

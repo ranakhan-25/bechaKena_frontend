@@ -1,3 +1,4 @@
+import { businessCategories } from "@/lib/config/business-categories";
 import { routes } from "@/lib/constants/routes";
 import type { Language } from "@/types/i18n";
 
@@ -316,8 +317,16 @@ export const landingNavLinksByLanguage: Record<Language, LandingNavLink[]> = {
       label: "Shop",
       href: routes.products,
       children: [
-        { label: "All products", href: routes.products, description: "Products from every business" },
-        { label: "All businesses", href: routes.businesses, description: "Find a business near you" },
+        {
+          label: "All products",
+          href: routes.products,
+          description: "Products from every business",
+        },
+        {
+          label: "All businesses",
+          href: routes.businesses,
+          description: "Find a business near you",
+        },
         { label: "Markets", href: routes.markets, description: "Browse market by market" },
       ],
     },
@@ -357,13 +366,10 @@ const bnContent: LandingContent = {
       { key: "totalCategories", icon: "grid", label: "ক্যাটাগরি", href: routes.search },
       { key: "totalProducts", icon: "box", label: "মোট পণ্য", href: routes.search },
     ],
-    categories: [
-      { label: "মুদি পণ্য", query: "মুদি পণ্য" },
-      { label: "পোশাক ও ফ্যাশন", query: "পোশাক" },
-      { label: "ইলেকট্রনিক্স", query: "ইলেকট্রনিক্স" },
-      { label: "গৃহস্থালি", query: "গৃহস্থালি" },
-      { label: "সৌন্দর্য ও যত্ন", query: "সৌন্দর্য" },
-    ],
+    categories: businessCategories.map((category) => ({
+      label: category.heroLabel.bn,
+      query: category.searchQuery.bn,
+    })),
     floatingImages: [
       { src: "/img1.jpg", alt: "মুদি ও নিত্যপণ্যের ছবি" },
       { src: "/images/dukan5.jpg", alt: "রঙিন শাড়ি ও পোশাকের ছবি" },
@@ -591,11 +597,36 @@ const bnContent: LandingContent = {
   },
   categoryArch: {
     items: [
-      { label: "মুদি পণ্য", query: "মুদি পণ্য", image: "/images/dukan1.jpg", imageAlt: "মুদি পণ্যের ছবি" },
-      { label: "পোশাক", query: "পোশাক", image: "/images/dukan6.jpg", imageAlt: "পোশাকের ছবি" },
-      { label: "ইলেকট্রনিক্স", query: "ইলেকট্রনিক্স", image: "/img6.jpg", imageAlt: "ইলেকট্রনিক্স পণ্যের ছবি" },
-      { label: "গৃহস্থালি", query: "গৃহস্থালি", image: "/img10.jpg", imageAlt: "গৃহস্থালি পণ্যের ছবি" },
-      { label: "কসমেটিক্স", query: "কসমেটিক্স", image: "/img5.jpg", imageAlt: "কসমেটিক্স পণ্যের ছবি" },
+      {
+        label: businessCategories[0].label.bn,
+        query: businessCategories[0].searchQuery.bn,
+        image: "/images/dukan1.jpg",
+        imageAlt: "মুদি পণ্যের ছবি",
+      },
+      {
+        label: businessCategories[1].label.bn,
+        query: businessCategories[1].searchQuery.bn,
+        image: "/images/dukan6.jpg",
+        imageAlt: "পোশাকের ছবি",
+      },
+      {
+        label: businessCategories[2].label.bn,
+        query: businessCategories[2].searchQuery.bn,
+        image: "/img6.jpg",
+        imageAlt: "ইলেকট্রনিক্স পণ্যের ছবি",
+      },
+      {
+        label: businessCategories[3].label.bn,
+        query: businessCategories[3].searchQuery.bn,
+        image: "/img10.jpg",
+        imageAlt: "গৃহস্থালি পণ্যের ছবি",
+      },
+      {
+        label: businessCategories[4].label.bn,
+        query: businessCategories[4].searchQuery.bn,
+        image: "/img5.jpg",
+        imageAlt: "কসমেটিক্স পণ্যের ছবি",
+      },
     ],
     offers: { label: "অফার", archText: "• অফার •" },
     banner: {
@@ -619,7 +650,7 @@ const bnContent: LandingContent = {
         {
           title: "বাকির হিসাব দুই পক্ষই দেখে",
           description:
-            "কোন ব্যবসায় কত বাকি, কত শোধ — আপনার \"আমার হিসাব\"-এ সব নিজেই দেখতে পারবেন। কোথাও ভুল মনে হলে \"ভুল আছে\" জানাতে পারবেন, হিসাব লুকানো থাকবে না।",
+            'কোন ব্যবসায় কত বাকি, কত শোধ — আপনার "আমার হিসাব"-এ সব নিজেই দেখতে পারবেন। কোথাও ভুল মনে হলে "ভুল আছে" জানাতে পারবেন, হিসাব লুকানো থাকবে না।',
         },
         {
           title: "যাচাই করা ব্যবসা",
@@ -669,8 +700,7 @@ const bnContent: LandingContent = {
   testimonials: {
     heading: {
       title: "যারা ব্যবহার করছেন, তাদের কথা",
-      description:
-        "ক্রেতা আর ব্যবসায়ীদের আসল অভিজ্ঞতাই আমাদের সবচেয়ে বড় পরিচয়।",
+      description: "ক্রেতা আর ব্যবসায়ীদের আসল অভিজ্ঞতাই আমাদের সবচেয়ে বড় পরিচয়।",
     },
     exampleNote:
       "এখন উদাহরণ মতামত দেখানো হচ্ছে — আসল ক্রেতা ও ব্যবসায়ীদের মতামত অ্যাডমিন থেকে যোগ হলে এখানেই দেখা যাবে।",
@@ -815,13 +845,10 @@ const enContent: LandingContent = {
       { key: "totalCategories", icon: "grid", label: "Categories", href: routes.search },
       { key: "totalProducts", icon: "box", label: "Total products", href: routes.search },
     ],
-    categories: [
-      { label: "Grocery", query: "grocery" },
-      { label: "Clothing & Fashion", query: "clothing" },
-      { label: "Electronics", query: "electronics" },
-      { label: "Home & Living", query: "home" },
-      { label: "Beauty & Care", query: "beauty" },
-    ],
+    categories: businessCategories.map((category) => ({
+      label: category.heroLabel.en,
+      query: category.searchQuery.en,
+    })),
     floatingImages: [
       { src: "/img1.jpg", alt: "Grocery and daily essentials" },
       { src: "/images/dukan5.jpg", alt: "Colourful sarees and clothing" },
@@ -833,10 +860,18 @@ const enContent: LandingContent = {
   slider: {
     ariaLabel: "BechaKena image slider",
     images: [
-      { src: "/images/dukan1.jpg", alt: "Rice, lentils and goods at a grocery business", href: routes.search },
+      {
+        src: "/images/dukan1.jpg",
+        alt: "Rice, lentils and goods at a grocery business",
+        href: routes.search,
+      },
       { src: "/images/dukan6.jpg", alt: "A clothing business", href: "/#market" },
       { src: "/img2.jpg", alt: "Supermarket shelves and product boxes", href: routes.search },
-      { src: "/images/dukan2.jpg", alt: "Front of a small neighbourhood business", href: routes.search },
+      {
+        src: "/images/dukan2.jpg",
+        alt: "Front of a small neighbourhood business",
+        href: routes.search,
+      },
       { src: "/img5.jpg", alt: "Shelves of cosmetics and care products", href: "/#pricing" },
       { src: "/img8.jpg", alt: "A business owner presenting products", href: "/#about" },
     ],
@@ -1049,11 +1084,36 @@ const enContent: LandingContent = {
   },
   categoryArch: {
     items: [
-      { label: "Grocery", query: "grocery", image: "/images/dukan1.jpg", imageAlt: "Grocery products" },
-      { label: "Clothing", query: "clothing", image: "/images/dukan6.jpg", imageAlt: "Clothing in a business" },
-      { label: "Electronics", query: "electronics", image: "/img6.jpg", imageAlt: "Electronics and phone" },
-      { label: "Home & Living", query: "home", image: "/img10.jpg", imageAlt: "Home and living products" },
-      { label: "Cosmetics", query: "cosmetics", image: "/img5.jpg", imageAlt: "Cosmetics products" },
+      {
+        label: businessCategories[0].label.en,
+        query: businessCategories[0].searchQuery.en,
+        image: "/images/dukan1.jpg",
+        imageAlt: "Grocery products",
+      },
+      {
+        label: businessCategories[1].label.en,
+        query: businessCategories[1].searchQuery.en,
+        image: "/images/dukan6.jpg",
+        imageAlt: "Clothing in a business",
+      },
+      {
+        label: businessCategories[2].label.en,
+        query: businessCategories[2].searchQuery.en,
+        image: "/img6.jpg",
+        imageAlt: "Electronics and phone",
+      },
+      {
+        label: businessCategories[3].label.en,
+        query: businessCategories[3].searchQuery.en,
+        image: "/img10.jpg",
+        imageAlt: "Home and living products",
+      },
+      {
+        label: businessCategories[4].label.en,
+        query: businessCategories[4].searchQuery.en,
+        image: "/img5.jpg",
+        imageAlt: "Cosmetics products",
+      },
     ],
     offers: { label: "Offers", archText: "• OFFERS •" },
     banner: {
@@ -1127,8 +1187,7 @@ const enContent: LandingContent = {
   testimonials: {
     heading: {
       title: "In the words of our users",
-      description:
-        "The real experience of buyers and sellers is our best introduction.",
+      description: "The real experience of buyers and sellers is our best introduction.",
     },
     exampleNote:
       "Example testimonials are shown for now — real reviews from buyers and sellers will appear here once added from admin.",
