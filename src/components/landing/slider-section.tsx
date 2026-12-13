@@ -1,139 +1,61 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
 import { landingContentByLanguage } from "@/components/landing/landing-content";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { cn } from "@/lib/utils/cn";
 
-const AUTO_ADVANCE_MS = 5000;
-
+/**
+ * Infinite image slider right after the hero (user design,
+ * 2026-12-13): small images continuously moving right -> left in a
+ * seamless loop (track duplicated once, CSS marquee animation).
+ * Pauses on hover / focus-within / touch-hold, and stops under
+ * prefers-reduced-motion (see globals.css .animate-marquee).
+ * Images come from landing-content config (admin CMS later);
+ * current files are brand-designed placeholders, no stock photos.
+ * This replaced the old text carousel — one slider only, no duplicate.
+ */
 export function SliderSection() {
-  const { language, t, formatNumber } = useLanguage();
+  const { language } = useLanguage();
   const { slider } = landingContentByLanguage[language];
-  const slides = slider.slides;
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const touchStartX = useRef<number | null>(null);
-
-  const goTo = useCallback(
-    (index: number) => setActive(((index % slides.length) + slides.length) % slides.length),
-    [slides.length],
-  );
-
-  useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => {
-      setActive((current) => (current + 1) % slides.length);
-    }, AUTO_ADVANCE_MS);
-    return () => window.clearInterval(timer);
-  }, [paused, slides.length]);
+  const track = [...slider.images, ...slider.images];
 
   return (
-    <LandingSection sectionKey="slider">
+    <LandingSection sectionKey="slider" className="overflow-hidden py-10 sm:py-14">
       <SectionHeading {...slider.heading} />
       <div
-        className="relative mt-10 overflow-hidden rounded-2xl shadow-lg shadow-emerald-900/10"
         role="region"
-        aria-roledescription="carousel"
-        aria-label={t.slider.region}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={() => setPaused(false)}
-        onTouchStart={(event) => {
-          touchStartX.current = event.touches[0]?.clientX ?? null;
-        }}
-        onTouchEnd={(event) => {
-          const start = touchStartX.current;
-          const end = event.changedTouches[0]?.clientX;
-          touchStartX.current = null;
-          if (start === null || end === undefined || Math.abs(end - start) < 40) return;
-          goTo(active + (end < start ? 1 : -1));
-        }}
+        aria-label={slider.ariaLabel}
+        className="group relative mt-8 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
       >
-        <div
-          className="flex transition-transform duration-700 ease-out"
-          style={{ transform: `translateX(-${active * 100}%)` }}
-        >
-          {slides.map((slide, index) => (
-            <article
-              key={slide.title}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={t.slider.slideOf(formatNumber(index + 1), formatNumber(slides.length), slide.title)}
-              aria-hidden={index !== active}
-              className={cn(
-                "relative w-full shrink-0 bg-gradient-to-br px-6 py-12 text-white sm:px-12 sm:py-16",
-                slide.gradient,
-              )}
-            >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-24 right-32 h-64 w-64 rounded-full bg-white/25"
-              />
-              <div className="relative max-w-2xl">
-                <h3 className="text-2xl font-bold sm:text-3xl">{slide.title}</h3>
-                <p className="mt-3 leading-relaxed text-white/90 sm:text-lg">{slide.description}</p>
-                <ul className="mt-6 flex flex-wrap gap-2">
-                  {slide.points.map((point) => (
-                    <li
-                      key={point}
-                      className="rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-medium backdrop-blur"
-                    >
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div className="absolute inset-x-0 bottom-4 flex items-center justify-between px-4 sm:px-6">
-          <div className="flex gap-2" role="tablist" aria-label={t.slider.select}>
-            {slides.map((slide, index) => (
-              <button
-                key={slide.title}
-                type="button"
-                role="tab"
-                aria-selected={index === active}
-                aria-label={t.slider.goToSlide(formatNumber(index + 1), slide.title)}
-                onClick={() => goTo(index)}
-                className={cn(
-                  "h-2.5 rounded-full transition-all",
-                  index === active ? "w-8 bg-white" : "w-2.5 bg-white/50 hover:bg-white/80",
-                )}
-              />
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              aria-label={t.slider.previous}
-              onClick={() => goTo(active - 1)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M15 6l-6 6 6 6" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              aria-label={t.slider.next}
-              onClick={() => goTo(active + 1)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-            </button>
-          </div>
+        <div className="animate-marquee flex w-max gap-4 pr-4 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] group-active:[animation-play-state:paused]">
+          {track.map((image, index) => {
+            const duplicate = index >= slider.images.length;
+            return (
+              <Link
+                key={`${image.src}-${index}`}
+                href={image.href}
+                aria-hidden={duplicate || undefined}
+                tabIndex={duplicate ? -1 : undefined}
+                className="group/card relative shrink-0 overflow-hidden rounded-2xl border border-emerald-900/10 shadow-sm shadow-emerald-900/5 transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
+                <Image
+                  src={image.src}
+                  alt={duplicate ? "" : image.alt}
+                  width={320}
+                  height={240}
+                  unoptimized
+                  className="h-28 w-40 object-cover transition duration-500 group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100 sm:h-36 sm:w-52"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-emerald-900/15 to-transparent opacity-0 transition duration-300 group-hover/card:opacity-100 motion-reduce:transition-none"
+                />
+              </Link>
+            );
+          })}
         </div>
       </div>
     </LandingSection>

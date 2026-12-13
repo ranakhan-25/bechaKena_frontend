@@ -26,6 +26,8 @@ export const endpoints = {
   creditors: { base: "/creditors" },
   payments: { base: "/payments" },
   notifications: { base: "/notifications" },
+  /** Public landing data (hero stats); product search uses products.base?search= */
+  public: { stats: "/public/stats" },
   chat: { base: "/chat" },
   files: { base: "/files" },
   admin: { base: "/admin" },

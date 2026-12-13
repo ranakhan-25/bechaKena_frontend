@@ -19,7 +19,22 @@ import type { Language } from "@/types/i18n";
  */
 
 export type LandingFeatureIcon =
-  "cart" | "box" | "book" | "calendar" | "chart" | "wallet" | "tag" | "users";
+  | "cart"
+  | "box"
+  | "book"
+  | "calendar"
+  | "chart"
+  | "wallet"
+  | "tag"
+  | "users"
+  | "search"
+  | "pin"
+  | "bell"
+  | "shield";
+
+/** Hero stat-card icons (user design, 2026-12-13: interactive unique UI with icons). */
+export type HeroStatIcon = "store" | "market" | "grid" | "box";
+export type HeroStatKey = "totalBusinesses" | "totalMarkets" | "totalCategories" | "totalProducts";
 
 interface SectionHeadingCopy {
   eyebrow: string;
@@ -31,7 +46,19 @@ interface PlaceholderCopy {
   heading: SectionHeadingCopy;
   placeholderTitle: string;
   placeholderDescription: string;
+  /** Same rule as hero CTA: logged out -> /login, logged in -> ড্যাশবোর্ড /dashboard. */
   cta: { label: string; href: string };
+  ctaLoggedIn: { label: string; href: string };
+}
+
+export interface AudienceSectionCopy {
+  heading: SectionHeadingCopy;
+  /** Admin-changeable later via CMS; brand placeholder for now. */
+  image: string;
+  imageAlt: string;
+  items: Array<{ icon: LandingFeatureIcon; title: string; description: string }>;
+  cta: { label: string; href: string };
+  ctaLoggedIn: { label: string; href: string };
 }
 
 export interface LandingContent {
@@ -56,25 +83,55 @@ export interface LandingContent {
      */
     cta: { label: string; href: string };
     ctaLoggedIn: { label: string; href: string };
+    /**
+     * Product search bar (user design, 2026-12-13): search icon/button
+     * in the hero; submitting goes to /search?q=... (see
+     * components/search/product-search-bar.tsx).
+     */
+    search: {
+      label: string;
+      placeholder: string;
+      /** Location filter is a free-text INPUT (user correction, 2026-12-13), not a dropdown. */
+      locationLabel: string;
+      locationPlaceholder: string;
+      buttonLabel: string;
+      emptyQueryMessage: string;
+    };
+    /**
+     * Stat cards below the search (user design, 2026-12-13): total
+     * businesses, total markets, categories, total products. Labels/
+     * icons/order/hrefs config-driven (admin CMS later); counts are
+     * dynamic from GET /api/v1/public/stats — honest "—" until real
+     * data exists, never invented numbers.
+     */
+    stats: Array<{ key: HeroStatKey; icon: HeroStatIcon; label: string; href: string }>;
     /** Right-side hero image (admin-changeable later via CMS). */
     image: string;
     imageAlt: string;
     /** Hero section background image (admin-changeable later via CMS). */
     backgroundImage: string;
   };
+  /**
+   * Infinite image slider right after hero (user design, 2026-12-13):
+   * small images moving right -> left in a seamless loop. Images are
+   * config-driven (admin CMS later); current files are brand-designed
+   * placeholders — no stock photos, no fake business claims.
+   */
   slider: {
     heading: SectionHeadingCopy;
-    slides: Array<{
-      title: string;
-      description: string;
-      points: string[];
-      gradient: string;
-    }>;
+    ariaLabel: string;
+    images: Array<{ src: string; alt: string; href: string }>;
   };
-  features: {
-    heading: SectionHeadingCopy;
-    items: Array<{ icon: LandingFeatureIcon; title: string; description: string }>;
-  };
+  /**
+   * Customer + seller/business sections after the slider (user
+   * design, 2026-12-13): one image + all benefits each, alternating
+   * sides. Seller heading spoken as "মাই আর্ন বিজনেস" — working
+   * interpretation "আমার নিজের ব্যবসা / My Own Business", NEEDS user
+   * confirmation. These replaced the old generic features section
+   * so buyer/seller benefits are not repeated twice.
+   */
+  customer: AudienceSectionCopy;
+  business: AudienceSectionCopy;
   market: PlaceholderCopy;
   about: {
     heading: SectionHeadingCopy;
@@ -83,6 +140,8 @@ export interface LandingContent {
       description: string;
       href: string;
       linkLabel: string;
+      hrefLoggedIn: string;
+      linkLabelLoggedIn: string;
     }>;
   };
   pricing: PlaceholderCopy;
@@ -137,6 +196,20 @@ const bnContent: LandingContent = {
       "ক্রেতা পাবেন কাছের ব্যবসা আর নিজের বাকির পরিষ্কার হিসাব; ব্যবসায়ী পাবেন অনলাইন বিক্রি, স্টক আর প্রতিদিনের হিসাব — খাতার ঝামেলা ছাড়াই।",
     cta: { label: "আজই যোগ দিন", href: routes.auth.login },
     ctaLoggedIn: { label: "ড্যাশবোর্ড", href: routes.dashboard },
+    search: {
+      label: "পণ্য খুঁজুন",
+      placeholder: "পণ্য খুঁজুন…",
+      locationLabel: "এলাকা / মার্কেট",
+      locationPlaceholder: "এলাকা/মার্কেট লিখুন…",
+      buttonLabel: "খুঁজুন",
+      emptyQueryMessage: "পণ্যের নাম বা এলাকা/মার্কেট — যেকোনো একটা লিখে খুঁজুন।",
+    },
+    stats: [
+      { key: "totalBusinesses", icon: "store", label: "মোট ব্যবসা", href: "/#market" },
+      { key: "totalMarkets", icon: "market", label: "মোট মার্কেট", href: "/#market" },
+      { key: "totalCategories", icon: "grid", label: "ক্যাটাগরি", href: routes.search },
+      { key: "totalProducts", icon: "box", label: "মোট পণ্য", href: routes.search },
+    ],
     image: "/images/hero-business.svg",
     imageAlt: "বেচাকেনায় ক্রেতা ও ব্যবসায়ীর কেনাবেচার ছবি",
     backgroundImage: "/images/hero-background.svg",
@@ -148,81 +221,103 @@ const bnContent: LandingContent = {
       description:
         "একই প্ল্যাটফর্মে দুই পক্ষেরই লাভ — ক্রেতা সহজে কিনবেন, ব্যবসায়ী সহজে বিক্রি আর হিসাব সামলাবেন।",
     },
-    slides: [
-      {
-        title: "ক্রেতার জন্য: কাছের ব্যবসা, ঘরে বসেই",
-        description:
-          "পাড়ার পরিচিত ব্যবসা থেকে মার্কেটের পছন্দের পণ্য — ঘরে বসে অর্ডার করুন, বিকাশ বা নগদে পেমেন্ট করুন, আর নিজের বাকির হিসাব নিজেই দেখুন।",
-        points: ["কাছের ব্যবসা ও মার্কেট", "ঘরে বসে অর্ডার", "নিজের বাকির হিসাব নিজেই"],
-        gradient: "from-emerald-700 via-emerald-600 to-teal-500",
-      },
-      {
-        title: "ব্যবসায়ীর জন্য: বিক্রি বাড়ুক, হিসাব থাকুক গোছানো",
-        description:
-          "পণ্য তুলুন সাইজ-রঙের ভ্যারিয়েন্টসহ, খুচরা ও পাইকারি দুই দামেই বিক্রি করুন। স্টক, বাকি আর পাওনাদারের হিসাব থাকবে সবসময় হাতের কাছে।",
-        points: ["সাইজ / রঙ ভ্যারিয়েন্ট", "পাইকারি ও খুচরা দাম", "স্টক ও বাকির হিসাব"],
-        gradient: "from-teal-700 via-emerald-600 to-lime-500",
-      },
-      {
-        title: "দুজনের আস্থা: পরিষ্কার হিসাব, নেট ছাড়াও চলবে",
-        description:
-          "বাকির হিসাব দুই পক্ষের কাছেই স্বচ্ছ, ভুল থাকলে ক্রেতা জানাতে পারবেন। আর ইন্টারনেট না থাকলেও বিক্রির এন্ট্রি চলবে — নেট ফিরলেই নিজে নিজে সিঙ্ক।",
-        points: ["স্বচ্ছ বাকির খাতা", "বিকাশ / নগদ পেমেন্ট", "অফলাইন এন্ট্রি ও অটো সিঙ্ক"],
-        gradient: "from-amber-600 via-orange-500 to-emerald-600",
-      },
+    ariaLabel: "বেচাকেনার ছবির স্লাইডার",
+    images: [
+      { src: "/images/slider-cart.svg", alt: "কেনাকাটার ঝুড়ির ছবি", href: routes.search },
+      { src: "/images/slider-store.svg", alt: "ব্যবসার ছবি", href: "/#market" },
+      { src: "/images/slider-box.svg", alt: "পণ্যের বাক্সের ছবি", href: routes.search },
+      { src: "/images/slider-tag.svg", alt: "দামের ট্যাগের ছবি", href: routes.search },
+      { src: "/images/slider-wallet.svg", alt: "পেমেন্টের ওয়ালেটের ছবি", href: "/#pricing" },
+      { src: "/images/slider-book.svg", alt: "হিসাবের খাতার ছবি", href: "/#about" },
     ],
   },
-  features: {
+  customer: {
     heading: {
-      eyebrow: "সুবিধা",
-      title: "কেনাকাটা থেকে হিসাব — সব এক জায়গায়",
+      eyebrow: "ক্রেতাদের জন্য",
+      title: "কাছের ব্যবসা, ঘরে বসেই কেনাকাটা",
       description:
-        "ক্রেতার জন্য সহজ কেনাকাটা, ব্যবসায়ীর জন্য পুরো ব্যবসার নিয়ন্ত্রণ — আলাদা খাতা আর অ্যাপের ঝামেলা শেষ।",
+        "পাড়ার পরিচিত ব্যবসা থেকে মার্কেটের পছন্দের পণ্য — খুঁজুন, অর্ডার করুন, আর নিজের বাকির হিসাব নিজেই দেখুন।",
     },
+    image: "/images/customer.svg",
+    imageAlt: "ক্রেতার কেনাকাটার ছবি",
     items: [
       {
+        icon: "pin",
+        title: "কাছের ব্যবসা ও মার্কেট",
+        description: "এলাকা বা মার্কেটের নাম লিখেই কাছের ব্যবসা খুঁজে পান।",
+      },
+      {
+        icon: "search",
+        title: "পণ্য খোঁজা সহজ",
+        description: "পণ্যের নাম লিখে খুঁজুন, কোন ব্যবসায় পাওয়া যাচ্ছে দেখুন।",
+      },
+      {
         icon: "cart",
-        title: "ঘরে বসে অর্ডার",
-        description:
-          "ক্রেতা পছন্দের ব্যবসা থেকে অর্ডার করবেন, ব্যবসায়ী সঙ্গে সঙ্গে খবর পেয়ে অর্ডার সামলাবেন।",
+        title: "অর্ডার, ডেলিভারি বা pickup",
+        description: "ঘরে বসে অর্ডার করুন, বাসায় ডেলিভারি নিন বা ব্যবসা থেকে নিজে নিয়ে আসুন।",
       },
       {
         icon: "book",
-        title: "নিজের বাকির হিসাব নিজেই",
-        description: "কোন ব্যবসায় কত বাকি, কত শোধ — ক্রেতা নিজেই দেখবেন, ব্যবসায়ীর খাতাও থাকবে নির্ভুল।",
-      },
-      {
-        icon: "box",
-        title: "স্টক কখনো হঠাৎ শেষ নয়",
-        description: "কোন পণ্য কত আছে, কোনটা শেষের পথে — ব্যবসায়ী আগেই জেনে ব্যবস্থা নিতে পারবেন।",
+        title: "আমার হিসাব নিজেই",
+        description: "কোন ব্যবসায় কত বাকি, কত শোধ — সব নিজেই দেখুন, ভুল থাকলে জানান।",
       },
       {
         icon: "wallet",
-        title: "বিকাশ / নগদে সহজ পেমেন্ট",
-        description:
-          "ক্রেতা পরিচিত মাধ্যমেই পেমেন্ট করবেন, ব্যবসায়ী সহজে যাচাই করে বাকি মেলাতে পারবেন।",
+        title: "বিকাশ / নগদে পেমেন্ট",
+        description: "পরিচিত মাধ্যমেই নিরাপদে পেমেন্ট করুন, বাকি মিলিয়ে নিন।",
       },
       {
-        icon: "tag",
-        title: "খুচরা ও পাইকারি — দুই দামই",
-        description: "সাইজ-রঙ অনুযায়ী পণ্য, আর সাধারণ ক্রেতা ও পাইকারি ক্রেতার জন্য আলাদা দাম।",
+        icon: "bell",
+        title: "খবর সঙ্গে সঙ্গে",
+        description: "অর্ডারের অবস্থা আর ব্যবসায়ীর বার্তা নোটিফিকেশনে পেয়ে যান।",
+      },
+    ],
+    cta: { label: "আজই যোগ দিন", href: routes.auth.login },
+    ctaLoggedIn: { label: "ড্যাশবোর্ড", href: routes.dashboard },
+  },
+  business: {
+    heading: {
+      eyebrow: "ব্যবসায়ীদের জন্য",
+      title: "আমার নিজের ব্যবসা",
+      description:
+        "নিজের ব্যবসা অনলাইনে তুলুন, বিক্রি বাড়ান, আর স্টক-বাকি-হিসাব সব এক জায়গা থেকে সামলান — খাতার ঝামেলা ছাড়াই।",
+    },
+    image: "/images/business-owner.svg",
+    imageAlt: "ব্যবসায়ীর নিজের ব্যবসার ছবি",
+    items: [
+      {
+        icon: "cart",
+        title: "অনলাইনে বিক্রি",
+        description: "পণ্য সাইজ-রঙের ভ্যারিয়েন্টসহ তুলুন, খুচরা ও পাইকারি দুই দামেই বিক্রি করুন।",
+      },
+      {
+        icon: "box",
+        title: "স্টক ও স্টক-শেষ তালিকা",
+        description: "কোন পণ্য কত আছে জানুন, শেষ হওয়া পণ্যের তালিকা তৈরি থাকবে মহাজনের জন্য।",
+      },
+      {
+        icon: "book",
+        title: "ক্রেতার বাকির খাতা",
+        description: "কার কত বাকি, কত শোধ — নির্ভুল হিসাব, ক্রেতাও নিজেরটা দেখতে পারবেন।",
       },
       {
         icon: "calendar",
-        title: "পাওনাদারের তারিখ মনে থাকবে",
-        description: "কাকে কবে টাকা দিতে হবে — তারিখের আগেই ব্যবসায়ীকে মনে করিয়ে দেওয়া হবে।",
-      },
-      {
-        icon: "chart",
-        title: "প্রতিদিনের বিক্রি ও খরচ",
-        description: "আজ কত বিক্রি, কত খরচ, কত লাভ — ব্যবসায়ী এক নজরেই বুঝে যাবেন ব্যবসার অবস্থা।",
+        title: "পাওনাদার ও রিমাইন্ডার",
+        description: "কাকে কবে টাকা দিতে হবে, তারিখের আগেই মনে করিয়ে দেওয়া হবে।",
       },
       {
         icon: "users",
-        title: "কর্মচারী কাজ করবেন, মালিক দেখবেন সব",
-        description: "প্রতিটি কর্মচারী শুধু নিজের অনুমতির কাজই করবেন; মালিকের চোখে থাকবে পুরো ব্যবসা।",
+        title: "কর্মচারী ও পারমিশন",
+        description: "কর্মচারীকে ঠিক ততটুকুই কাজের অনুমতি দিন, যতটুকু আপনি চান।",
+      },
+      {
+        icon: "chart",
+        title: "দৈনিক হিসাব ও রিপোর্ট",
+        description: "বিক্রি, খরচ আর লাভ এক নজরে; নেট না থাকলেও এন্ট্রি চলবে, পরে সিঙ্ক হবে।",
       },
     ],
+    cta: { label: "আজই যোগ দিন", href: routes.auth.login },
+    ctaLoggedIn: { label: "ড্যাশবোর্ড", href: routes.dashboard },
   },
   market: {
     heading: {
@@ -234,7 +329,8 @@ const bnContent: LandingContent = {
     placeholderTitle: "ব্যবসাগুলো শীঘ্রই এখানে সাজিয়ে উঠবে",
     placeholderDescription:
       "মার্কেট চালু হলেই এখানে আসল ব্যবসা ও পণ্য দেখা যাবে। ক্রেতা হিসেবে চোখ রাখুন, আর ব্যবসায়ী হলে এখনই রেজিস্টার করে নিজের জায়গা করে নিন।",
-    cta: { label: "আজই যোগ দিন", href: routes.auth.register },
+    cta: { label: "আজই যোগ দিন", href: routes.auth.login },
+    ctaLoggedIn: { label: "ড্যাশবোর্ড", href: routes.dashboard },
   },
   about: {
     heading: {
@@ -248,15 +344,19 @@ const bnContent: LandingContent = {
         title: "ক্রেতার জন্য",
         description:
           "কাছের ব্যবসা থেকে কেনাকাটা, অর্ডারের খবর, বিকাশ/নগদ পেমেন্ট আর নিজের বাকির হিসাব — সব এক জায়গায়।",
-        href: routes.auth.register,
+        href: routes.auth.login,
         linkLabel: "ক্রেতা হিসেবে শুরু করুন",
+        hrefLoggedIn: routes.dashboard,
+        linkLabelLoggedIn: "ড্যাশবোর্ড",
       },
       {
         title: "ব্যবসায়ীর জন্য",
         description:
           "অনলাইন বিক্রি, স্টক, বাকি, পাওনাদার আর কর্মচারী — পুরো ব্যবসা এক ড্যাশবোর্ডে, খাতা হারানোর ভয় ছাড়াই।",
-        href: routes.auth.register,
+        href: routes.auth.login,
         linkLabel: "ব্যবসায়ী হিসেবে শুরু করুন",
+        hrefLoggedIn: routes.dashboard,
+        linkLabelLoggedIn: "ড্যাশবোর্ড",
       },
       {
         title: "কর্মচারীর জন্য",
@@ -264,6 +364,8 @@ const bnContent: LandingContent = {
           "মালিকের দেওয়া পারমিশন অনুযায়ী বিক্রি, অর্ডার আর স্টকের কাজ — নিজের অ্যাকাউন্ট থেকে, নিজের হিসাবসহ।",
         href: routes.auth.login,
         linkLabel: "লগইন করুন",
+        hrefLoggedIn: routes.dashboard,
+        linkLabelLoggedIn: "ড্যাশবোর্ড",
       },
     ],
   },
@@ -277,7 +379,8 @@ const bnContent: LandingContent = {
     placeholderTitle: "প্যাকেজের বিস্তারিত শীঘ্রই জানানো হবে",
     placeholderDescription:
       "প্যাকেজ ও মূল্য চূড়ান্ত হলেই এখানে পরিষ্কার করে জানানো হবে। ততদিন রেজিস্টার করে রাখুন — চালু হলেই সবার আগে খবর পাবেন।",
-    cta: { label: "রেজিস্টার করুন", href: routes.auth.register },
+    cta: { label: "রেজিস্টার করুন", href: routes.auth.login },
+    ctaLoggedIn: { label: "ড্যাশবোর্ড", href: routes.dashboard },
   },
   contact: {
     heading: {
@@ -288,7 +391,8 @@ const bnContent: LandingContent = {
     placeholderTitle: "যোগাযোগের তথ্য শীঘ্রই যুক্ত হবে",
     placeholderDescription:
       "ফোন, ইমেইল ও ঠিকানা এখানে প্রকাশ করা হবে। আপাতত রেজিস্টার করে রাখলে চালুর খবর সবার আগে আপনার কাছেই পৌঁছাবে।",
-    cta: { label: "রেজিস্টার করুন", href: routes.auth.register },
+    cta: { label: "রেজিস্টার করুন", href: routes.auth.login },
+    ctaLoggedIn: { label: "ড্যাশবোর্ড", href: routes.dashboard },
   },
   footer: {
     description:
@@ -316,6 +420,20 @@ const enContent: LandingContent = {
       "Buyers get nearby businesses and a clear view of their credit; business owners get online sales, stock and daily accounts — without the ledger hassle.",
     cta: { label: "Join today", href: routes.auth.login },
     ctaLoggedIn: { label: "Dashboard", href: routes.dashboard },
+    search: {
+      label: "Search products",
+      placeholder: "Search products…",
+      locationLabel: "Area / market",
+      locationPlaceholder: "Type area/market…",
+      buttonLabel: "Search",
+      emptyQueryMessage: "Type a product name or an area/market, then search.",
+    },
+    stats: [
+      { key: "totalBusinesses", icon: "store", label: "Total businesses", href: "/#market" },
+      { key: "totalMarkets", icon: "market", label: "Total markets", href: "/#market" },
+      { key: "totalCategories", icon: "grid", label: "Categories", href: routes.search },
+      { key: "totalProducts", icon: "box", label: "Total products", href: routes.search },
+    ],
     image: "/images/hero-business.svg",
     imageAlt: "Buyers and businesses trading on BechaKena",
     backgroundImage: "/images/hero-background.svg",
@@ -327,94 +445,103 @@ const enContent: LandingContent = {
       description:
         "Both sides win on one platform — buyers shop with ease, business owners sell and keep accounts with ease.",
     },
-    slides: [
-      {
-        title: "For buyers: nearby businesses, from home",
-        description:
-          "From your familiar neighbourhood business to favourite market finds — order from home, pay by bKash or Nagad, and see your own credit ledger yourself.",
-        points: [
-          "Nearby businesses and markets",
-          "Order from home",
-          "Your own credit, in your view",
-        ],
-        gradient: "from-emerald-700 via-emerald-600 to-teal-500",
-      },
-      {
-        title: "For businesses: more sales, tidy accounts",
-        description:
-          "List products with size and colour variants and sell at both retail and wholesale prices. Stock, credit and creditor accounts stay within reach.",
-        points: [
-          "Size / colour variants",
-          "Wholesale and retail prices",
-          "Stock and credit tracking",
-        ],
-        gradient: "from-teal-700 via-emerald-600 to-lime-500",
-      },
-      {
-        title: "Trust for both: clear accounts, even offline",
-        description:
-          "Credit accounts stay transparent to both sides, and buyers can flag mistakes. No internet? Sales entry still works and syncs when you are back online.",
-        points: ["Transparent credit ledger", "bKash / Nagad payments", "Offline entry, auto sync"],
-        gradient: "from-amber-600 via-orange-500 to-emerald-600",
-      },
+    ariaLabel: "BechaKena image slider",
+    images: [
+      { src: "/images/slider-cart.svg", alt: "Shopping basket illustration", href: routes.search },
+      { src: "/images/slider-store.svg", alt: "Business illustration", href: "/#market" },
+      { src: "/images/slider-box.svg", alt: "Product box illustration", href: routes.search },
+      { src: "/images/slider-tag.svg", alt: "Price tag illustration", href: routes.search },
+      { src: "/images/slider-wallet.svg", alt: "Payment wallet illustration", href: "/#pricing" },
+      { src: "/images/slider-book.svg", alt: "Accounts ledger illustration", href: "/#about" },
     ],
   },
-  features: {
+  customer: {
     heading: {
-      eyebrow: "Features",
-      title: "From shopping to accounts — all in one place",
+      eyebrow: "For customers",
+      title: "Nearby businesses, shopping from home",
       description:
-        "Easy shopping for buyers, full control for business owners — no more separate ledgers and apps.",
+        "From your familiar neighbourhood business to favourite market finds — search, order, and see your own credit account yourself.",
     },
+    image: "/images/customer.svg",
+    imageAlt: "Customer shopping illustration",
     items: [
       {
+        icon: "pin",
+        title: "Nearby businesses and markets",
+        description: "Type your area or market name and find businesses near you.",
+      },
+      {
+        icon: "search",
+        title: "Easy product search",
+        description: "Search by product name and see which business has it.",
+      },
+      {
         icon: "cart",
-        title: "Order from home",
-        description:
-          "Buyers order from their favourite business; owners get notified at once and manage the order.",
+        title: "Order, delivery or pickup",
+        description: "Order from home, get it delivered, or pick it up from the business.",
       },
       {
         icon: "book",
-        title: "Your credit, in your own view",
-        description:
-          "How much credit where, and how much repaid — buyers see it themselves, and the ledger stays accurate.",
-      },
-      {
-        icon: "box",
-        title: "Stock never runs out by surprise",
-        description:
-          "What is left and what is running low — owners know early and can act in time.",
+        title: "Your own account, in your view",
+        description: "See your credit and repayments at each business, and flag anything wrong.",
       },
       {
         icon: "wallet",
-        title: "Easy bKash / Nagad payments",
-        description:
-          "Buyers pay the familiar way; owners verify easily and settle credit without confusion.",
+        title: "Pay by bKash / Nagad",
+        description: "Pay through familiar channels and settle your credit with ease.",
       },
       {
-        icon: "tag",
-        title: "Retail and wholesale prices",
-        description:
-          "Products by size and colour, with separate prices for regular and wholesale buyers.",
+        icon: "bell",
+        title: "News right away",
+        description: "Order updates and messages from the business arrive as notifications.",
+      },
+    ],
+    cta: { label: "Join today", href: routes.auth.login },
+    ctaLoggedIn: { label: "Dashboard", href: routes.dashboard },
+  },
+  business: {
+    heading: {
+      eyebrow: "For business owners",
+      title: "My Own Business",
+      description:
+        "Take your own business online, grow your sales, and manage stock, credit and accounts from one place — without the ledger hassle.",
+    },
+    image: "/images/business-owner.svg",
+    imageAlt: "Business owner illustration",
+    items: [
+      {
+        icon: "cart",
+        title: "Sell online",
+        description: "List products with size and colour variants, at retail and wholesale prices.",
+      },
+      {
+        icon: "box",
+        title: "Stock and stock-out list",
+        description: "Know what you have, with a ready list of finished items for your supplier.",
+      },
+      {
+        icon: "book",
+        title: "Customer credit ledger",
+        description: "Who owes how much and who repaid — clear for you and your customer.",
       },
       {
         icon: "calendar",
-        title: "Creditor dates, remembered for you",
-        description: "Who needs paying and by when — owners get reminded before the date arrives.",
-      },
-      {
-        icon: "chart",
-        title: "Daily sales and expenses",
-        description:
-          "Today's sales, expenses and profit at a glance, so owners always know where the business stands.",
+        title: "Creditors and reminders",
+        description: "Get reminded before each creditor settlement date arrives.",
       },
       {
         icon: "users",
-        title: "Staff work, owner sees everything",
-        description:
-          "Each staff member does only their permitted work, while the owner keeps an eye on the whole business.",
+        title: "Employees and permissions",
+        description: "Give each employee exactly the access you choose, nothing more.",
+      },
+      {
+        icon: "chart",
+        title: "Daily accounts and reports",
+        description: "Sales, expenses and profit at a glance; entries work offline and sync later.",
       },
     ],
+    cta: { label: "Join today", href: routes.auth.login },
+    ctaLoggedIn: { label: "Dashboard", href: routes.dashboard },
   },
   market: {
     heading: {
@@ -426,7 +553,8 @@ const enContent: LandingContent = {
     placeholderTitle: "Businesses will line up here soon",
     placeholderDescription:
       "Real businesses and products will appear here once the market launches. Buyers, keep an eye out; business owners, register now and claim your spot.",
-    cta: { label: "Join today", href: routes.auth.register },
+    cta: { label: "Join today", href: routes.auth.login },
+    ctaLoggedIn: { label: "Dashboard", href: routes.dashboard },
   },
   about: {
     heading: {
@@ -440,15 +568,19 @@ const enContent: LandingContent = {
         title: "For buyers",
         description:
           "Shopping from nearby businesses, order updates, bKash/Nagad payments and your own credit ledger — all in one place.",
-        href: routes.auth.register,
+        href: routes.auth.login,
         linkLabel: "Start as a buyer",
+        hrefLoggedIn: routes.dashboard,
+        linkLabelLoggedIn: "Dashboard",
       },
       {
         title: "For business owners",
         description:
           "Online sales, stock, credit, creditors and staff — the whole business in one dashboard, no fear of a lost ledger.",
-        href: routes.auth.register,
+        href: routes.auth.login,
         linkLabel: "Start as a business owner",
+        hrefLoggedIn: routes.dashboard,
+        linkLabelLoggedIn: "Dashboard",
       },
       {
         title: "For staff",
@@ -456,6 +588,8 @@ const enContent: LandingContent = {
           "Sales, order and stock work within the owner's permissions — from your own account, with your own records.",
         href: routes.auth.login,
         linkLabel: "Log in",
+        hrefLoggedIn: routes.dashboard,
+        linkLabelLoggedIn: "Dashboard",
       },
     ],
   },
@@ -469,7 +603,8 @@ const enContent: LandingContent = {
     placeholderTitle: "Package details coming soon",
     placeholderDescription:
       "Packages and prices will be shared here clearly once final. Register in the meantime and be the first to hear at launch.",
-    cta: { label: "Register", href: routes.auth.register },
+    cta: { label: "Register", href: routes.auth.login },
+    ctaLoggedIn: { label: "Dashboard", href: routes.dashboard },
   },
   contact: {
     heading: {
@@ -481,7 +616,8 @@ const enContent: LandingContent = {
     placeholderTitle: "Contact details will be added soon",
     placeholderDescription:
       "Phone, email and address will be published here. Register now and the launch news will reach you first.",
-    cta: { label: "Register", href: routes.auth.register },
+    cta: { label: "Register", href: routes.auth.login },
+    ctaLoggedIn: { label: "Dashboard", href: routes.dashboard },
   },
   footer: {
     description:

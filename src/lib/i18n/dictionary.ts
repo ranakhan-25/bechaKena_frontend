@@ -37,14 +37,6 @@ const bn = {
     footerLinks: "ফুটার লিংক",
     dashboardLinks: "ড্যাশবোর্ড লিংক",
   },
-  slider: {
-    region: "বেচাকেনার প্রধান সুবিধাসমূহ",
-    select: "স্লাইড নির্বাচন",
-    previous: "আগের স্লাইড",
-    next: "পরের স্লাইড",
-    slideOf: (current: string, total: string, title: string) => `${current} / ${total}: ${title}`,
-    goToSlide: (number: string, title: string) => `${number} নম্বর স্লাইড: ${title}`,
-  },
   heroPanelNote:
     "কেনাকাটা, বিক্রি, স্টক আর হিসাব — ক্রেতা, ব্যবসায়ী ও কর্মচারী প্রত্যেকে নিজের পারমিশন অনুযায়ী দেখবেন।",
   authPages: {
@@ -164,6 +156,17 @@ const bn = {
     imageType: "শুধু JPG, PNG বা WebP ছবি দেওয়া যাবে",
     imageSize: "ছবির আকার সর্বোচ্চ ৫ MB হতে পারবে",
   },
+  searchPage: {
+    title: "পণ্য খুঁজুন",
+    resultsFor: (query: string, location: string) =>
+      [query ? `“${query}”` : "", location ? `এলাকা/মার্কেট: ${location}` : ""]
+        .filter(Boolean)
+        .join(" · ") + " — খোঁজার ফলাফল",
+    emptyTitle: "এখনো কোনো পণ্য পাওয়া যায়নি",
+    emptyDescription:
+      "ব্যবসায়ীরা পণ্য যোগ করলে এখানে ফলাফল দেখা যাবে। অন্য নামে আবার খুঁজে দেখতে পারেন।",
+    browseMarket: "শপ দেখুন",
+  },
   notificationsPage: {
     title: "নোটিফিকেশন",
     description: "আপনার সব নোটিফিকেশন এখানে দেখা যাবে।",
@@ -235,7 +238,8 @@ const bn = {
       customerLedger: "কোন ক্রেতার কত বাকি, লেনদেনের খাতা এখানে থাকবে।",
       creditors: "পাওনাদারের তালিকা, বার্ষিক হিসাব মেটানোর তারিখ ও রিমাইন্ডার এখানে থাকবে।",
       employees: "কর্মচারীদের অ্যাকাউন্ট ও মালিকের দেওয়া পারমিশন এখান থেকে ঠিক করা যাবে।",
-      myAccount: "কোন ব্যবসায় আপনার কত লেনদেন ও কত বাকি, তা এখানে দেখা যাবে। ভুল মনে হলে জানাতে পারবেন।",
+      myAccount:
+        "কোন ব্যবসায় আপনার কত লেনদেন ও কত বাকি, তা এখানে দেখা যাবে। ভুল মনে হলে জানাতে পারবেন।",
       businesses: "ব্যবসা অনুমোদন, সাসপেন্ড ও ব্যবসার তালিকা এখানে থাকবে।",
       users: "ক্রেতা, ব্যবসায়ী ও কর্মচারীদের অ্যাকাউন্ট এখানে থাকবে।",
       rolesPermissions: "নতুন রোল তৈরি, পারমিশন ও সাইডবার মেনু অ্যাডমিন এখান থেকে ঠিক করতে পারবেন।",
@@ -278,14 +282,6 @@ const en: Dictionary = {
     closeMenu: "Close menu",
     footerLinks: "Footer links",
     dashboardLinks: "Dashboard links",
-  },
-  slider: {
-    region: "BechaKena key features",
-    select: "Choose slide",
-    previous: "Previous slide",
-    next: "Next slide",
-    slideOf: (current, total, title) => `${current} / ${total}: ${title}`,
-    goToSlide: (number, title) => `Slide ${number}: ${title}`,
   },
   heroPanelNote:
     "Shopping, sales, stock and accounts — buyers, business owners and staff each see only what their permission allows.",
@@ -409,6 +405,18 @@ const en: Dictionary = {
     imageType: "Only JPG, PNG or WebP images are allowed",
     imageSize: "The image can be at most 5 MB",
   },
+  searchPage: {
+    title: "Search products",
+    resultsFor: (query, location) =>
+      "Results for " +
+      [query ? `“${query}”` : "", location ? `area/market: ${location}` : ""]
+        .filter(Boolean)
+        .join(" · "),
+    emptyTitle: "No products found yet",
+    emptyDescription:
+      "Results will appear here once businesses add their products. Try searching with another name.",
+    browseMarket: "Browse the shop",
+  },
   notificationsPage: {
     title: "Notifications",
     description: "All your notifications will appear here.",
@@ -473,7 +481,8 @@ const en: Dictionary = {
       settings: "Settings",
     },
     sections: {
-      products: "Products with size/colour variants, wholesale and retail prices will be managed here.",
+      products:
+        "Products with size/colour variants, wholesale and retail prices will be managed here.",
       stock: "Current stock and the stock-out list will be here.",
       orders: "New orders, order status and delivery records will be here.",
       sales: "Daily sale entries and sales records will be here.",
@@ -481,7 +490,8 @@ const en: Dictionary = {
       customerLedger: "How much each customer owes, with the full ledger, will be here.",
       creditors: "Creditors, annual settlement dates and reminders will be here.",
       employees: "Employee accounts and owner-granted permissions will be set here.",
-      myAccount: "Your transactions and balance with each business will show here. You can flag anything that looks wrong.",
+      myAccount:
+        "Your transactions and balance with each business will show here. You can flag anything that looks wrong.",
       businesses: "Business approval, suspension and the business list will be here.",
       users: "Customer, business owner and employee accounts will be here.",
       rolesPermissions: "Admin will create roles and set permissions and sidebar menus here.",

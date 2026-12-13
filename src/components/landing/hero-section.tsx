@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 
+import { HeroStats } from "@/components/landing/hero-stats";
+import { JoinCta } from "@/components/landing/join-cta";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { landingContentByLanguage } from "@/components/landing/landing-content";
-import { buttonClassName } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth/auth-context";
+import { ProductSearchBar } from "@/components/search/product-search-bar";
 import { sectionBackground } from "@/lib/config/section-theme";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
@@ -25,13 +25,17 @@ import { cn } from "@/lib/utils/cn";
  * While the session is still loading, an invisible same-size button
  * placeholder holds the space so neither label flashes wrongly and
  * the layout does not jump.
+ *
+ * Search + stat cards (user design, 2026-12-13): product search bar
+ * under the subtitle (interactive gradient search icon, submits to
+ * /search?q=...), then the one CTA button; below the whole hero grid,
+ * a full-width row of interactive stat cards (total businesses /
+ * markets / categories / products, 2x2 on mobile) with dynamic
+ * counts and honest "—" until real data exists.
  */
 export function HeroSection() {
   const { language } = useLanguage();
-  const { user, isLoading } = useAuth();
   const { hero } = landingContentByLanguage[language];
-  const cta = user ? hero.ctaLoggedIn : hero.cta;
-  const ctaClassName = buttonClassName("primary", "min-w-40 px-6 py-3 text-base shadow-sm");
 
   return (
     <section
@@ -44,11 +48,11 @@ export function HeroSection() {
       <div
         className={cn(
           landingContainerClass,
-          "relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-2 lg:gap-14",
+          "relative grid items-center gap-10 pb-10 pt-14 sm:pb-12 sm:pt-20 lg:grid-cols-2 lg:gap-14",
         )}
       >
         <div className="animate-fade-up">
-          <h1 className="text-4xl font-bold leading-snug sm:text-5xl">
+          <h1 className="bk-display text-4xl font-extrabold leading-snug sm:text-5xl">
             {hero.titleParts.map((part) => (
               <span key={part.text} style={{ color: part.color }}>
                 {part.text}
@@ -56,16 +60,9 @@ export function HeroSection() {
             ))}
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600">{hero.subtitle}</p>
-          <div className="mt-8">
-            {isLoading ? (
-              <span aria-hidden="true" className={cn(ctaClassName, "opacity-0")}>
-                {hero.cta.label}
-              </span>
-            ) : (
-              <Link href={cta.href} className={ctaClassName}>
-                {cta.label}
-              </Link>
-            )}
+          <ProductSearchBar className="mt-7 max-w-xl" />
+          <div className="mt-6">
+            <JoinCta cta={hero.cta} ctaLoggedIn={hero.ctaLoggedIn} />
           </div>
         </div>
 
@@ -79,6 +76,11 @@ export function HeroSection() {
             unoptimized
             className="h-auto w-full rounded-3xl shadow-lg shadow-emerald-900/10"
           />
+        </div>
+      </div>
+      <div className={cn(landingContainerClass, "relative pb-14 sm:pb-20")}>
+        <div className="animate-fade-up [animation-delay:200ms]">
+          <HeroStats />
         </div>
       </div>
     </section>

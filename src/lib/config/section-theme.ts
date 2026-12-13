@@ -15,7 +15,8 @@ export type LandingSectionKey =
   | "header"
   | "hero"
   | "slider"
-  | "features"
+  | "customer"
+  | "business"
   | "market"
   | "about"
   | "pricing"
@@ -30,15 +31,16 @@ export interface SectionTheme {
 export const sectionTheme: Record<LandingSectionKey, SectionTheme> = {
   header: { backgroundColor: "rgba(255, 255, 255, 0.9)" },
   hero: {
-    backgroundColor:
-      "linear-gradient(to bottom, #ecfdf5, #fbf8f1 55%, #fafaf9)",
+    backgroundColor: "linear-gradient(to bottom, #ecfdf5, #fbf8f1 55%, #fafaf9)",
   },
   slider: { backgroundColor: "#ffffff" },
-  features: { backgroundColor: "#fbf8f1" },
+  business: {
+    backgroundColor: "linear-gradient(to bottom, #ffffff, rgba(236, 253, 245, 0.7))",
+  },
+  customer: { backgroundColor: "#fbf8f1" },
   market: { backgroundColor: "#ffffff" },
   about: {
-    backgroundColor:
-      "linear-gradient(to bottom, rgba(236, 253, 245, 0.7), #fafaf9)",
+    backgroundColor: "linear-gradient(to bottom, rgba(236, 253, 245, 0.7), #fafaf9)",
   },
   pricing: { backgroundColor: "#fbf8f1" },
   contact: { backgroundColor: "#ffffff" },
@@ -46,9 +48,6 @@ export const sectionTheme: Record<LandingSectionKey, SectionTheme> = {
 };
 
 /** Resolve a section background: explicit override (future admin value) wins. */
-export function sectionBackground(
-  key: LandingSectionKey,
-  override?: string,
-): string {
+export function sectionBackground(key: LandingSectionKey, override?: string): string {
   return override ?? sectionTheme[key].backgroundColor;
 }

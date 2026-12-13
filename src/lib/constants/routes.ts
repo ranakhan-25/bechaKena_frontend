@@ -13,6 +13,15 @@ export const routes = {
   /** A dashboard section page, e.g. dashboardSection("products"). */
   dashboardSection: (section: string) => `/dashboard/${section}`,
   notifications: "/notifications",
+  /** Product search results: /search?q=<product>&location=<typed area/market> */
+  search: "/search",
+  searchQuery: (query: string, location = "") => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (location) params.set("location", location);
+    const suffix = params.toString();
+    return suffix ? `/search?${suffix}` : "/search";
+  },
   settings: "/settings",
   auth: {
     login: "/login",
