@@ -24,8 +24,8 @@ import { cn } from "@/lib/utils/cn";
  * title (standing user rule, even though the example has one).
  *
  * Everything text/image comes from landing-content.ts (bn/en): the
- * user will supply real floating/background images later and admin
- * CMS will manage them after that, without rewriting this component.
+ * user's own photos from public/ are set there and admin CMS will
+ * manage them after that, without rewriting this component.
  *
  * Existing systems stay as built: product search + location free-text
  * INPUT (not a dropdown) submits to /search; category pills link to
@@ -114,7 +114,7 @@ export function HeroSection() {
             style={{ backgroundImage: `url(${src})` }}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/30 to-white/60" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/60 to-white/80" />
       </div>
 
       {/* Four small floating side images (desktop only, no overlap). */}
@@ -135,7 +135,7 @@ export function HeroSection() {
               width={400}
               height={400}
               unoptimized
-              className="animate-float h-auto w-full rounded-3xl shadow-lg shadow-emerald-900/15"
+              className="animate-float aspect-[4/3] h-auto w-full rounded-3xl object-cover shadow-lg shadow-emerald-900/15"
               style={
                 {
                   "--float-rotate": layout.rotate,

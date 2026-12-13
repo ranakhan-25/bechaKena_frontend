@@ -11,7 +11,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
  * benefits buyers get and how, as plain text (no cards, no icons,
  * no eyebrow/badge, no CTA button) with a row of small images
  * below. Copy/images from landing-content (admin CMS later);
- * images are brand placeholders, no stock photos, no fake claims.
+ * images are user photos from public/.
  */
 export function CustomerBenefitsSection() {
   const { language } = useLanguage();

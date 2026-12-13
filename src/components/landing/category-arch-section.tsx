@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils/cn";
  * button at right. Content adapted to BechaKena (bn/en).
  *
  * Labels/images come from landing-content.ts; images are brand
- * placeholders (public/images/category-*.svg, banner-collection.svg)
+ * user photos from public/
  * the user will set/replace later, admin CMS after that. Each arch
  * links to /search?q=<category>, offers + banner to /search. No
  * fake prices or discount percentages. Mobile: arches 3 per row

@@ -17,8 +17,7 @@ import { cn } from "@/lib/utils/cn";
  * adapted to BechaKena buying-selling. No eyebrow/badge text.
  *
  * Title/hashtag/images come from landing-content.ts (bn/en); images
- * are brand placeholders (public/images/showcase-*.svg) the user
- * will replace later, admin CMS after that. Desktop collage is
+ * are the user's own photos from public/, admin CMS after that. Desktop collage is
  * absolutely positioned; mobile reflows to centre text + a neat
  * 3-column image grid below — no overlap, no horizontal scroll.
  *
@@ -42,7 +41,7 @@ const COLLAGE_LAYOUT = [
 ] as const;
 
 const imageClass =
-  "h-auto w-full rounded-2xl shadow-md shadow-emerald-900/10 transition duration-300 hover:-translate-y-1.5 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-900/15 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100";
+  "aspect-[4/3] h-auto w-full rounded-2xl object-cover shadow-md shadow-emerald-900/10 transition duration-300 hover:-translate-y-1.5 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-900/15 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100";
 
 export function ShowcaseSection() {
   const { language } = useLanguage();

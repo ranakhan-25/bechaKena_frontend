@@ -8,11 +8,9 @@ import type { Language } from "@/types/i18n";
  * file, in Bangla and English, so the later dynamic wiring only replaces
  * this data source — the section components stay as they are.
  *
- * Hero images (four small floating side images + sliding background
- * images) also live here: the user will supply real images later and
- * admin CMS will replace these paths after that, without touching the
- * hero component. Current files are designed brand placeholders in
- * public/images/ — no stock photos, no invented business data.
+ * Section images also live here: the user's own photos from public/
+ * (img*.jpg, images/dukan*.jpg, set 2026-12-13) — admin CMS will
+ * replace these paths after that, without touching the components.
  *
  * No invented business data: no fake businesses, counts, prices, testimonials
  * or contact details. Market/pricing/contact use honest placeholder copy
@@ -53,7 +51,7 @@ interface PlaceholderCopy {
 
 export interface AudienceSectionCopy {
   heading: SectionHeadingCopy;
-  /** Admin-changeable later via CMS; brand placeholder for now. */
+  /** Admin-changeable later via CMS; user photos from public/. */
   image: string;
   imageAlt: string;
   items: Array<{ icon?: LandingFeatureIcon; title: string; description: string }>;
@@ -113,23 +111,21 @@ export interface LandingContent {
     /**
      * Four small floating images at the hero sides, two left + two
      * right (user design, 2026-12-13, example hero — replaced the
-     * old single right-side image). Brand placeholders for now; the
-     * user will supply real images later and admin CMS will manage
-     * them after that.
+     * old single right-side image). User photos from public/;
+     * admin CMS will manage them after that.
      */
     floatingImages: Array<{ src: string; alt: string }>;
     /**
      * Hero background images (user design, 2026-12-13): several
      * images that keep sliding/crossfading behind the hero.
-     * Placeholders for now, user/admin replaceable later.
+     * User photos from public/, admin CMS replaceable later.
      */
     backgroundImages: string[];
   };
   /**
    * Infinite image slider right after hero (user design, 2026-12-13):
    * small images moving right -> left in a seamless loop. Images are
-   * config-driven (admin CMS later); current files are brand-designed
-   * placeholders — no stock photos, no fake business claims.
+   * config-driven (admin CMS later); user photos from public/.
    */
   slider: {
     ariaLabel: string;
@@ -166,7 +162,7 @@ export interface LandingContent {
    * Collections section (user design, 2026-12-13, modelled on his
    * example screenshot): centred heading + two large image cards
    * with overlay title/subtitle and a "Shop now" button. Images are
-   * brand placeholders — user/admin will replace them later via CMS.
+   * user photos from public/.
    * No eyebrow/badge text.
    */
   collections: {
@@ -185,16 +181,16 @@ export interface LandingContent {
    * his example screenshot): small images arranged in a loose
    * collage around the edges, centre holds exactly two content
    * lines — large title + hashtag/tagline. Adapted to BechaKena
-   * buying-selling. Images are brand placeholders — user/admin
-   * will replace them later via CMS. No eyebrow/badge text.
+   * buying-selling. User photos from public/, admin CMS later.
+   * No eyebrow/badge text.
    */
   showcase: {
     title: string;
     hashtag: string;
     /**
      * Background image shown lightly behind the whole section with a
-     * strong blur (hazy wash, user request 2026-12-13). Brand
-     * placeholder — user replaces the file, admin CMS later.
+     * strong blur (hazy wash, user request 2026-12-13). User
+     * photo from public/, admin CMS later.
      */
     backgroundImage: string;
     images: Array<{ src: string; alt: string }>;
@@ -204,8 +200,8 @@ export interface LandingContent {
    * example screenshot): a row of six arch-top category images with
    * a label under each — the last arch is a solid brand-gradient
    * "offers" arch — and a wide new-collection banner strip below.
-   * Images are brand placeholders; the user will set real images
-   * later, admin CMS after that. No fake prices/discounts.
+   * User photos from public/, admin CMS later.
+   * No fake prices/discounts.
    */
   categoryArch: {
     items: Array<{ label: string; query: string; image: string; imageAlt: string }>;
@@ -342,22 +338,22 @@ const bnContent: LandingContent = {
       { label: "সৌন্দর্য ও যত্ন", query: "সৌন্দর্য" },
     ],
     floatingImages: [
-      { src: "/images/hero-float-1.svg", alt: "মুদি কেনাকাটার ছবি" },
-      { src: "/images/hero-float-2.svg", alt: "পোশাকের ছবি" },
-      { src: "/images/hero-float-3.svg", alt: "পণ্য ডেলিভারির ছবি" },
-      { src: "/images/hero-float-4.svg", alt: "হিসাবের খাতার ছবি" },
+      { src: "/img1.jpg", alt: "মুদি ও নিত্যপণ্যের ছবি" },
+      { src: "/images/dukan5.jpg", alt: "রঙিন শাড়ি ও পোশাকের ছবি" },
+      { src: "/img6.jpg", alt: "মোবাইলে পণ্য দেখার ছবি" },
+      { src: "/images/dukan3.jpg", alt: "ব্যবসায়ীকে মোবাইলে পেমেন্ট করার ছবি" },
     ],
-    backgroundImages: ["/images/hero-bg-1.svg", "/images/hero-bg-2.svg", "/images/hero-bg-3.svg"],
+    backgroundImages: ["/images/dukan8.jpg", "/images/dukan4.jpg", "/img3.jpg"],
   },
   slider: {
     ariaLabel: "বেচাকেনার ছবির স্লাইডার",
     images: [
-      { src: "/images/slider-cart.svg", alt: "কেনাকাটার ঝুড়ির ছবি", href: routes.search },
-      { src: "/images/slider-store.svg", alt: "ব্যবসার ছবি", href: "/#market" },
-      { src: "/images/slider-box.svg", alt: "পণ্যের বাক্সের ছবি", href: routes.search },
-      { src: "/images/slider-tag.svg", alt: "দামের ট্যাগের ছবি", href: routes.search },
-      { src: "/images/slider-wallet.svg", alt: "পেমেন্টের ওয়ালেটের ছবি", href: "/#pricing" },
-      { src: "/images/slider-book.svg", alt: "হিসাবের খাতার ছবি", href: "/#about" },
+      { src: "/images/dukan1.jpg", alt: "মুদি ব্যবসার চাল-ডাল ও পণ্যের ছবি", href: routes.search },
+      { src: "/images/dukan6.jpg", alt: "পোশাকের ব্যবসার ছবি", href: "/#market" },
+      { src: "/img2.jpg", alt: "সুপারশপের তাক আর পণ্যের বাক্সের ছবি", href: routes.search },
+      { src: "/images/dukan2.jpg", alt: "ছোট ব্যবসার সামনের ছবি", href: routes.search },
+      { src: "/img5.jpg", alt: "কসমেটিক্স ও যত্নের পণ্যের তাকের ছবি", href: "/#pricing" },
+      { src: "/img8.jpg", alt: "ব্যবসায়ী পণ্য দেখিয়ে বিক্রি করছেন এমন ছবি", href: "/#about" },
     ],
   },
   customer: {
@@ -366,8 +362,8 @@ const bnContent: LandingContent = {
       description:
         "পাড়ার পরিচিত ব্যবসা থেকে মার্কেটের পছন্দের পণ্য — খুঁজুন, অর্ডার করুন, আর নিজের বাকির হিসাব নিজেই দেখুন।",
     },
-    image: "/images/customer.svg",
-    imageAlt: "ক্রেতার কেনাকাটার ছবি",
+    image: "/img10.jpg",
+    imageAlt: "ক্রেতা ব্যবসায় পণ্য দেখছেন এমন ছবি",
     items: [
       {
         icon: "pin",
@@ -407,8 +403,8 @@ const bnContent: LandingContent = {
       description:
         "নিজের ব্যবসা অনলাইনে তুলুন, বিক্রি বাড়ান, আর স্টক-বাকি-হিসাব সব এক জায়গা থেকে সামলান — খাতার ঝামেলা ছাড়াই।",
     },
-    image: "/images/business-owner.svg",
-    imageAlt: "ব্যবসায়ীর নিজের ব্যবসার ছবি",
+    image: "/img11.jpg",
+    imageAlt: "ব্যবসায়ী নিজের ব্যবসার স্টক দেখছেন এমন ছবি",
     items: [
       {
         icon: "cart",
@@ -448,8 +444,8 @@ const bnContent: LandingContent = {
       description:
         "একদিনে নয় — ধাপে ধাপে। বেচাকেনার সঙ্গে আপনার ব্যবসা যেভাবে আস্তে আস্তে গুছিয়ে ওঠে আর বড় হয়, সেই যাত্রাটাই এখানে।",
     },
-    image: "/images/business-growth.svg",
-    imageAlt: "ব্যবসার ধীরে ধীরে উন্নতির ছবি",
+    image: "/img9.jpg",
+    imageAlt: "ধাপে ধাপে উপরে ওঠার ছবি — ব্যবসার উন্নতি",
     items: [
       {
         title: "১. শুরুটা হয় অনলাইনে",
@@ -522,10 +518,10 @@ const bnContent: LandingContent = {
       },
     ],
     images: [
-      { src: "/images/slider-cart.svg", alt: "কেনাকাটার ঝুড়ির ছবি" },
-      { src: "/images/slider-store.svg", alt: "ব্যবসার ছবি" },
-      { src: "/images/slider-wallet.svg", alt: "পেমেন্টের ওয়ালেটের ছবি" },
-      { src: "/images/slider-book.svg", alt: "হিসাবের খাতার ছবি" },
+      { src: "/img6.jpg", alt: "মোবাইলে পণ্য দেখার ছবি" },
+      { src: "/images/dukan2.jpg", alt: "ছোট ব্যবসার সামনের ছবি" },
+      { src: "/images/dukan3.jpg", alt: "ব্যবসায়ীকে মোবাইলে পেমেন্ট করার ছবি" },
+      { src: "/img1.jpg", alt: "মুদি ও নিত্যপণ্যের ছবি" },
     ],
   },
   collections: {
@@ -538,16 +534,16 @@ const bnContent: LandingContent = {
       {
         title: "মুদি ও নিত্যপণ্য",
         subtitle: "প্রতিদিনের প্রয়োজন, পরিচিত ব্যবসা থেকে ঘরে পৌঁছে যাবে",
-        image: "/images/collection-grocery.svg",
-        imageAlt: "মুদি ও নিত্যপণ্যের কালেকশনের ছবি",
+        image: "/img7.jpg",
+        imageAlt: "নানা মুদি ও নিত্যপণ্যের ছবি",
         ctaLabel: "এখনই কিনুন",
         href: routes.searchQuery("মুদি পণ্য"),
       },
       {
         title: "পোশাক ও ফ্যাশন",
         subtitle: "সব বয়সের পোশাক, সাইজ আর রঙ বেছে অর্ডার করুন",
-        image: "/images/collection-fashion.svg",
-        imageAlt: "পোশাক ও ফ্যাশন কালেকশনের ছবি",
+        image: "/images/dukan5.jpg",
+        imageAlt: "রঙিন শাড়ি ও পোশাকের কালেকশনের ছবি",
         ctaLabel: "এখনই কিনুন",
         href: routes.searchQuery("পোশাক"),
       },
@@ -556,31 +552,31 @@ const bnContent: LandingContent = {
   showcase: {
     title: "বেচাকেনা",
     hashtag: "#কেনাবেচা_সহজে",
-    backgroundImage: "/images/showcase-bg.svg",
+    backgroundImage: "/images/dukan4.jpg",
     images: [
-      { src: "/images/showcase-1.svg", alt: "ব্যবসার ছবি" },
-      { src: "/images/showcase-2.svg", alt: "কেনাকাটার ঝুড়ির ছবি" },
-      { src: "/images/showcase-3.svg", alt: "দামের ট্যাগের ছবি" },
-      { src: "/images/showcase-4.svg", alt: "পণ্যের বাক্সের ছবি" },
-      { src: "/images/showcase-5.svg", alt: "পেমেন্টের ওয়ালেটের ছবি" },
-      { src: "/images/showcase-6.svg", alt: "হিসাবের খাতার ছবি" },
+      { src: "/img2.jpg", alt: "সুপারশপের তাক আর পণ্যের বাক্সের ছবি" },
+      { src: "/images/dukan6.jpg", alt: "পোশাকের ব্যবসার ছবি" },
+      { src: "/img5.jpg", alt: "কসমেটিক্স ও যত্নের পণ্যের তাকের ছবি" },
+      { src: "/images/dukan1.jpg", alt: "মুদি ব্যবসার চাল-ডাল ও পণ্যের ছবি" },
+      { src: "/img8.jpg", alt: "ব্যবসায়ী পণ্য দেখিয়ে বিক্রি করছেন এমন ছবি" },
+      { src: "/images/dukan8.jpg", alt: "মার্কেটে কেনাকাটা করা ক্রেতাদের ছবি" },
     ],
   },
   categoryArch: {
     items: [
-      { label: "মুদি পণ্য", query: "মুদি পণ্য", image: "/images/category-grocery.svg", imageAlt: "মুদি পণ্যের ছবি" },
-      { label: "পোশাক", query: "পোশাক", image: "/images/category-clothing.svg", imageAlt: "পোশাকের ছবি" },
-      { label: "ইলেকট্রনিক্স", query: "ইলেকট্রনিক্স", image: "/images/category-electronics.svg", imageAlt: "ইলেকট্রনিক্স পণ্যের ছবি" },
-      { label: "গৃহস্থালি", query: "গৃহস্থালি", image: "/images/category-home.svg", imageAlt: "গৃহস্থালি পণ্যের ছবি" },
-      { label: "কসমেটিক্স", query: "কসমেটিক্স", image: "/images/category-cosmetics.svg", imageAlt: "কসমেটিক্স পণ্যের ছবি" },
+      { label: "মুদি পণ্য", query: "মুদি পণ্য", image: "/images/dukan1.jpg", imageAlt: "মুদি পণ্যের ছবি" },
+      { label: "পোশাক", query: "পোশাক", image: "/images/dukan6.jpg", imageAlt: "পোশাকের ছবি" },
+      { label: "ইলেকট্রনিক্স", query: "ইলেকট্রনিক্স", image: "/img6.jpg", imageAlt: "ইলেকট্রনিক্স পণ্যের ছবি" },
+      { label: "গৃহস্থালি", query: "গৃহস্থালি", image: "/img10.jpg", imageAlt: "গৃহস্থালি পণ্যের ছবি" },
+      { label: "কসমেটিক্স", query: "কসমেটিক্স", image: "/img5.jpg", imageAlt: "কসমেটিক্স পণ্যের ছবি" },
     ],
     offers: { label: "অফার", archText: "• অফার •" },
     banner: {
       title: "নতুন কালেকশন",
       brand: "বেচাকেনা",
       tagline: "ক্রেতা ও ব্যবসায়ীর এক ঠিকানা",
-      image: "/images/banner-collection.svg",
-      imageAlt: "নতুন কালেকশনের ছবি",
+      image: "/images/dukan8.jpg",
+      imageAlt: "মার্কেটে কেনাকাটা করা ক্রেতাদের ছবি",
       ctaLabel: "আরও দেখুন",
     },
   },
@@ -800,22 +796,22 @@ const enContent: LandingContent = {
       { label: "Beauty & Care", query: "beauty" },
     ],
     floatingImages: [
-      { src: "/images/hero-float-1.svg", alt: "Grocery shopping illustration" },
-      { src: "/images/hero-float-2.svg", alt: "Clothing illustration" },
-      { src: "/images/hero-float-3.svg", alt: "Product delivery illustration" },
-      { src: "/images/hero-float-4.svg", alt: "Accounts ledger illustration" },
+      { src: "/img1.jpg", alt: "Grocery and daily essentials" },
+      { src: "/images/dukan5.jpg", alt: "Colourful sarees and clothing" },
+      { src: "/img6.jpg", alt: "Checking a product on a phone" },
+      { src: "/images/dukan3.jpg", alt: "Paying a business owner by phone" },
     ],
-    backgroundImages: ["/images/hero-bg-1.svg", "/images/hero-bg-2.svg", "/images/hero-bg-3.svg"],
+    backgroundImages: ["/images/dukan8.jpg", "/images/dukan4.jpg", "/img3.jpg"],
   },
   slider: {
     ariaLabel: "BechaKena image slider",
     images: [
-      { src: "/images/slider-cart.svg", alt: "Shopping basket illustration", href: routes.search },
-      { src: "/images/slider-store.svg", alt: "Business illustration", href: "/#market" },
-      { src: "/images/slider-box.svg", alt: "Product box illustration", href: routes.search },
-      { src: "/images/slider-tag.svg", alt: "Price tag illustration", href: routes.search },
-      { src: "/images/slider-wallet.svg", alt: "Payment wallet illustration", href: "/#pricing" },
-      { src: "/images/slider-book.svg", alt: "Accounts ledger illustration", href: "/#about" },
+      { src: "/images/dukan1.jpg", alt: "Rice, lentils and goods at a grocery business", href: routes.search },
+      { src: "/images/dukan6.jpg", alt: "A clothing business", href: "/#market" },
+      { src: "/img2.jpg", alt: "Supermarket shelves and product boxes", href: routes.search },
+      { src: "/images/dukan2.jpg", alt: "Front of a small neighbourhood business", href: routes.search },
+      { src: "/img5.jpg", alt: "Shelves of cosmetics and care products", href: "/#pricing" },
+      { src: "/img8.jpg", alt: "A business owner presenting products", href: "/#about" },
     ],
   },
   customer: {
@@ -824,8 +820,8 @@ const enContent: LandingContent = {
       description:
         "From your familiar neighbourhood business to favourite market finds — search, order, and see your own credit account yourself.",
     },
-    image: "/images/customer.svg",
-    imageAlt: "Customer shopping illustration",
+    image: "/img10.jpg",
+    imageAlt: "A customer browsing products in a business",
     items: [
       {
         icon: "pin",
@@ -865,8 +861,8 @@ const enContent: LandingContent = {
       description:
         "Take your own business online, grow your sales, and manage stock, credit and accounts from one place — without the ledger hassle.",
     },
-    image: "/images/business-owner.svg",
-    imageAlt: "Business owner illustration",
+    image: "/img11.jpg",
+    imageAlt: "A business owner checking stock in their business",
     items: [
       {
         icon: "cart",
@@ -906,8 +902,8 @@ const enContent: LandingContent = {
       description:
         "Not overnight — gradually. This is the journey of how your business gets organised and grows, little by little, with BechaKena.",
     },
-    image: "/images/business-growth.svg",
-    imageAlt: "Illustration of a business gradually growing",
+    image: "/img9.jpg",
+    imageAlt: "Climbing steps, symbolising gradual business growth",
     items: [
       {
         title: "1. It starts online",
@@ -980,10 +976,10 @@ const enContent: LandingContent = {
       },
     ],
     images: [
-      { src: "/images/slider-cart.svg", alt: "Shopping basket illustration" },
-      { src: "/images/slider-store.svg", alt: "Business illustration" },
-      { src: "/images/slider-wallet.svg", alt: "Payment wallet illustration" },
-      { src: "/images/slider-book.svg", alt: "Accounts ledger illustration" },
+      { src: "/img6.jpg", alt: "Checking a product on a phone" },
+      { src: "/images/dukan2.jpg", alt: "Front of a small neighbourhood business" },
+      { src: "/images/dukan3.jpg", alt: "Paying a business owner by phone" },
+      { src: "/img1.jpg", alt: "Grocery and daily essentials" },
     ],
   },
   collections: {
@@ -996,16 +992,16 @@ const enContent: LandingContent = {
       {
         title: "Grocery & Daily Essentials",
         subtitle: "Everyday needs from familiar businesses, delivered to your door",
-        image: "/images/collection-grocery.svg",
-        imageAlt: "Grocery and daily essentials collection illustration",
+        image: "/img7.jpg",
+        imageAlt: "A wide range of grocery and daily essentials",
         ctaLabel: "Shop now",
         href: routes.searchQuery("grocery essentials"),
       },
       {
         title: "Clothing & Fashion",
         subtitle: "Outfits for every age — pick your size and colour and order",
-        image: "/images/collection-fashion.svg",
-        imageAlt: "Clothing and fashion collection illustration",
+        image: "/images/dukan5.jpg",
+        imageAlt: "Colourful sarees and clothing collection",
         ctaLabel: "Shop now",
         href: routes.searchQuery("clothing"),
       },
@@ -1014,31 +1010,31 @@ const enContent: LandingContent = {
   showcase: {
     title: "BechaKena",
     hashtag: "#BuySellEasy",
-    backgroundImage: "/images/showcase-bg.svg",
+    backgroundImage: "/images/dukan4.jpg",
     images: [
-      { src: "/images/showcase-1.svg", alt: "Business illustration" },
-      { src: "/images/showcase-2.svg", alt: "Shopping basket illustration" },
-      { src: "/images/showcase-3.svg", alt: "Price tag illustration" },
-      { src: "/images/showcase-4.svg", alt: "Product box illustration" },
-      { src: "/images/showcase-5.svg", alt: "Payment wallet illustration" },
-      { src: "/images/showcase-6.svg", alt: "Accounts ledger illustration" },
+      { src: "/img2.jpg", alt: "Supermarket shelves and product boxes" },
+      { src: "/images/dukan6.jpg", alt: "A clothing business" },
+      { src: "/img5.jpg", alt: "Shelves of cosmetics and care products" },
+      { src: "/images/dukan1.jpg", alt: "Rice, lentils and goods at a grocery business" },
+      { src: "/img8.jpg", alt: "A business owner presenting products" },
+      { src: "/images/dukan8.jpg", alt: "Shoppers in a market" },
     ],
   },
   categoryArch: {
     items: [
-      { label: "Grocery", query: "grocery", image: "/images/category-grocery.svg", imageAlt: "Grocery products illustration" },
-      { label: "Clothing", query: "clothing", image: "/images/category-clothing.svg", imageAlt: "Clothing illustration" },
-      { label: "Electronics", query: "electronics", image: "/images/category-electronics.svg", imageAlt: "Electronics illustration" },
-      { label: "Home & Living", query: "home", image: "/images/category-home.svg", imageAlt: "Home and living illustration" },
-      { label: "Cosmetics", query: "cosmetics", image: "/images/category-cosmetics.svg", imageAlt: "Cosmetics illustration" },
+      { label: "Grocery", query: "grocery", image: "/images/dukan1.jpg", imageAlt: "Grocery products" },
+      { label: "Clothing", query: "clothing", image: "/images/dukan6.jpg", imageAlt: "Clothing in a business" },
+      { label: "Electronics", query: "electronics", image: "/img6.jpg", imageAlt: "Electronics and phone" },
+      { label: "Home & Living", query: "home", image: "/img10.jpg", imageAlt: "Home and living products" },
+      { label: "Cosmetics", query: "cosmetics", image: "/img5.jpg", imageAlt: "Cosmetics products" },
     ],
     offers: { label: "Offers", archText: "• OFFERS •" },
     banner: {
       title: "NEW COLLECTION",
       brand: "BechaKena",
       tagline: "One home for buyers and businesses",
-      image: "/images/banner-collection.svg",
-      imageAlt: "New collection illustration",
+      image: "/images/dukan8.jpg",
+      imageAlt: "Shoppers in a market",
       ctaLabel: "See more",
     },
   },

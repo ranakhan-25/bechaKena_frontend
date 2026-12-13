@@ -13,7 +13,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
  * large equal-size image cards side by side (stacked on mobile),
  * each with overlay title, one-line subtitle and a white
  * "Shop now" button at the bottom-left. Images/copy come from
- * landing-content — brand placeholders for now, user/admin will
+ * landing-content — user photos from public/ for now, admin will
  * replace the images later via CMS. No eyebrow/badge text.
  */
 export function CollectionsSection() {
