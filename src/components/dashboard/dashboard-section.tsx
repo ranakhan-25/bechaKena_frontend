@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { DashboardEmptyState } from "@/components/dashboard/empty-state";
+import { EmployeeJoinRequests } from "@/components/dashboard/employee-join-requests";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAuth } from "@/lib/auth/auth-context";
 import {
@@ -44,7 +45,11 @@ export function DashboardSection({ section }: { section: string }) {
         title={t.dashboards.menu[item.key]}
         description={t.dashboards.sections[sectionKey]}
       />
-      <DashboardEmptyState description={t.dashboards.emptyDescription} />
+      {user.role === "SHOPKEEPER" && sectionKey === "employees" ? (
+        <EmployeeJoinRequests />
+      ) : (
+        <DashboardEmptyState description={t.dashboards.emptyDescription} />
+      )}
     </div>
   );
 }

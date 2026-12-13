@@ -1,6 +1,7 @@
 import { routes } from "@/lib/constants/routes";
 import type { Role, StaffPermission } from "@/lib/constants/roles";
 import type { BusinessInfo, EmployeeLinkInput } from "@/types/auth";
+import type { EmployeeApprovalStatus } from "@/types/employee-join";
 
 /** Shape of the logged-in user returned by the backend (GET /auth/me). */
 export interface SessionUser {
@@ -16,8 +17,17 @@ export interface SessionUser {
   shopId?: string;
   /** Business info given at registration; ব্যবসায়ী accounts only. */
   business?: BusinessInfo;
-  /** Business link given at registration; কর্মচারী accounts only. */
-  employee?: EmployeeLinkInput;
+  /**
+   * Business link given at registration; কর্মচারী accounts only.
+   * approvalStatus is the owner-approval gate (user rule,
+   * 2026-12-13): only "approved" employees may use the dashboard.
+   */
+  employee?: EmployeeLinkInput & {
+    approvalStatus?: EmployeeApprovalStatus;
+    joinRequestId?: string;
+    /** Seller/business UUID the employee is linked to, once resolved. */
+    sellerId?: string | null;
+  };
   /** Only for staff accounts; owners have full access to their business. */
   staffPermissions?: StaffPermission[];
 }

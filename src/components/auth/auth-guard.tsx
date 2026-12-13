@@ -26,22 +26,42 @@ export function AuthGuard({
   allowedRoles?: Role[];
   children: ReactNode;
 }) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const { t } = useLanguage();
   const toast = useToast();
   const router = useRouter();
   const notifiedRef = useRef(false);
 
-  const allowed = Boolean(user && (!allowedRoles || allowedRoles.includes(user.role)));
+  // Owner-approval gate: pending/rejected employees never reach a
+  // dashboard, even with a leftover session (defense in depth).
+  const approval = user?.employee?.approvalStatus;
+  const approvalBlocked = Boolean(
+    user?.role === "EMPLOYEE" && approval && approval !== "approved",
+  );
+  const allowed = Boolean(
+    user && !approvalBlocked && (!allowedRoles || allowedRoles.includes(user.role)),
+  );
 
   useEffect(() => {
     if (isLoading || allowed) return;
     if (!notifiedRef.current) {
       notifiedRef.current = true;
-      toast.info(user ? t.authForm.wrongDashboard : t.authForm.loginRequired);
+      toast.info(
+        approvalBlocked
+          ? approval === "rejected"
+            ? t.authForm.employeeApprovalRejected
+            : t.authForm.employeeApprovalPending
+          : user
+            ? t.authForm.wrongDashboard
+            : t.authForm.loginRequired,
+      );
     }
-    router.replace(user ? homeRouteForRole(user.role) : routes.auth.login);
-  }, [allowed, isLoading, router, t, toast, user]);
+    if (approvalBlocked) {
+      void logout().then(() => router.replace(routes.auth.login));
+    } else {
+      router.replace(user ? homeRouteForRole(user.role) : routes.auth.login);
+    }
+  }, [allowed, approval, approvalBlocked, isLoading, logout, router, t, toast, user]);
 
   if (isLoading || !allowed) {
     return <p className="py-12 text-center text-stone-500">{t.common.loading}</p>;

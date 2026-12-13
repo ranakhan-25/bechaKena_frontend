@@ -21,7 +21,9 @@ import {
   type OtpLoginPhoneFormInput,
   type OtpLoginPhoneFormValues,
 } from "@/lib/auth/validation";
-import type { AuthResponse, OtpPurpose, RegisterableRole } from "@/types/auth";
+import type { OtpPurpose, RegisterableRole, VerifyOtpResponse } from "@/types/auth";
+import { routes } from "@/lib/constants/routes";
+import Link from "next/link";
 
 /**
  * Standalone OTP page: /verify-otp?purpose=login|register&phone=01…
@@ -57,7 +59,17 @@ export function VerifyOtpForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
-  const onVerified = async (response: AuthResponse) => {
+  const [approvalPending, setApprovalPending] = useState(false);
+
+  const onVerified = async (response: VerifyOtpResponse) => {
+    if (!("user" in response)) {
+      // Owner-approval gate (user rule, 2026-12-13): the request is
+      // now with the business owner — popup + pending state, never
+      // the employee dashboard until the owner approves.
+      toast.info(t.authForm.employeeApprovalPending);
+      setApprovalPending(true);
+      return;
+    }
     toast.success(purpose === "REGISTER" ? t.authForm.accountCreated : t.authForm.loginSuccess);
     await refresh();
     router.push(homeRouteForRole(response.user.role));
@@ -84,6 +96,35 @@ export function VerifyOtpForm() {
               t.authForm.employeeLocalOtpPreviewBusinessPhone(code, maskedPhone),
           }
         : {};
+
+  if (approvalPending) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-900">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </span>
+          <div>
+            <p className="font-bold">{t.authForm.employeeApprovalPendingTitle}</p>
+            <p className="mt-1">{t.authForm.employeeApprovalPendingDescription}</p>
+          </div>
+        </div>
+        <p className="text-xs text-stone-500">{t.authForm.employeeApprovalCheckNote}</p>
+        <Link
+          href={routes.auth.login}
+          className="block rounded-lg bg-gradient-to-r from-emerald-700 to-teal-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
+        >
+          {t.common.loginAction}
+        </Link>
+      </div>
+    );
+  }
 
   if (phone) {
     return (

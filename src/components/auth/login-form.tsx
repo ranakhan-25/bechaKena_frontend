@@ -30,7 +30,7 @@ import {
 import { ROLES, type Role } from "@/lib/constants/roles";
 import { routes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
-import type { AuthResponse } from "@/types/auth";
+import type { VerifyOtpResponse } from "@/types/auth";
 
 type LoginMethod = "password" | "otp";
 
@@ -71,7 +71,11 @@ export function LoginForm({ variant = "public" }: { variant?: AuthVariant }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
-  const onLoggedIn = async (response: AuthResponse) => {
+  const onLoggedIn = async (response: VerifyOtpResponse) => {
+    if (!("user" in response)) {
+      toast.info(t.authForm.employeeApprovalPending);
+      return;
+    }
     toast.success(t.authForm.loginSuccess);
     // Refresh the global session first so the navbar profile and the
     // dashboard guard see the logged-in user immediately.

@@ -28,6 +28,12 @@ export const endpoints = {
   creditors: { base: "/creditors" },
   payments: { base: "/payments" },
   notifications: { base: "/notifications" },
+  /** Employee join requests / owner approval (user rule, 2026-12-13). */
+  employees: {
+    joinRequests: "/employees/join-requests",
+    approveJoinRequest: (id: string) => `/employees/join-requests/${id}/approve`,
+    rejectJoinRequest: (id: string) => `/employees/join-requests/${id}/reject`,
+  },
   /** Public landing data (hero stats); product search uses products.base?search= */
   public: { stats: "/public/stats" },
   chat: { base: "/chat" },

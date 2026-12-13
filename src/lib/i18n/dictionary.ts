@@ -137,6 +137,15 @@ const bn = {
     employeeBusinessPasswordPlaceholder: "ব্যবসার পাসওয়ার্ড লিখুন",
     employeeBusinessPasswordHint: "ব্যবসার ইমেইল দিলে ব্যবসার পাসওয়ার্ডও দিতে হবে। শুধু ব্যবসার ফোন দিলে পাসওয়ার্ড লাগবে না।",
     employeeOtpRequired: "আগে OTP দিয়ে অ্যাকাউন্ট যাচাই করুন।",
+    employeeApprovalPending:
+      "আপনার যোগ দেওয়ার অনুরোধ ব্যবসার মালিকের কাছে পাঠানো হয়েছে। মালিক অনুমোদন দিলেই আপনি ড্যাশবোর্ডে ঢুকতে পারবেন।",
+    employeeApprovalPendingTitle: "মালিকের অনুমোদনের অপেক্ষায়",
+    employeeApprovalPendingDescription:
+      "OTP যাচাই হয়ে গেছে। এখন ব্যবসার মালিক তাঁর ড্যাশবোর্ড থেকে অনুমোদন দিলেই আপনি কর্মচারী হিসেবে যোগ দিতে পারবেন। অনুমোদন না পাওয়া পর্যন্ত ড্যাশবোর্ডে ঢোকা যাবে না।",
+    employeeApprovalRejected:
+      "ব্যবসার মালিক আপনার যোগ দেওয়ার অনুরোধ অনুমোদন করেননি, তাই আপনি এই ব্যবসায় যোগ দিতে পারবেন না।",
+    employeeApprovalCheckNote:
+      "চেক মোডে মালিককে একই ব্রাউজারে ব্যবসায়ী হিসেবে লগইন করে অনুমোদন দিতে হবে।",
     businessInfoTitle: "ব্যবসার তথ্য",
     businessInfoDescription: "আপনার ব্যবসার তথ্য দিন — ক্রেতারা এগুলো দেখতে পাবেন।",
     businessName: "ব্যবসার নাম",
@@ -327,6 +336,31 @@ const bn = {
       notifications: "নোটিফিকেশন",
       settings: "সেটিংস",
     },
+    employeeRequests: {
+      title: "কর্মচারী যোগ দেওয়ার অনুরোধ",
+      pendingDescription:
+        "নতুন কর্মচারী যোগ দিতে চাইলে এখানে অনুরোধ দেখা যাবে। অনুমোদন দিলেই তিনি আপনার ব্যবসায় যোগ দিতে পারবেন।",
+      pendingBadge: (count: string) => `${count}টি নতুন অনুরোধ`,
+      approve: "অনুমোদন দিন",
+      reject: "প্রত্যাখ্যান করুন",
+      approvedTitle: "অনুমোদিত কর্মচারী",
+      rejectedTitle: "প্রত্যাখ্যান করা অনুরোধ",
+      emptyPending: "এখন কোনো নতুন অনুরোধ নেই।",
+      emptyApproved: "এখনো কোনো কর্মচারী অনুমোদিত হয়নি।",
+      requestedAt: "অনুরোধের সময়",
+      decidedAt: "সিদ্ধান্তের সময়",
+      usedBusinessEmail: "ব্যবসার ইমেইল ব্যবহার করেছেন",
+      usedBusinessPhone: "ব্যবসার ফোন ব্যবহার করেছেন",
+      statusPending: "অপেক্ষমাণ",
+      statusApproved: "অনুমোদিত",
+      statusRejected: "প্রত্যাখ্যান করা",
+      approvedToast: (name: string) => `${name}-কে কর্মচারী হিসেবে অনুমোদন দেওয়া হয়েছে।`,
+      rejectedToast: (name: string) => `${name}-এর যোগ দেওয়ার অনুরোধ প্রত্যাখ্যান করা হয়েছে।`,
+      decisionFailed: "সিদ্ধান্তটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+      notificationTitle: "নতুন কর্মচারী যোগ দেওয়ার অনুরোধ",
+      notificationMessage: (name: string) =>
+        `${name} আপনার ব্যবসায় কর্মচারী হিসেবে যোগ দিতে চান। অনুমোদন দিতে কর্মচারী অংশে যান।`,
+    },
     sections: {
       products: "সাইজ/রঙের ভ্যারিয়েন্টসহ পণ্য, পাইকারি ও খুচরা দাম এখান থেকে পরিচালনা করা যাবে।",
       stock: "বর্তমান স্টক ও স্টক-শেষ পণ্যের তালিকা এখানে থাকবে।",
@@ -484,6 +518,15 @@ const en: Dictionary = {
     employeeBusinessPasswordHint:
       "If you give the business email, the business password is also required. With only the business phone, no password is needed.",
     employeeOtpRequired: "Please verify your account with the OTP first.",
+    employeeApprovalPending:
+      "Your join request has been sent to the business owner. You can enter the dashboard only after the owner approves.",
+    employeeApprovalPendingTitle: "Waiting for owner approval",
+    employeeApprovalPendingDescription:
+      "OTP verification is done. You can join as an employee once the business owner approves from their dashboard. Until then, the dashboard cannot be accessed.",
+    employeeApprovalRejected:
+      "The business owner did not approve your join request, so you cannot join this business.",
+    employeeApprovalCheckNote:
+      "In check mode, the owner must log in as the business owner in this same browser to approve.",
     businessInfoTitle: "Business information",
     businessInfoDescription: "Tell us about your business — customers will see this.",
     businessName: "Business name",
@@ -681,6 +724,31 @@ const en: Dictionary = {
       disputes: "Complaints & disputes",
       notifications: "Notifications",
       settings: "Settings",
+    },
+    employeeRequests: {
+      title: "Employee join requests",
+      pendingDescription:
+        "When a new employee wants to join, the request will show here. They can join your business only after you approve.",
+      pendingBadge: (count) => `${count} new request(s)`,
+      approve: "Approve",
+      reject: "Reject",
+      approvedTitle: "Approved employees",
+      rejectedTitle: "Rejected requests",
+      emptyPending: "No new requests right now.",
+      emptyApproved: "No employee has been approved yet.",
+      requestedAt: "Requested",
+      decidedAt: "Decided",
+      usedBusinessEmail: "Used business email",
+      usedBusinessPhone: "Used business phone",
+      statusPending: "Pending",
+      statusApproved: "Approved",
+      statusRejected: "Rejected",
+      approvedToast: (name) => `${name} has been approved as an employee.`,
+      rejectedToast: (name) => `${name}'s join request has been rejected.`,
+      decisionFailed: "The decision could not be saved. Please try again.",
+      notificationTitle: "New employee join request",
+      notificationMessage: (name) =>
+        `${name} wants to join your business as an employee. Go to the Employees section to approve.`,
     },
     sections: {
       products:

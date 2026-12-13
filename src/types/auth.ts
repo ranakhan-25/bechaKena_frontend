@@ -66,9 +66,15 @@ import type { Role } from "@/lib/constants/roles";
  * { otpRequired: true, phone: <business contact the OTP went to>,
  * otpChannel: "businessPhone" | "businessEmail" }, and
  * POST /auth/otp/verify (purpose REGISTER, role EMPLOYEE, phone =
- * that business contact) completes registration and sets the
- * session; resend (POST /auth/otp/send, purpose REGISTER) re-sends
- * to the same business contact. No field may be dropped
+ * that business contact) completes OTP validation but does NOT set
+ * a session: it answers { approvalPending: true, joinRequestId,
+ * status: "pending" } and the request shows in that business
+ * owner's dashboard (owner-approval gate, user rule 2026-12-13 —
+ * see src/types/employee-join.ts). Only after the owner approves
+ * may the employee log in (password or OTP) and use the employee
+ * dashboard; pending/rejected logins must be refused server-side
+ * with a clear Bangla message. Resend (POST /auth/otp/send,
+ * purpose REGISTER) re-sends to the same business contact. No field may be dropped
  * (no-data-missed rule): name, phone, email, password, role, image,
  * businessEmail, businessPhone all need DB columns (businessPassword
  * is verification-only, never persisted plainly).
@@ -205,6 +211,20 @@ export interface ResetPasswordRequest {
 export interface AuthResponse {
   user: SessionUser;
 }
+
+/**
+ * OTP verification either logs the user in, or — employee
+ * registration only — leaves the join request PENDING owner
+ * approval (no session). The UI shows the pending state, never a
+ * dashboard, until the owner approves.
+ */
+export type VerifyOtpResponse =
+  | AuthResponse
+  | {
+      approvalPending: true;
+      joinRequestId: string;
+      status: "pending";
+    };
 
 /**
  * Registration either logs the user straight in, or asks for phone OTP

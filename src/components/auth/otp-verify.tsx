@@ -8,7 +8,7 @@ import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
 import type { Role } from "@/lib/constants/roles";
-import type { AuthResponse, OtpPurpose } from "@/types/auth";
+import type { OtpPurpose, VerifyOtpResponse } from "@/types/auth";
 
 const DEFAULT_RESEND_SECONDS = 60;
 
@@ -35,7 +35,7 @@ export function OtpVerify({
   role?: Role;
   /** DOM id of the role select to focus when role is missing (LOGIN). */
   roleSelectId?: string;
-  onVerified: (response: AuthResponse) => void;
+  onVerified: (response: VerifyOtpResponse) => void;
   /** Set when a code was just sent, so resend waits. */
   initialCountdown?: number;
   submitLabel?: string;

@@ -17,6 +17,7 @@ import type {
   ResetPasswordRequest,
   SendOtpRequest,
   VerifyOtpRequest,
+  VerifyOtpResponse,
 } from "@/types/auth";
 
 /**
@@ -76,7 +77,7 @@ export const authApi = {
   verifyOtp: (body: VerifyOtpRequest) =>
     isLocalAuthMode
       ? localAuth.verifyOtp(body)
-      : api.post<AuthResponse>(endpoints.auth.verifyOtp, body),
+      : api.post<VerifyOtpResponse>(endpoints.auth.verifyOtp, body),
   forgotPassword: (body: ForgotPasswordRequest) =>
     isLocalAuthMode
       ? localAuth.forgotPassword(body)
@@ -127,6 +128,10 @@ export function authErrorMessage(error: unknown, language: Language = "bn"): str
         return m.localOtpTooManyAttempts;
       case "OTP_REQUIRED":
         return m.employeeOtpRequired;
+      case "EMPLOYEE_APPROVAL_PENDING":
+        return m.employeeApprovalPending;
+      case "EMPLOYEE_APPROVAL_REJECTED":
+        return m.employeeApprovalRejected;
       default:
         return m.localStorageUnavailable;
     }

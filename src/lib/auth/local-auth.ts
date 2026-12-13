@@ -14,7 +14,13 @@ import type {
   ResetPasswordRequest,
   SendOtpRequest,
   VerifyOtpRequest,
+  VerifyOtpResponse,
 } from "@/types/auth";
+import type {
+  EmployeeApprovalStatus,
+  EmployeeJoinRequest,
+  EmployeeJoinRequestList,
+} from "@/types/employee-join";
 
 /**
  * TEMPORARY frontend-only check mode (NEXT_PUBLIC_AUTH_MODE=local).
@@ -32,7 +38,13 @@ import type {
  * - passwords are stored only as a salted SHA-256 hash, never plain;
  * - OTP codes are scoped by identifier+role+purpose, expire in
  *   5 minutes and allow at most 5 wrong attempts. In check mode the
- *   code is shown in a popup (previewCode) instead of SMS/email.
+ *   code is shown in a popup (previewCode) instead of SMS/email;
+ * - employee owner-approval gate (user rule, 2026-12-13): after
+ *   OTP verification an employee join request is PENDING and shows
+ *   in that business owner's dashboard; only an owner-approved
+ *   employee can log in / use the dashboard. In check mode the
+ *   owner must register/login in this same browser to approve —
+ *   requests match the business account by business email/phone.
  */
 
 export type LocalAuthErrorCode =
@@ -44,6 +56,9 @@ export type LocalAuthErrorCode =
   | "OTP_EXPIRED"
   | "OTP_TOO_MANY_ATTEMPTS"
   | "OTP_REQUIRED"
+  | "EMPLOYEE_APPROVAL_PENDING"
+  | "EMPLOYEE_APPROVAL_REJECTED"
+  | "JOIN_REQUEST_NOT_FOUND"
   | "NO_SESSION"
   | "STORAGE_UNAVAILABLE";
 
@@ -82,6 +97,15 @@ interface LocalAccount {
   employee?: EmployeeLinkInput & {
     businessPasswordHash?: string;
     businessPasswordSalt?: string;
+    /** Owner-approval gate (user rule, 2026-12-13). */
+    approvalStatus?: EmployeeApprovalStatus;
+    joinRequestId?: string;
+    /** Matched seller/business account id in this browser, if any. */
+    sellerAccountId?: string | null;
+    otpVerifiedAt?: string;
+    requestedAt?: string;
+    decidedAt?: string | null;
+    decidedBy?: string | null;
   };
   /** Employee accounts must OTP-verify before first login. */
   otpVerified?: boolean;
@@ -190,6 +214,11 @@ function toSessionUser(account: LocalAccount): SessionUser {
             ...(account.employee.businessPhone
               ? { businessPhone: account.employee.businessPhone }
               : {}),
+            approvalStatus: employeeApprovalStatus(account),
+            ...(account.employee.joinRequestId
+              ? { joinRequestId: account.employee.joinRequestId }
+              : {}),
+            sellerId: account.employee.sellerAccountId ?? null,
           },
         }
       : {}),
@@ -238,6 +267,107 @@ async function imageToDataUrl(file: File): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+
+/**
+ * Approval status of an employee account. Accounts created before
+ * the approval gate existed (OTP-verified, no status stored) are
+ * treated as approved so nobody is locked out by the upgrade; every
+ * new registration goes through pending -> owner decision.
+ */
+export function employeeApprovalStatus(
+  account: LocalAccount,
+): EmployeeApprovalStatus | undefined {
+  if (account.role !== "EMPLOYEE") return undefined;
+  if (account.employee?.approvalStatus) return account.employee.approvalStatus;
+  return account.otpVerified ? "approved" : undefined;
+}
+
+/** Seller/business account an employee request belongs to, if registered here. */
+function findSellerForEmployee(
+  accounts: LocalAccount[],
+  employee: LocalAccount,
+): LocalAccount | undefined {
+  const businessEmail = employee.employee?.businessEmail;
+  const businessPhone = employee.employee?.businessPhone;
+  const sellers = accounts.filter((account) => account.role === "SHOPKEEPER");
+  // Business email identifies the owner account; business phone
+  // matches the business phone (or the owner's own phone).
+  return (
+    (businessEmail
+      ? sellers.find((seller) => seller.email === businessEmail)
+      : undefined) ??
+    (businessPhone
+      ? sellers.find(
+          (seller) => seller.business?.phone === businessPhone || seller.phone === businessPhone,
+        )
+      : undefined)
+  );
+}
+
+function assertEmployeeCanLogin(account: LocalAccount): void {
+  if (account.role !== "EMPLOYEE") return;
+  if (account.otpVerified === false) throw new LocalAuthError("OTP_REQUIRED");
+  const status = employeeApprovalStatus(account);
+  if (status === "pending") throw new LocalAuthError("EMPLOYEE_APPROVAL_PENDING");
+  if (status === "rejected") throw new LocalAuthError("EMPLOYEE_APPROVAL_REJECTED");
+}
+
+function toJoinRequest(
+  accounts: LocalAccount[],
+  employee: LocalAccount,
+): EmployeeJoinRequest {
+  const seller = findSellerForEmployee(accounts, employee);
+  const requestedAt =
+    employee.employee?.requestedAt ?? employee.employee?.otpVerifiedAt ?? employee.createdAt;
+  return {
+    id: employee.employee?.joinRequestId ?? employee.id,
+    employeeId: employee.id,
+    employeeName: employee.name,
+    employeePhone: employee.phone,
+    employeeEmail: employee.email,
+    employeeImageUrl: employee.imageUrl,
+    sellerId: seller?.id ?? employee.employee?.sellerAccountId ?? null,
+    ...(employee.employee?.businessEmail
+      ? { businessEmail: employee.employee.businessEmail }
+      : {}),
+    ...(employee.employee?.businessPhone
+      ? { businessPhone: employee.employee.businessPhone }
+      : {}),
+    otpVerifiedAt: employee.employee?.otpVerifiedAt ?? requestedAt,
+    status: employeeApprovalStatus(employee) ?? "pending",
+    requestedAt,
+    decidedAt: employee.employee?.decidedAt ?? null,
+    decidedBy: employee.employee?.decidedBy ?? null,
+  };
+}
+
+/** Join requests belonging to one owner account only (never others'). */
+function joinRequestsForOwner(
+  accounts: LocalAccount[],
+  owner: LocalAccount,
+): EmployeeJoinRequest[] {
+  return accounts
+    .filter(
+      (account) =>
+        account.role === "EMPLOYEE" &&
+        account.otpVerified === true &&
+        findSellerForEmployee(accounts, account)?.id === owner.id,
+    )
+    .map((employee) => toJoinRequest(accounts, employee))
+    .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
+}
+
+function currentOwnerAccount(): LocalAccount {
+  const session = readJson<LocalSession | null>(SESSION_KEY, null);
+  const owner = session
+    ? readAccounts().find(
+        (item) => item.id === session.accountId && item.role === "SHOPKEEPER",
+      )
+    : undefined;
+  if (!owner) throw new LocalAuthError("NO_SESSION");
+  return owner;
 }
 
 function startSession(account: LocalAccount): AuthResponse {
@@ -402,9 +532,7 @@ export const localAuth = {
     if (!account || (await hashSecret(account.salt, body.password)) !== account.passwordHash) {
       throw new LocalAuthError("INVALID_CREDENTIALS");
     }
-    if (account.role === "EMPLOYEE" && account.otpVerified === false) {
-      throw new LocalAuthError("OTP_REQUIRED");
-    }
+    assertEmployeeCanLogin(account);
     return startSession(account);
   },
 
@@ -423,18 +551,81 @@ export const localAuth = {
           )
         : findAccount(readAccounts(), body.phone, body.role);
     if (!account) throw new LocalAuthError("ACCOUNT_NOT_FOUND");
+    // Pending/rejected employees cannot log in by OTP either.
+    if (body.purpose === "LOGIN") assertEmployeeCanLogin(account);
     return issueOtp(account, body.purpose, body.phone);
   },
 
-  async verifyOtp(body: VerifyOtpRequest): Promise<AuthResponse> {
+  async verifyOtp(body: VerifyOtpRequest): Promise<VerifyOtpResponse> {
     if (!body.role) throw new LocalAuthError("OTP_INVALID");
     const account = await verifyOtpRecord(body.purpose, body.role, body.phone, body.otp);
-    if (account.otpVerified === false) {
-      const verified = { ...account, otpVerified: true };
-      saveAccounts(readAccounts().map((item) => (item.id === account.id ? verified : item)));
-      return startSession(verified);
+    if (account.role === "EMPLOYEE" && account.otpVerified === false) {
+      // Owner-approval gate (user rule, 2026-12-13): OTP verified
+      // only creates a PENDING join request for the business owner —
+      // no session, no dashboard until the owner approves.
+      const accounts = readAccounts();
+      const now = new Date().toISOString();
+      const seller = findSellerForEmployee(accounts, account);
+      const verified: LocalAccount = {
+        ...account,
+        otpVerified: true,
+        employee: {
+          ...account.employee,
+          approvalStatus: "pending",
+          joinRequestId: account.employee?.joinRequestId ?? crypto.randomUUID(),
+          sellerAccountId: seller?.id ?? null,
+          otpVerifiedAt: now,
+          requestedAt: now,
+          decidedAt: null,
+          decidedBy: null,
+        },
+      };
+      saveAccounts(accounts.map((item) => (item.id === account.id ? verified : item)));
+      return {
+        approvalPending: true,
+        joinRequestId: verified.employee?.joinRequestId ?? verified.id,
+        status: "pending",
+      };
     }
+    assertEmployeeCanLogin(account);
     return startSession(account);
+  },
+
+  /** Owner-only: join requests for the logged-in owner's business. */
+  async listEmployeeJoinRequests(): Promise<EmployeeJoinRequestList> {
+    const owner = currentOwnerAccount();
+    return { items: joinRequestsForOwner(readAccounts(), owner) };
+  },
+
+  /** Owner-only: approve/reject one pending request for own business. */
+  async decideEmployeeJoinRequest(
+    joinRequestId: string,
+    decision: "approved" | "rejected",
+  ): Promise<EmployeeJoinRequest> {
+    const owner = currentOwnerAccount();
+    const accounts = readAccounts();
+    const employee = accounts.find(
+      (account) =>
+        account.role === "EMPLOYEE" &&
+        account.otpVerified === true &&
+        (account.employee?.joinRequestId ?? account.id) === joinRequestId &&
+        findSellerForEmployee(accounts, account)?.id === owner.id,
+    );
+    if (!employee) throw new LocalAuthError("JOIN_REQUEST_NOT_FOUND");
+    const decided: LocalAccount = {
+      ...employee,
+      employee: {
+        ...employee.employee,
+        approvalStatus: decision,
+        joinRequestId: employee.employee?.joinRequestId ?? employee.id,
+        sellerAccountId: owner.id,
+        decidedAt: new Date().toISOString(),
+        decidedBy: owner.id,
+      },
+    };
+    const next = accounts.map((item) => (item.id === employee.id ? decided : item));
+    saveAccounts(next);
+    return toJoinRequest(next, decided);
   },
 
   async forgotPassword(body: ForgotPasswordRequest): Promise<OtpSentResponse> {
