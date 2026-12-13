@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
-import { landingContainerClass } from "@/components/landing/landing-section";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -55,7 +54,17 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <SiteHeader />
 
       <AuthGuard>
-        <div className={cn(landingContainerClass, "flex items-start")}>
+        {/*
+          Dashboard container: same max-w-7xl as the main layout, but
+          NO horizontal padding on desktop (lg:px-0) — the landing
+          container's px-8 left empty space on the sidebar's left and
+          the content's right inside the 7xl width (user feedback
+          2026-12-13). Sidebar sits flush with the left edge, content
+          (flex-1) takes the rest and ends flush with the right edge.
+          Mobile/tablet keep px-4/sm:px-6 since the sidebar is a
+          drawer there and content needs its side padding.
+        */}
+        <div className="mx-auto flex w-full max-w-7xl items-start px-4 sm:px-6 lg:px-0">
           {/* Desktop: this role's own sidebar */}
           <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto overscroll-contain border-r border-emerald-900/10 bg-white/70 py-5 pr-3 lg:block">
             <DashboardSidebar menus={menus} />
