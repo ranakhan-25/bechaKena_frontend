@@ -24,8 +24,8 @@ PC-তে চলা frontend মোবাইলের browser-এ দেখত�
 2. মোবাইল আর PC একই Wi-Fi-তে রাখুন।
 3. PC-র IPv4 address বের করুন: Windows-এ `ipconfig` চালিয়ে
    "IPv4 Address" লাইনটা দেখুন (যেমন `192.168.0.105`)।
-4. মোবাইলের browser-এ খুলুন: `http://<PC-IP>:3000`
-   (যেমন `http://192.168.0.105:3000`)।
+4. মোবাইলের browser-এ খুলুন: `http://<PC-IP>:3002`
+   (যেমন `http://192.168.0.105:3002`)।
 5. Windows Firewall Node.js-এর অনুমতি চাইলে Private network-এ
    Allow করুন।
 
