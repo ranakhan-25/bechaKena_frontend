@@ -193,6 +193,26 @@ export interface LandingContent {
     hashtag: string;
     images: Array<{ src: string; alt: string }>;
   };
+  /**
+   * Category arch section (user design, 2026-12-13, modelled on his
+   * example screenshot): a row of six arch-top category images with
+   * a label under each — the last arch is a solid brand-gradient
+   * "offers" arch — and a wide new-collection banner strip below.
+   * Images are brand placeholders; the user will set real images
+   * later, admin CMS after that. No fake prices/discounts.
+   */
+  categoryArch: {
+    items: Array<{ label: string; query: string; image: string; imageAlt: string }>;
+    offers: { label: string; archText: string };
+    banner: {
+      title: string;
+      brand: string;
+      tagline: string;
+      image: string;
+      imageAlt: string;
+      ctaLabel: string;
+    };
+  };
   market: PlaceholderCopy;
   about: {
     heading: SectionHeadingCopy;
@@ -501,6 +521,24 @@ const bnContent: LandingContent = {
       { src: "/images/showcase-5.svg", alt: "পেমেন্টের ওয়ালেটের ছবি" },
       { src: "/images/showcase-6.svg", alt: "হিসাবের খাতার ছবি" },
     ],
+  },
+  categoryArch: {
+    items: [
+      { label: "মুদি পণ্য", query: "মুদি পণ্য", image: "/images/category-grocery.svg", imageAlt: "মুদি পণ্যের ছবি" },
+      { label: "পোশাক", query: "পোশাক", image: "/images/category-clothing.svg", imageAlt: "পোশাকের ছবি" },
+      { label: "ইলেকট্রনিক্স", query: "ইলেকট্রনিক্স", image: "/images/category-electronics.svg", imageAlt: "ইলেকট্রনিক্স পণ্যের ছবি" },
+      { label: "গৃহস্থালি", query: "গৃহস্থালি", image: "/images/category-home.svg", imageAlt: "গৃহস্থালি পণ্যের ছবি" },
+      { label: "কসমেটিক্স", query: "কসমেটিক্স", image: "/images/category-cosmetics.svg", imageAlt: "কসমেটিক্স পণ্যের ছবি" },
+    ],
+    offers: { label: "অফার", archText: "• অফার •" },
+    banner: {
+      title: "নতুন কালেকশন",
+      brand: "বেচাকেনা",
+      tagline: "ক্রেতা ও ব্যবসায়ীর এক ঠিকানা",
+      image: "/images/banner-collection.svg",
+      imageAlt: "নতুন কালেকশনের ছবি",
+      ctaLabel: "আরও দেখুন",
+    },
   },
   market: {
     heading: {
@@ -843,6 +881,24 @@ const enContent: LandingContent = {
       { src: "/images/showcase-5.svg", alt: "Payment wallet illustration" },
       { src: "/images/showcase-6.svg", alt: "Accounts ledger illustration" },
     ],
+  },
+  categoryArch: {
+    items: [
+      { label: "Grocery", query: "grocery", image: "/images/category-grocery.svg", imageAlt: "Grocery products illustration" },
+      { label: "Clothing", query: "clothing", image: "/images/category-clothing.svg", imageAlt: "Clothing illustration" },
+      { label: "Electronics", query: "electronics", image: "/images/category-electronics.svg", imageAlt: "Electronics illustration" },
+      { label: "Home & Living", query: "home", image: "/images/category-home.svg", imageAlt: "Home and living illustration" },
+      { label: "Cosmetics", query: "cosmetics", image: "/images/category-cosmetics.svg", imageAlt: "Cosmetics illustration" },
+    ],
+    offers: { label: "Offers", archText: "• OFFERS •" },
+    banner: {
+      title: "NEW COLLECTION",
+      brand: "BechaKena",
+      tagline: "One home for buyers and businesses",
+      image: "/images/banner-collection.svg",
+      imageAlt: "New collection illustration",
+      ctaLabel: "See more",
+    },
   },
   market: {
     heading: {
