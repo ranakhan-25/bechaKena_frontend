@@ -37,14 +37,46 @@ import { cn } from "@/lib/utils/cn";
  * they can never overlap title/search on mobile/tablet, gentle float
  * animation, all motion off under prefers-reduced-motion (background
  * slider included).
+ *
+ * They are anchored to the CENTERED hero content (the max-w-3xl
+ * title/search column), not to the section edges: each image's inner
+ * edge sits at 50% + a fluid clamp() offset, so the gap between the
+ * image and the content stays consistent as the screen shrinks and
+ * the images travel inward with the content instead of drifting away
+ * toward the viewport edges. Image width is a fluid clamp() too, so
+ * there are no breakpoint jumps. At lg (1024px) the offset floor and
+ * the smaller width still keep the whole image inside the section
+ * with a small gap before the content column.
  */
 
-/** Side positions + tilt for the 4 floating images (2 left, 2 right). */
+/**
+ * Side positions + tilt for the 4 floating images (2 left, 2 right).
+ * Left images are placed by their right edge, right images by their
+ * left edge, both measured from the section centre (50%): the content
+ * column is max-w-3xl (half = 24rem), so an offset of 25-28rem keeps
+ * a steady gap beside the title/search at every width.
+ */
 const FLOAT_LAYOUT = [
-  { className: "left-[1%] top-14 xl:left-[3%]", rotate: "-6deg", delay: "0s" },
-  { className: "right-[1%] top-20 xl:right-[3%]", rotate: "5deg", delay: "0.8s" },
-  { className: "left-[2%] top-[47%] xl:left-[4%]", rotate: "4deg", delay: "1.6s" },
-  { className: "right-[2%] top-[51%] xl:right-[4%]", rotate: "-5deg", delay: "2.4s" },
+  {
+    className: "right-[calc(50%_+_clamp(25rem,33vw,28rem))] top-14",
+    rotate: "-6deg",
+    delay: "0s",
+  },
+  {
+    className: "left-[calc(50%_+_clamp(25rem,33vw,28rem))] top-20",
+    rotate: "5deg",
+    delay: "0.8s",
+  },
+  {
+    className: "right-[calc(50%_+_clamp(24.5rem,31vw,26rem))] top-[47%]",
+    rotate: "4deg",
+    delay: "1.6s",
+  },
+  {
+    className: "left-[calc(50%_+_clamp(24.5rem,31vw,26rem))] top-[51%]",
+    rotate: "-5deg",
+    delay: "2.4s",
+  },
 ] as const;
 
 const BACKGROUND_SLIDE_MS = 5000;
@@ -93,7 +125,7 @@ export function HeroSection() {
             key={image.src}
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute z-0 hidden w-28 lg:block xl:w-36 2xl:w-44",
+              "pointer-events-none absolute z-0 hidden w-[clamp(5.5rem,10vw,11rem)] lg:block",
               layout.className,
             )}
           >
