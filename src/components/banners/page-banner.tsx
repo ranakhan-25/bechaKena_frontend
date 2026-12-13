@@ -100,7 +100,6 @@ function ProductsBanner({ content }: { content: PageBannerContent }) {
               src={main.src}
               alt={main.alt}
               fill
-              unoptimized
               priority
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover"
@@ -111,7 +110,6 @@ function ProductsBanner({ content }: { content: PageBannerContent }) {
               src={small.src}
               alt={small.alt}
               fill
-              unoptimized
               sizes="144px"
               className="object-cover"
             />
@@ -133,7 +131,6 @@ function BusinessesBanner({ content }: { content: PageBannerContent }) {
             src={bg.src}
             alt={bg.alt}
             fill
-            unoptimized
             priority
             sizes="100vw"
             className="object-cover"
@@ -179,8 +176,7 @@ function MarketsBanner({ content }: { content: PageBannerContent }) {
                 src={image.src}
                 alt={image.alt}
                 fill
-                unoptimized
-                priority={index === 0}
+                  priority={index === 0}
                 sizes="(max-width: 768px) 33vw, 17vw"
                 className="object-cover"
               />
@@ -212,7 +208,6 @@ function AboutBanner({ content }: { content: PageBannerContent }) {
               src={image.src}
               alt={image.alt}
               fill
-              unoptimized
               priority={index === 0}
               sizes="(max-width: 768px) 33vw, 256px"
               className="object-cover"
@@ -241,8 +236,7 @@ function PackagesBanner({ content }: { content: PageBannerContent }) {
                 src={image.src}
                 alt={image.alt}
                 fill
-                unoptimized
-                priority
+                  priority
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
               />
@@ -268,7 +262,6 @@ function ContactBanner({ content }: { content: PageBannerContent }) {
             src={left.src}
             alt={left.alt}
             fill
-            unoptimized
             sizes="112px"
             className="object-cover"
           />
@@ -278,7 +271,6 @@ function ContactBanner({ content }: { content: PageBannerContent }) {
             src={right.src}
             alt={right.alt}
             fill
-            unoptimized
             sizes="112px"
             className="object-cover"
           />
@@ -296,8 +288,7 @@ function ContactBanner({ content }: { content: PageBannerContent }) {
                 src={image.src}
                 alt={image.alt}
                 fill
-                unoptimized
-                sizes="50vw"
+                  sizes="50vw"
                 className="object-cover"
               />
             </div>

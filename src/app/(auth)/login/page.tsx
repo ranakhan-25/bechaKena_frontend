@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/lib/config/seo";
+
 import { LoginPageContent } from "@/components/auth/auth-pages";
 
-export const metadata: Metadata = {
-  title: "লগইন",
-  description: "বেচাকেনায় লগইন করুন — পাসওয়ার্ড বা OTP দিয়ে।",
-};
+export const metadata: Metadata = pageMetadata("login");
 
 export default function Page() {
   return <LoginPageContent />;

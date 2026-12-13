@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/lib/config/seo";
+
 import { PageBanner } from "@/components/banners/page-banner";
 import { AboutSection } from "@/components/landing/about-section";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
-export const metadata: Metadata = { title: "আমাদের সম্পর্কে" };
+export const metadata: Metadata = pageMetadata("about");
 
 /**
  * About — navbar menu page (own route, user rule 2026-12-13):

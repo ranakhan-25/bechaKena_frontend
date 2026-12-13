@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/lib/config/seo";
+
 import { PageBanner } from "@/components/banners/page-banner";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
-export const metadata: Metadata = { title: "প্যাকেজ" };
+export const metadata: Metadata = pageMetadata("packages");
 
 /**
  * Packages — navbar menu page (own route /packages, matching the

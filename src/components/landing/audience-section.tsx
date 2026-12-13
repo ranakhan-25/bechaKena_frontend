@@ -36,7 +36,6 @@ export function AudienceSection({
               alt={content.imageAlt}
               width={640}
               height={520}
-              unoptimized
               className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
             <span

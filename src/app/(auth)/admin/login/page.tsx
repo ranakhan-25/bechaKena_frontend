@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { noIndexMetadata } from "@/lib/config/seo";
+
 import { AdminLoginPageContent } from "@/components/auth/auth-pages";
 
 /**
@@ -8,10 +10,7 @@ import { AdminLoginPageContent } from "@/components/auth/auth-pages";
  * link, language toggle, light background); never linked from the
  * navbar or landing page.
  */
-export const metadata: Metadata = {
-  title: "অ্যাডমিন লগইন",
-  description: "বেচাকেনা অ্যাডমিন অ্যাকাউন্টে লগইন করুন।",
-};
+export const metadata: Metadata = noIndexMetadata("অ্যাডমিন লগইন", "বেচাকেনা অ্যাডমিন অ্যাকাউন্টে লগইন করুন।");
 
 export default function Page() {
   return <AdminLoginPageContent />;

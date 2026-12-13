@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/lib/config/seo";
+
 import { PageBanner } from "@/components/banners/page-banner";
 import { ContactSection } from "@/components/landing/contact-section";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
-export const metadata: Metadata = { title: "যোগাযোগ" };
+export const metadata: Metadata = pageMetadata("contact");
 
 /**
  * Contact — navbar menu page (own route, user rule 2026-12-13):

@@ -112,11 +112,20 @@ export function HeroSection() {
           <div
             key={src}
             className={cn(
-              "absolute inset-0 bg-cover bg-center transition-opacity duration-1000 motion-reduce:transition-none",
+              "absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none",
               index === backgroundIndex ? "opacity-100" : "opacity-0",
             )}
-            style={{ backgroundImage: `url(${src})` }}
-          />
+          >
+            <Image
+              src={src}
+              alt=""
+              fill
+              sizes="100vw"
+              priority={index === 0}
+              loading={index === 0 ? undefined : "lazy"}
+              className="object-cover"
+            />
+          </div>
         ))}
         <div className="absolute inset-0 bg-gradient-to-b from-blue-950/45 via-blue-900/30 to-blue-100/35" />
       </div>
@@ -138,7 +147,6 @@ export function HeroSection() {
               alt=""
               width={400}
               height={400}
-              unoptimized
               className="animate-float aspect-[4/3] h-auto w-full rounded-lg object-cover shadow-lg shadow-emerald-900/15"
               style={
                 {

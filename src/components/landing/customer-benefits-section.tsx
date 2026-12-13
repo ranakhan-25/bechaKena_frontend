@@ -36,7 +36,6 @@ export function CustomerBenefitsSection() {
             alt={image.alt}
             width={320}
             height={240}
-            unoptimized
             className="h-24 w-full rounded-lg sm:h-32 border border-emerald-900/10 object-cover shadow-sm shadow-emerald-900/5"
           />
         ))}
