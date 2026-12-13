@@ -111,6 +111,26 @@ html {
   will-change: transform;
 }
 
+/* Hero floating side images (user design, 2026-12-13): gentle up/down
+   drift. The tilt lives in --float-rotate so rotation survives the
+   animation transform. */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: rotate(var(--float-rotate, 0deg)) translateY(0);
+  }
+  50% {
+    transform: rotate(var(--float-rotate, 0deg)) translateY(-10px);
+  }
+}
+
+.animate-float {
+  /* Base transform keeps the tilt when animation is off (reduced motion). */
+  transform: rotate(var(--float-rotate, 0deg));
+  animation: float-y 5s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -118,7 +138,8 @@ html {
 
   .animate-fade-up,
   .animate-toast-in,
-  .animate-marquee {
+  .animate-marquee,
+  .animate-float {
     animation: none;
   }
 }

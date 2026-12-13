@@ -8,8 +8,9 @@ import type { Language } from "@/types/i18n";
  * file, in Bangla and English, so the later dynamic wiring only replaces
  * this data source — the section components stay as they are.
  *
- * Hero images (right-side image + section background image) also live
- * here: admin CMS will replace these paths later without touching the
+ * Hero images (four small floating side images + sliding background
+ * images) also live here: the user will supply real images later and
+ * admin CMS will replace these paths after that, without touching the
  * hero component. Current files are designed brand placeholders in
  * public/images/ — no stock photos, no invented business data.
  *
@@ -102,11 +103,27 @@ export interface LandingContent {
      * data exists, never invented numbers.
      */
     stats: Array<{ key: HeroStatKey; icon: HeroStatIcon; label: string; href: string }>;
-    /** Right-side hero image (admin-changeable later via CMS). */
-    image: string;
-    imageAlt: string;
-    /** Hero section background image (admin-changeable later via CMS). */
-    backgroundImage: string;
+    /**
+     * Category tag pills under the search bar (user design,
+     * 2026-12-13, example hero): label + search query, linking to
+     * /search?q=<query>. Config-driven (admin CMS later); no counts,
+     * nothing invented.
+     */
+    categories: Array<{ label: string; query: string }>;
+    /**
+     * Four small floating images at the hero sides, two left + two
+     * right (user design, 2026-12-13, example hero — replaced the
+     * old single right-side image). Brand placeholders for now; the
+     * user will supply real images later and admin CMS will manage
+     * them after that.
+     */
+    floatingImages: Array<{ src: string; alt: string }>;
+    /**
+     * Hero background images (user design, 2026-12-13): several
+     * images that keep sliding/crossfading behind the hero.
+     * Placeholders for now, user/admin replaceable later.
+     */
+    backgroundImages: string[];
   };
   /**
    * Infinite image slider right after hero (user design, 2026-12-13):
@@ -241,9 +258,20 @@ const bnContent: LandingContent = {
       { key: "totalCategories", icon: "grid", label: "ক্যাটাগরি", href: routes.search },
       { key: "totalProducts", icon: "box", label: "মোট পণ্য", href: routes.search },
     ],
-    image: "/images/hero-business.svg",
-    imageAlt: "বেচাকেনায় ক্রেতা ও ব্যবসায়ীর কেনাবেচার ছবি",
-    backgroundImage: "/images/hero-background.svg",
+    categories: [
+      { label: "মুদি পণ্য", query: "মুদি পণ্য" },
+      { label: "পোশাক ও ফ্যাশন", query: "পোশাক" },
+      { label: "ইলেকট্রনিক্স", query: "ইলেকট্রনিক্স" },
+      { label: "গৃহস্থালি", query: "গৃহস্থালি" },
+      { label: "সৌন্দর্য ও যত্ন", query: "সৌন্দর্য" },
+    ],
+    floatingImages: [
+      { src: "/images/hero-float-1.svg", alt: "মুদি কেনাকাটার ছবি" },
+      { src: "/images/hero-float-2.svg", alt: "পোশাকের ছবি" },
+      { src: "/images/hero-float-3.svg", alt: "পণ্য ডেলিভারির ছবি" },
+      { src: "/images/hero-float-4.svg", alt: "হিসাবের খাতার ছবি" },
+    ],
+    backgroundImages: ["/images/hero-bg-1.svg", "/images/hero-bg-2.svg", "/images/hero-bg-3.svg"],
   },
   slider: {
     ariaLabel: "বেচাকেনার ছবির স্লাইডার",
@@ -560,9 +588,20 @@ const enContent: LandingContent = {
       { key: "totalCategories", icon: "grid", label: "Categories", href: routes.search },
       { key: "totalProducts", icon: "box", label: "Total products", href: routes.search },
     ],
-    image: "/images/hero-business.svg",
-    imageAlt: "Buyers and businesses trading on BechaKena",
-    backgroundImage: "/images/hero-background.svg",
+    categories: [
+      { label: "Grocery", query: "grocery" },
+      { label: "Clothing & Fashion", query: "clothing" },
+      { label: "Electronics", query: "electronics" },
+      { label: "Home & Living", query: "home" },
+      { label: "Beauty & Care", query: "beauty" },
+    ],
+    floatingImages: [
+      { src: "/images/hero-float-1.svg", alt: "Grocery shopping illustration" },
+      { src: "/images/hero-float-2.svg", alt: "Clothing illustration" },
+      { src: "/images/hero-float-3.svg", alt: "Product delivery illustration" },
+      { src: "/images/hero-float-4.svg", alt: "Accounts ledger illustration" },
+    ],
+    backgroundImages: ["/images/hero-bg-1.svg", "/images/hero-bg-2.svg", "/images/hero-bg-3.svg"],
   },
   slider: {
     ariaLabel: "BechaKena image slider",
