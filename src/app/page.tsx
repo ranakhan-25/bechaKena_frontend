@@ -12,6 +12,7 @@ import { CustomerBenefitsSection } from "@/components/landing/customer-benefits-
 import { HeroSection } from "@/components/landing/hero-section";
 import { MarketSection } from "@/components/landing/market-section";
 import { PricingSection } from "@/components/landing/pricing-section";
+import { ShowcaseSection } from "@/components/landing/showcase-section";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SliderSection } from "@/components/landing/slider-section";
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
  * stat cards) -> infinite image slider -> customer section ->
  * seller/business section -> business-growth section ->
  * customer-benefits section -> collections section ->
- * market/about/pricing/contact. The old
+ * showcase collage section -> market/about/pricing/contact. The old
  * generic features section was merged into the customer/business
  * sections so benefits are not repeated.
  */
@@ -46,6 +47,7 @@ export default function HomePage() {
         <GrowthSection />
         <CustomerBenefitsSection />
         <CollectionsSection />
+        <ShowcaseSection />
         <MarketSection />
         <AboutSection />
         <PricingSection />

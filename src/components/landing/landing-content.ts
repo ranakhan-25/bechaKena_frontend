@@ -180,6 +180,19 @@ export interface LandingContent {
       href: string;
     }>;
   };
+  /**
+   * Showcase/collage section (user design, 2026-12-13, modelled on
+   * his example screenshot): small images arranged in a loose
+   * collage around the edges, centre holds exactly two content
+   * lines — large title + hashtag/tagline. Adapted to BechaKena
+   * buying-selling. Images are brand placeholders — user/admin
+   * will replace them later via CMS. No eyebrow/badge text.
+   */
+  showcase: {
+    title: string;
+    hashtag: string;
+    images: Array<{ src: string; alt: string }>;
+  };
   market: PlaceholderCopy;
   about: {
     heading: SectionHeadingCopy;
@@ -475,6 +488,18 @@ const bnContent: LandingContent = {
         ctaLabel: "এখনই কিনুন",
         href: routes.searchQuery("পোশাক"),
       },
+    ],
+  },
+  showcase: {
+    title: "বেচাকেনা",
+    hashtag: "#কেনাবেচা_সহজে",
+    images: [
+      { src: "/images/showcase-1.svg", alt: "ব্যবসার ছবি" },
+      { src: "/images/showcase-2.svg", alt: "কেনাকাটার ঝুড়ির ছবি" },
+      { src: "/images/showcase-3.svg", alt: "দামের ট্যাগের ছবি" },
+      { src: "/images/showcase-4.svg", alt: "পণ্যের বাক্সের ছবি" },
+      { src: "/images/showcase-5.svg", alt: "পেমেন্টের ওয়ালেটের ছবি" },
+      { src: "/images/showcase-6.svg", alt: "হিসাবের খাতার ছবি" },
     ],
   },
   market: {
@@ -805,6 +830,18 @@ const enContent: LandingContent = {
         ctaLabel: "Shop now",
         href: routes.searchQuery("clothing"),
       },
+    ],
+  },
+  showcase: {
+    title: "BechaKena",
+    hashtag: "#BuySellEasy",
+    images: [
+      { src: "/images/showcase-1.svg", alt: "Business illustration" },
+      { src: "/images/showcase-2.svg", alt: "Shopping basket illustration" },
+      { src: "/images/showcase-3.svg", alt: "Price tag illustration" },
+      { src: "/images/showcase-4.svg", alt: "Product box illustration" },
+      { src: "/images/showcase-5.svg", alt: "Payment wallet illustration" },
+      { src: "/images/showcase-6.svg", alt: "Accounts ledger illustration" },
     ],
   },
   market: {
