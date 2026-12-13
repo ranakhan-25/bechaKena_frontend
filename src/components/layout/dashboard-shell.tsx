@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { landingContainerClass } from "@/components/landing/landing-section";
+import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { SiteHeader } from "@/components/layout/site-header";
+import { GradientDefs } from "@/components/ui/gradient-defs";
 import { useAuth } from "@/lib/auth/auth-context";
 import { dashboardConfigByRole } from "@/lib/config/dashboard-menus";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -30,6 +32,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   const { user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const closeGradientId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const menus = user ? dashboardConfigByRole[user.role].menus : [];
 
   return (
@@ -39,13 +42,23 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <AuthGuard>
         <div className={cn(landingContainerClass, "flex items-start")}>
           {/* Desktop: this role's own sidebar */}
-          <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 overflow-y-auto border-r border-emerald-900/10 bg-white/70 py-5 pr-3 lg:block">
+          <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto overscroll-contain border-r border-emerald-900/10 bg-white/70 py-5 pr-3 lg:block">
             <DashboardSidebar menus={menus} />
           </aside>
 
-          {/* Mobile: sidebar drawer (opened from the content area) */}
+          {/*
+            Mobile: sidebar drawer (opened from the content area).
+            The drawer sits ABOVE the sticky site navbar (z-50 > header
+            z-40) and has its own fixed header row; only the menu list
+            below that header scrolls. Previously the whole drawer
+            scrolled under the transparent navbar (z-30, pt-20 only),
+            so the first item ("ড্যাশবোর্ড/Dashboard") slid inside/
+            under the navbar and was clipped — user feedback
+            2026-12-13. Keep header shrink-0 + list flex-1 overflow
+            so the first item is always fully visible.
+          */}
           {drawerOpen ? (
-            <div className="fixed inset-0 z-30 lg:hidden">
+            <div className="fixed inset-0 z-50 lg:hidden">
               <button
                 type="button"
                 aria-label={t.nav.closeMenu}
@@ -54,9 +67,39 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               />
               <aside
                 id="dashboard-sidebar-drawer"
-                className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-white px-3 pb-5 pt-20 shadow-xl"
+                className="absolute inset-y-0 left-0 flex h-dvh w-72 max-w-[85vw] flex-col bg-white shadow-xl"
               >
-                <DashboardSidebar menus={menus} onNavigate={() => setDrawerOpen(false)} />
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-emerald-900/10 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+                  <span className="text-base font-bold text-emerald-900">
+                    {t.dashboards.sidebarLabel}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={t.nav.closeMenu}
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="h-6 w-6"
+                      fill="none"
+                      stroke={`url(#${closeGradientId})`}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    >
+                      <GradientDefs id={closeGradientId} />
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+                  <DashboardSidebar menus={menus} onNavigate={() => setDrawerOpen(false)} />
+                </div>
+                <div className="flex shrink-0 items-center justify-between gap-3 border-t border-emerald-900/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                  <span className="text-sm font-medium text-stone-700">{t.common.language}</span>
+                  <LanguageToggle />
+                </div>
               </aside>
             </div>
           ) : null}

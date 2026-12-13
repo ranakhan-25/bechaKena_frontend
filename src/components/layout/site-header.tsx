@@ -133,7 +133,10 @@ export function SiteHeader() {
       </div>
 
       {menuOpen ? (
-        <div id="landing-mobile-menu" className="border-t border-stone-100 bg-white lg:hidden">
+        <div
+          id="landing-mobile-menu"
+          className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-stone-100 bg-white lg:hidden"
+        >
           <nav
             aria-label={t.nav.mobile}
             className={cn(landingContainerClass, "flex flex-col gap-1 py-3")}

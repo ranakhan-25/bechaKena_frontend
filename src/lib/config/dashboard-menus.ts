@@ -15,6 +15,10 @@ import type { Dictionary } from "@/lib/i18n/dictionary";
  *
  * Labels live in the bn/en dictionary (dashboards.menu.*); this file
  * only holds structure: keys, icons, links and gradient styling.
+ *
+ * No Notifications sidebar menu in any role (user rule, 2026-12-13):
+ * the navbar bell already opens /notifications, so a duplicate
+ * dashboard menu entry is not needed.
  */
 
 export type DashboardMenuKey = keyof Dictionary["dashboards"]["menu"];
@@ -96,7 +100,6 @@ const businessOwner: RoleDashboardConfig = {
     },
     { key: "creditors", icon: "creditors", href: section("creditors"), section: "creditors" },
     { key: "employees", icon: "employees", href: section("employees"), section: "employees" },
-    { key: "notifications", icon: "notifications", href: routes.notifications },
     { key: "settings", icon: "settings", href: routes.settings },
   ],
   cards: [
@@ -119,7 +122,6 @@ const customer: RoleDashboardConfig = {
     { key: "dashboard", icon: "dashboard", href: routes.dashboard },
     { key: "orders", icon: "orders", href: section("orders"), section: "orders" },
     { key: "myAccount", icon: "account", href: section("myAccount"), section: "myAccount" },
-    { key: "notifications", icon: "notifications", href: routes.notifications },
     { key: "settings", icon: "settings", href: routes.settings },
   ],
   cards: [
@@ -150,7 +152,6 @@ const admin: RoleDashboardConfig = {
     { key: "categories", icon: "categories", href: section("categories"), section: "categories" },
     { key: "markets", icon: "markets", href: section("markets"), section: "markets" },
     { key: "disputes", icon: "disputes", href: section("disputes"), section: "disputes" },
-    { key: "notifications", icon: "notifications", href: routes.notifications },
     { key: "settings", icon: "settings", href: routes.settings },
   ],
   cards: [
