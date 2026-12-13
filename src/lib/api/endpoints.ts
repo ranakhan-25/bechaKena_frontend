@@ -28,6 +28,7 @@ export const endpoints = {
   creditors: { base: "/creditors" },
   payments: { base: "/payments" },
   notifications: { base: "/notifications" },
+  contact: "/contact",
   /** Employee join requests / owner approval (user rule, 2026-12-13). */
   employees: {
     joinRequests: "/employees/join-requests",

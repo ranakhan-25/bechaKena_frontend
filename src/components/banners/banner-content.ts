@@ -15,8 +15,7 @@ export type PageBannerKey =
   | "products"
   | "businesses"
   | "markets"
-  | "packages"
-  | "contact";
+  | "packages";
 
 export interface PageBannerContent {
   title: string;
@@ -60,15 +59,6 @@ export const pageBannerContentByLanguage: Record<
         "ছোট ব্যবসা থেকে বড় মার্কেট — আপনার ব্যবসার আকার অনুযায়ী সুবিধা বেছে নিন।",
       images: [{ src: "/images/dukan5.jpg", alt: "পোশাকের ব্যবসার ভেতরের দৃশ্য" }],
     },
-    contact: {
-      title: "যোগাযোগ করুন",
-      subtitle:
-        "প্রশ্ন, পরামর্শ বা ব্যবসা যোগ করতে চাইলে — আমরা শুনতে প্রস্তুত আছি।",
-      images: [
-        { src: "/img1.jpg", alt: "ক্রেতা পণ্য হাতে নিয়ে দেখছেন" },
-        { src: "/images/dukan3.jpg", alt: "ব্যবসার কাউন্টারের দৃশ্য" },
-      ],
-    },
   },
   en: {
     products: {
@@ -101,15 +91,6 @@ export const pageBannerContentByLanguage: Record<
       subtitle:
         "From a small business to a large market — choose the facilities that fit your business size.",
       images: [{ src: "/images/dukan5.jpg", alt: "Inside a clothing business" }],
-    },
-    contact: {
-      title: "Get in touch",
-      subtitle:
-        "Questions, suggestions, or want to add your business — we are ready to listen.",
-      images: [
-        { src: "/img1.jpg", alt: "A customer looking at a product" },
-        { src: "/images/dukan3.jpg", alt: "A business counter" },
-      ],
     },
   },
 };

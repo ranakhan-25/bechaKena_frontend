@@ -33,8 +33,6 @@ export function PageBanner({ page }: { page: PageBannerKey }) {
       return <MarketsBanner content={content} />;
     case "packages":
       return <PackagesBanner content={content} />;
-    case "contact":
-      return <ContactBanner content={content} />;
   }
 }
 
@@ -218,50 +216,3 @@ function PackagesBanner({ content }: { content: PageBannerContent }) {
   );
 }
 
-/** Contact: centred text, small floating images at the corners. */
-function ContactBanner({ content }: { content: PageBannerContent }) {
-  const [left, right] = content.images;
-  return (
-    <BannerShell className="bg-gradient-to-br from-cyan-50 via-sky-50 to-emerald-50">
-      <div className="relative overflow-hidden rounded-lg px-4 py-6 sm:px-6 sm:py-10">
-        <div className="absolute left-2 top-2 hidden aspect-square w-24 rotate-[-6deg] overflow-hidden rounded-lg border-4 border-white shadow-md sm:block lg:w-28">
-          <Image
-            src={left.src}
-            alt={left.alt}
-            fill
-            sizes="112px"
-            className="object-cover"
-          />
-        </div>
-        <div className="absolute bottom-2 right-2 hidden aspect-square w-24 rotate-[6deg] overflow-hidden rounded-lg border-4 border-white shadow-md sm:block lg:w-28">
-          <Image
-            src={right.src}
-            alt={right.alt}
-            fill
-            sizes="112px"
-            className="object-cover"
-          />
-        </div>
-        <div className="relative mx-auto max-w-2xl text-center">
-          <BannerTitle content={content} />
-        </div>
-        <div className="relative mx-auto mt-4 grid max-w-xs grid-cols-2 gap-2.5 sm:hidden">
-          {[left, right].map((image) => (
-            <div
-              key={image.src}
-              className="relative aspect-[4/3] overflow-hidden rounded-lg shadow-sm"
-            >
-              <Image
-                src={image.src}
-                alt={image.alt}
-                fill
-                  sizes="50vw"
-                className="object-cover"
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-    </BannerShell>
-  );
-}
