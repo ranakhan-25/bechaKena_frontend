@@ -102,8 +102,11 @@ export function HeroSection() {
       className="relative overflow-hidden"
       style={{ background: sectionBackground("hero") }}
     >
-      {/* Sliding background images + light blue overlay (user, 2026-12-13:
-         blue and lighter than before, text still readable). */}
+      {/* Sliding background images + blue overlay (user, 2026-12-13):
+         blue-tinted and light enough that the photo stays faintly
+         visible, slightly deeper blue at the top so the white/amber
+         title and white subtitle stay readable over busy photos.
+         Never a black background. */}
       <div aria-hidden="true" className="absolute inset-0">
         {hero.backgroundImages.map((src, index) => (
           <div
@@ -115,7 +118,7 @@ export function HeroSection() {
             style={{ backgroundImage: `url(${src})` }}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-50/45 via-blue-100/25 to-blue-50/50" />
+        <div className="absolute inset-0 bg-gradient-to-b from-blue-950/45 via-blue-900/30 to-blue-100/35" />
       </div>
 
       {/* Four small floating side images (desktop only, no overlap). */}
@@ -155,14 +158,14 @@ export function HeroSection() {
         )}
       >
         <div className="animate-fade-up mx-auto max-w-3xl">
-          <h1 className="bk-display pb-1 text-[1.6rem] font-extrabold leading-[1.25] sm:text-[2.6rem] sm:leading-[1.2]">
+          <h1 className="bk-display pb-1 text-[1.6rem] font-extrabold leading-[1.25] [text-shadow:0_2px_14px_rgba(8,47,73,0.65)] sm:text-[2.6rem] sm:leading-[1.2]">
             {hero.titleParts.map((part) => (
               <span key={part.text} style={{ color: part.color }}>
                 {part.text}
               </span>
             ))}
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-[1.55] text-stone-700 sm:mt-3.5 sm:text-[17px]">
+          <p className="mx-auto mt-3 max-w-2xl text-[15px] font-medium leading-[1.55] text-white [text-shadow:0_1px_10px_rgba(8,47,73,0.75)] sm:mt-3.5 sm:text-[17px]">
             {hero.subtitle}
           </p>
           <ProductSearchBar className="mx-auto mt-5 w-full max-w-3xl text-left sm:mt-6" />

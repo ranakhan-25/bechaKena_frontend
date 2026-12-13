@@ -309,8 +309,8 @@ const bnContent: LandingContent = {
   },
   hero: {
     titleParts: [
-      { text: "ঘরে বসে কেনাকাটা, ", color: "#047857" },
-      { text: "ব্যবসার বিক্রি আর হিসাব এক জায়গায়", color: "#d97706" },
+      { text: "ঘরে বসে কেনাকাটা, ", color: "#ffffff" },
+      { text: "ব্যবসার বিক্রি আর হিসাব এক জায়গায়", color: "#fcd34d" },
     ],
     subtitle:
       "ক্রেতা পাবেন কাছের ব্যবসা আর নিজের বাকির পরিষ্কার হিসাব; ব্যবসায়ী পাবেন অনলাইন বিক্রি, স্টক আর প্রতিদিনের হিসাব — খাতার ঝামেলা ছাড়াই।",
@@ -767,8 +767,8 @@ const enContent: LandingContent = {
   },
   hero: {
     titleParts: [
-      { text: "Shop from home, ", color: "#047857" },
-      { text: "sell and keep accounts in one place", color: "#d97706" },
+      { text: "Shop from home, ", color: "#ffffff" },
+      { text: "sell and keep accounts in one place", color: "#fcd34d" },
     ],
     subtitle:
       "Buyers get nearby businesses and a clear view of their credit; business owners get online sales, stock and daily accounts — without the ledger hassle.",
