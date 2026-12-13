@@ -7,15 +7,18 @@ import type { DashboardStatCard } from "@/lib/config/dashboard-menus";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 /**
- * Gradient stat card. No fake numbers: until real data exists the
- * value is an honest "—" with the empty hint (project rule).
+ * Stat card with its OWN light background colour per card (user
+ * rule, 2026-12-13: the cards after the welcome card each get a
+ * different background colour, from the central dashboard config).
+ * No fake numbers: until real data exists the value is an honest
+ * "—" with the empty hint (project rule).
  */
 export function StatCard({ card }: { card: DashboardStatCard }) {
   const { t } = useLanguage();
   return (
     <Link
       href={card.href}
-      className="group relative overflow-hidden rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-sm sm:p-5 transition hover:shadow-md"
+      className={`group relative overflow-hidden rounded-lg border border-stone-900/5 p-4 shadow-sm transition hover:shadow-md sm:p-5 ${card.background}`}
     >
       <span
         aria-hidden="true"
