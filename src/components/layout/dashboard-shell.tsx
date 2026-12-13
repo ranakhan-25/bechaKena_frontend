@@ -55,16 +55,16 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
       <AuthGuard>
         {/*
-          Dashboard container: same max-w-7xl as the main layout, but
-          NO horizontal padding on desktop (lg:px-0) — the landing
-          container's px-8 left empty space on the sidebar's left and
-          the content's right inside the 7xl width (user feedback
-          2026-12-13). Sidebar sits flush with the left edge, content
-          (flex-1) takes the rest and ends flush with the right edge.
-          Mobile/tablet keep px-4/sm:px-6 since the sidebar is a
-          drawer there and content needs its side padding.
+          Dashboard container: same max-w-7xl as the main layout, with
+          only LIGHT horizontal padding on desktop (lg:px-4, 16px) —
+          the landing container's px-8 (32px) left too much empty
+          space on the sidebar's left and the content's right, but
+          flush edges (lg:px-0) did not look good either (user
+          feedback 2026-12-13). Content (flex-1) takes the rest of
+          the 7xl width. Mobile/tablet keep px-4/sm:px-6 since the
+          sidebar is a drawer there and content needs its padding.
         */}
-        <div className="mx-auto flex w-full max-w-7xl items-start px-4 sm:px-6 lg:px-0">
+        <div className="mx-auto flex w-full max-w-7xl items-start px-4 sm:px-6 lg:px-4">
           {/* Desktop: this role's own sidebar */}
           <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto overscroll-contain border-r border-emerald-900/10 bg-white/70 py-5 pr-3 lg:block">
             <DashboardSidebar menus={menus} />
