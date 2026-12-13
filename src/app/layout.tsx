@@ -42,7 +42,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="bn" className={`${bengaliFont.variable} ${displayFont.variable}`}>
-      <body className="min-h-screen bg-stone-50 text-stone-900 antialiased">
+      <body className="min-h-screen max-w-7xl mx-auto bg-stone-50 text-stone-900 antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

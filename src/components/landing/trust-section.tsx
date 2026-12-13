@@ -57,7 +57,7 @@ function TrustGroup({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-lg border border-emerald-900/10 px-5 pb-5 pt-6 shadow-sm shadow-emerald-900/5 sm:px-8 sm:pb-6 sm:pt-7 ${panelClass}`}
+      className={`relative overflow-hidden rounded-lg rounded-tl-[150px] rounded-tr-[150px] border border-emerald-900/10 px-5 pb-5 pt-6 shadow-sm shadow-emerald-900/5 sm:px-8 sm:pb-6 sm:pt-7 ${panelClass}`}
     >
       <div
         aria-hidden="true"

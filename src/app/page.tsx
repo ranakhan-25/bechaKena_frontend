@@ -48,14 +48,12 @@ export default function HomePage() {
         <HeroSection />
         <SliderSection />
         <CategoryArchSection />
-        <CategoryArchSection />
         <CustomerSection />
         <BusinessSection />
         <GrowthSection />
         <CustomerBenefitsSection />
         <CollectionsSection />
         <ShowcaseSection />
-        
         <TrustSection />
         <TestimonialsSection />
         <MarketSection />
