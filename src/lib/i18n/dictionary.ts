@@ -130,6 +130,22 @@ const bn = {
     verifyPhoneHint:
       "যে নম্বরে OTP কোড পাঠানো হয়েছে, সেটি দিন। কোড না পেলে পরের ধাপে আবার পাঠাতে পারবেন।",
     continue: "এগিয়ে যান",
+    localOtpPreview: (code: string) => `চেক করার জন্য OTP: ${code} — ব্যাকএন্ড এলে SMS/ইমেইলে যাবে।`,
+    localDuplicateEmail:
+      "এই ইমেইল দিয়ে এই ভূমিকায় (ক্রেতা/ব্যবসায়ী) আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন, অথবা অন্য ভূমিকা বেছে নিন।",
+    localDuplicatePhone:
+      "এই মোবাইল নম্বর দিয়ে এই ভূমিকায় (ক্রেতা/ব্যবসায়ী) আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন, অথবা অন্য ভূমিকা বেছে নিন।",
+    localInvalidCredentials:
+      "মোবাইল/ইমেইল বা পাসওয়ার্ড মিলছে না। ভূমিকা (ক্রেতা/ব্যবসায়ী) ঠিক বেছেছেন কিনা দেখুন।",
+    localAccountNotFound: "এই নম্বর/ইমেইলে এই ভূমিকার কোনো অ্যাকাউন্ট পাওয়া যায়নি। আগে রেজিস্টার করুন।",
+    localOtpInvalid: "OTP কোডটি সঠিক নয়। আবার দেখে দিন।",
+    localOtpExpired: "OTP কোডের মেয়াদ শেষ। নতুন কোড পাঠান।",
+    localOtpTooManyAttempts: "অনেকবার ভুল কোড দেওয়া হয়েছে। নতুন কোড পাঠান।",
+    localStorageUnavailable: "ব্রাউজারে তথ্য রাখা যাচ্ছে না। ব্রাউজারের সেটিংস দেখে আবার চেষ্টা করুন।",
+    localGoogleNeedsBackend:
+      "Google দিয়ে সাইন ইন ব্যাকএন্ড চালু হলে কাজ করবে। আপাতত মোবাইল/ইমেইল দিয়ে চেক করুন।",
+    loginRequired: "আগে লগইন করুন।",
+    wrongDashboard: "এটি অন্য ভূমিকার ড্যাশবোর্ড। আপনাকে নিজের ড্যাশবোর্ডে নেওয়া হচ্ছে।",
   },
   validation: {
     phone: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)",
@@ -167,6 +183,15 @@ const bn = {
     businessOwnerDescription: "আপনার ব্যবসার পণ্য, স্টক, বিক্রি ও বাকির খাতা এখানে থাকবে।",
     adminTitle: "অ্যাডমিন ড্যাশবোর্ড",
     adminDescription: "ব্যবসা অনুমোদন ও প্ল্যাটফর্ম ব্যবস্থাপনা এখানে থাকবে।",
+    welcome: (name: string) => `স্বাগতম, ${name}`,
+    accountInfo: "আপনার অ্যাকাউন্ট",
+    nameLabel: "নাম",
+    emailLabel: "ইমেইল",
+    phoneLabel: "মোবাইল নম্বর",
+    roleLabel: "ভূমিকা",
+    emptyTitle: "এখনো কিছু নেই",
+    emptyDescription:
+      "এই অংশের কাজ চালু হলে আপনার আসল তথ্য এখানে দেখা যাবে। কোনো ডেমো তথ্য দেখানো হয় না।",
   },
 };
 
@@ -296,6 +321,25 @@ const en: Dictionary = {
     verifyPhoneHint:
       "Enter the number the OTP code was sent to. If you didn't get the code, you can resend it in the next step.",
     continue: "Continue",
+    localOtpPreview: (code) =>
+      `OTP for checking: ${code} — it will go by SMS/email once the backend is live.`,
+    localDuplicateEmail:
+      "An account with this email already exists for this role (customer/business owner). Log in, or choose the other role.",
+    localDuplicatePhone:
+      "An account with this mobile number already exists for this role (customer/business owner). Log in, or choose the other role.",
+    localInvalidCredentials:
+      "Mobile/email or password does not match. Check you picked the right role (customer/business owner).",
+    localAccountNotFound:
+      "No account found for this number/email in this role. Please register first.",
+    localOtpInvalid: "That OTP code is not correct. Please check and try again.",
+    localOtpExpired: "The OTP code has expired. Send a new code.",
+    localOtpTooManyAttempts: "Too many wrong codes. Send a new code.",
+    localStorageUnavailable:
+      "Cannot store data in this browser. Check your browser settings and try again.",
+    localGoogleNeedsBackend:
+      "Sign in with Google will work once the backend is live. For now, check with mobile/email.",
+    loginRequired: "Please log in first.",
+    wrongDashboard: "That is another role's dashboard. Taking you to your own dashboard.",
   },
   validation: {
     phone: "Enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX)",
@@ -334,6 +378,15 @@ const en: Dictionary = {
       "Your business's products, stock, sales and credit ledger will be here.",
     adminTitle: "Admin Dashboard",
     adminDescription: "Business approval and platform management will be here.",
+    welcome: (name) => `Welcome, ${name}`,
+    accountInfo: "Your account",
+    nameLabel: "Name",
+    emailLabel: "Email",
+    phoneLabel: "Mobile number",
+    roleLabel: "Role",
+    emptyTitle: "Nothing here yet",
+    emptyDescription:
+      "Your real information will appear here once this part is live. No demo data is shown.",
   },
 };
 

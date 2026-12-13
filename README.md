@@ -16,6 +16,41 @@ pnpm run dev                  # http://localhost:3000
 Other scripts: `pnpm run build`, `pnpm run start`, `pnpm run lint`,
 `pnpm run typecheck`, `pnpm run format`.
 
+### মোবাইলের browser-এ খুলুন (Open on your phone)
+
+PC-তে চলা frontend মোবাইলের browser-এ দেখতে:
+
+1. PC-তে চালান: `pnpm dev:host`
+2. মোবাইল আর PC একই Wi-Fi-তে রাখুন।
+3. PC-র IPv4 address বের করুন: Windows-এ `ipconfig` চালিয়ে
+   "IPv4 Address" লাইনটা দেখুন (যেমন `192.168.0.105`)।
+4. মোবাইলের browser-এ খুলুন: `http://<PC-IP>:3000`
+   (যেমন `http://192.168.0.105:3000`)।
+5. Windows Firewall Node.js-এর অনুমতি চাইলে Private network-এ
+   Allow করুন।
+
+মনে রাখবেন: মোবাইলে `localhost` মানে মোবাইল নিজেই, PC নয় — তাই
+PC-র IP address ব্যবহার করতে হবে।
+
+Code বদলালে মোবাইলেও নিজে থেকে update হবে (hot reload, localhost-এর
+মতোই)। মাঝে মাঝে মোবাইলের browser-এ একবার manual refresh লাগতে পারে।
+
+## Auth check mode (temporary, frontend only)
+
+Backend auth is not built yet, so register/login run in a temporary
+frontend-only check mode: `NEXT_PUBLIC_AUTH_MODE=local` (the default
+when unset; see `.env.example`). Accounts are stored only in the
+browser's localStorage (password as a salted SHA-256 hash), OTP codes
+are shown in a popup instead of SMS, and Google sign-in stays off
+until the backend exists. Register or log in as ক্রেতা/ব্যবসায়ী and you
+are redirected to that role's dashboard; the same email/phone may
+hold both a customer and a business-owner account.
+
+When backend auth lands, set `NEXT_PUBLIC_AUTH_MODE=api` in
+`.env.local` — the same UI then uses the real API contract
+(`src/types/auth.ts`). **Production must use `api` mode; never ship
+local mode.**
+
 ## কাঠামো (Structure)
 
 ```

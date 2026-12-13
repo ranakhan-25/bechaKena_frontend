@@ -1,6 +1,7 @@
 import { ApiError, api } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
-import { env } from "@/lib/config/env";
+import { env, isLocalAuthMode } from "@/lib/config/env";
+import { localAuth, LocalAuthError } from "@/lib/auth/local-auth";
 import type { SessionUser } from "@/lib/auth/session";
 import { dictionaries } from "@/lib/i18n/dictionary";
 import type { Language } from "@/types/i18n";
@@ -24,14 +25,22 @@ import type {
  *
  * No fake success: if the backend is down or auth is not built yet, the
  * request really fails and the UI shows an honest Bangla error.
+ *
+ * Temporary check mode (NEXT_PUBLIC_AUTH_MODE=local, the default until
+ * backend auth exists): the same methods run against browser
+ * localStorage via lib/auth/local-auth.ts so register/login ->
+ * dashboard can be checked now. Set NEXT_PUBLIC_AUTH_MODE=api to use
+ * the real backend contract below; production must use api.
  */
 export const authApi = {
-  login: (body: LoginRequest) => api.post<AuthResponse>(endpoints.auth.login, body),
+  login: (body: LoginRequest) =>
+    isLocalAuthMode ? localAuth.login(body) : api.post<AuthResponse>(endpoints.auth.login, body),
   /**
    * Registration is multipart/form-data so the optional profile image
    * can ride along as the `image` file part; omitted when not chosen.
    */
   register: (body: RegisterRequest) => {
+    if (isLocalAuthMode) return localAuth.register(body);
     const formData = new FormData();
     formData.append("name", body.name);
     formData.append("phone", body.phone);
@@ -41,12 +50,22 @@ export const authApi = {
     if (body.image) formData.append("image", body.image);
     return api.post<RegisterResponse>(endpoints.auth.register, formData);
   },
-  sendOtp: (body: SendOtpRequest) => api.post<OtpSentResponse>(endpoints.auth.sendOtp, body),
-  verifyOtp: (body: VerifyOtpRequest) => api.post<AuthResponse>(endpoints.auth.verifyOtp, body),
+  sendOtp: (body: SendOtpRequest) =>
+    isLocalAuthMode
+      ? localAuth.sendOtp(body)
+      : api.post<OtpSentResponse>(endpoints.auth.sendOtp, body),
+  verifyOtp: (body: VerifyOtpRequest) =>
+    isLocalAuthMode
+      ? localAuth.verifyOtp(body)
+      : api.post<AuthResponse>(endpoints.auth.verifyOtp, body),
   forgotPassword: (body: ForgotPasswordRequest) =>
-    api.post<OtpSentResponse>(endpoints.auth.forgotPassword, body),
+    isLocalAuthMode
+      ? localAuth.forgotPassword(body)
+      : api.post<OtpSentResponse>(endpoints.auth.forgotPassword, body),
   resetPassword: (body: ResetPasswordRequest) =>
-    api.post<MessageResponse>(endpoints.auth.resetPassword, body),
+    isLocalAuthMode
+      ? localAuth.resetPassword(body)
+      : api.post<MessageResponse>(endpoints.auth.resetPassword, body),
   /**
    * Browser-redirect URL that starts Google sign-in/registration.
    * The role is only sent from the registration page.
@@ -55,8 +74,9 @@ export const authApi = {
     `${env.NEXT_PUBLIC_API_URL}${endpoints.auth.google}${
       role ? `?role=${encodeURIComponent(role)}` : ""
     }`,
-  me: () => api.get<SessionUser>(endpoints.auth.me),
-  logout: () => api.post<MessageResponse>(endpoints.auth.logout),
+  me: () => (isLocalAuthMode ? localAuth.me() : api.get<SessionUser>(endpoints.auth.me)),
+  logout: () =>
+    isLocalAuthMode ? localAuth.logout() : api.post<MessageResponse>(endpoints.auth.logout),
 };
 
 export const SERVER_UNREACHABLE_MESSAGE = dictionaries.bn.common.serverUnreachable;
@@ -69,6 +89,27 @@ export const SERVER_UNREACHABLE_MESSAGE = dictionaries.bn.common.serverUnreachab
  */
 export function authErrorMessage(error: unknown, language: Language = "bn"): string {
   const unreachable = dictionaries[language].common.serverUnreachable;
+  if (error instanceof LocalAuthError) {
+    const m = dictionaries[language].authForm;
+    switch (error.code) {
+      case "DUPLICATE_EMAIL":
+        return m.localDuplicateEmail;
+      case "DUPLICATE_PHONE":
+        return m.localDuplicatePhone;
+      case "INVALID_CREDENTIALS":
+        return m.localInvalidCredentials;
+      case "ACCOUNT_NOT_FOUND":
+        return m.localAccountNotFound;
+      case "OTP_INVALID":
+        return m.localOtpInvalid;
+      case "OTP_EXPIRED":
+        return m.localOtpExpired;
+      case "OTP_TOO_MANY_ATTEMPTS":
+        return m.localOtpTooManyAttempts;
+      default:
+        return m.localStorageUnavailable;
+    }
+  }
   if (error instanceof ApiError) {
     if (error.status === 404 || error.status >= 500) return unreachable;
     return error.message;

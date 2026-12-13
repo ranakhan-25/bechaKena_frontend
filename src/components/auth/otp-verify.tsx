@@ -85,7 +85,11 @@ export function OtpVerify({
     try {
       const response = await authApi.sendOtp({ phone, purpose, role });
       setCountdown(response.resendAfterSeconds || DEFAULT_RESEND_SECONDS);
-      toast.success(t.authForm.newCodeSentTo(phone));
+      if (response.previewCode) {
+        toast.info(t.authForm.localOtpPreview(response.previewCode));
+      } else {
+        toast.success(t.authForm.newCodeSentTo(phone));
+      }
     } catch (error) {
       toast.error(authErrorMessage(error, language));
     } finally {

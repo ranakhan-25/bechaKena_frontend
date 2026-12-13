@@ -10,6 +10,7 @@ import { OtpVerify } from "@/components/auth/otp-verify";
 import { RoleSelect } from "@/components/auth/role-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { ROLES } from "@/lib/constants/roles";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -31,6 +32,7 @@ export function VerifyOtpForm() {
   const router = useRouter();
   const { language, t } = useLanguage();
   const toast = useToast();
+  const { refresh } = useAuth();
   const searchParams = useSearchParams();
   const purpose: OtpPurpose = searchParams.get("purpose") === "register" ? "REGISTER" : "LOGIN";
   const [phone, setPhone] = useState<string | undefined>(
@@ -55,8 +57,9 @@ export function VerifyOtpForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
-  const onVerified = (response: AuthResponse) => {
+  const onVerified = async (response: AuthResponse) => {
     toast.success(purpose === "REGISTER" ? t.authForm.accountCreated : t.authForm.loginSuccess);
+    await refresh();
     router.push(homeRouteForRole(response.user.role));
     router.refresh();
   };
@@ -73,7 +76,13 @@ export function VerifyOtpForm() {
             onChange={setRole}
           />
         ) : null}
-        <OtpVerify phone={phone} purpose={purpose} role={role || undefined} roleSelectId="verify-role" onVerified={onVerified} />
+        <OtpVerify
+          phone={phone}
+          purpose={purpose}
+          role={role || undefined}
+          roleSelectId="verify-role"
+          onVerified={(response) => void onVerified(response)}
+        />
         <button
           type="button"
           onClick={() => setPhone(undefined)}

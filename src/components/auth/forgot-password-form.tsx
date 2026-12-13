@@ -69,7 +69,11 @@ export function ForgotPasswordForm() {
       setIdentifier(values.identifier);
       setRole(values.role);
       resetForm.setValue("role", values.role);
-      toast.success(t.authForm.otpSent);
+      if (response.previewCode) {
+        toast.info(t.authForm.localOtpPreview(response.previewCode));
+      } else {
+        toast.success(t.authForm.otpSent);
+      }
     } catch (error) {
       toast.error(authErrorMessage(error, language));
     }
@@ -81,7 +85,11 @@ export function ForgotPasswordForm() {
     try {
       const response = await authApi.forgotPassword({ identifier, role: role as RegisterableRole });
       setCountdown(response.resendAfterSeconds || 60);
-      toast.success(t.authForm.newCodeSent);
+      if (response.previewCode) {
+        toast.info(t.authForm.localOtpPreview(response.previewCode));
+      } else {
+        toast.success(t.authForm.newCodeSent);
+      }
     } catch (error) {
       toast.error(authErrorMessage(error, language));
     } finally {

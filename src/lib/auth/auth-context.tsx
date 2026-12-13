@@ -12,9 +12,11 @@ import { authApi } from "@/lib/api/auth";
 import type { SessionUser } from "@/lib/auth/session";
 
 /**
- * Global auth state. Session lives in the backend httpOnly cookie;
- * GET /auth/me is the source of truth. Backend down / not logged in
- * -> user = null (logged-out navbar), never a fake logged-in state.
+ * Global auth state. In api mode the session lives in the backend
+ * httpOnly cookie and GET /auth/me is the source of truth; in the
+ * temporary local check mode (NEXT_PUBLIC_AUTH_MODE=local) the same
+ * call reads the browser-local session. Not logged in -> user = null
+ * (logged-out navbar), never a fake logged-in state.
  */
 interface AuthContextValue {
   user: SessionUser | null;

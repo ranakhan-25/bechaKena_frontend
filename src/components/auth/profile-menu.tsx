@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -14,13 +15,7 @@ import { cn } from "@/lib/utils/cn";
  * Navbar profile menu (logged-in state): avatar initial + name,
  * dropdown with exactly ড্যাশবোর্ড / সেটিংস / লগআউট.
  */
-export function ProfileMenu({
-  user,
-  className,
-}: {
-  user: SessionUser;
-  className?: string;
-}) {
+export function ProfileMenu({ user, className }: { user: SessionUser; className?: string }) {
   const { logout } = useAuth();
   const { t } = useLanguage();
   const router = useRouter();
@@ -63,12 +58,23 @@ export function ProfileMenu({
         aria-label={`${t.common.profileMenu} — ${user.name}`}
         className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-emerald-50"
       >
-        <span
-          aria-hidden="true"
-          className="bk-arch flex h-9 w-9 items-center justify-center bg-emerald-700 text-sm font-bold text-white"
-        >
-          {user.name.trim().charAt(0) || t.common.brandShort}
-        </span>
+        {user.imageUrl ? (
+          <Image
+            src={user.imageUrl}
+            alt=""
+            width={36}
+            height={36}
+            unoptimized
+            className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-emerald-100"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="bk-arch flex h-9 w-9 shrink-0 items-center justify-center bg-emerald-700 text-sm font-bold text-white"
+          >
+            {user.name.trim().charAt(0) || t.common.brandShort}
+          </span>
+        )}
         <span className="hidden max-w-28 truncate text-sm font-semibold text-stone-800 md:block">
           {user.name}
         </span>

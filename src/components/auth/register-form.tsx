@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
+import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
@@ -36,6 +37,7 @@ export function RegisterForm() {
   const router = useRouter();
   const { language, t } = useLanguage();
   const toast = useToast();
+  const { refresh } = useAuth();
   const form = useForm<RegisterFormInput, unknown, RegisterFormValues>({
     resolver: zodResolver(useMemo(() => createRegisterSchema(language), [language])),
     defaultValues: {
@@ -48,9 +50,7 @@ export function RegisterForm() {
       image: undefined,
     },
   });
-  const selectedRole = useWatch({ control: form.control, name: "role" }) as
-    | RegisterableRole
-    | "";
+  const selectedRole = useWatch({ control: form.control, name: "role" }) as RegisterableRole | "";
   const selectedImage = useWatch({ control: form.control, name: "image" });
   const enteredName = useWatch({ control: form.control, name: "name" });
 
@@ -78,6 +78,7 @@ export function RegisterForm() {
         return;
       }
       toast.success(t.authForm.accountCreated);
+      await refresh();
       router.push(homeRouteForRole(response.user.role));
       router.refresh();
     } catch (error) {
@@ -94,23 +95,6 @@ export function RegisterForm() {
         })}
         className="space-y-3.5"
       >
-        <ImageUpload
-          id="image"
-          label={t.authForm.profilePhoto}
-          hint={t.authForm.profilePhotoHint}
-          chooseLabel={t.authForm.choosePhoto}
-          changeLabel={t.authForm.changePhoto}
-          removeLabel={t.authForm.removePhoto}
-          value={selectedImage ?? null}
-          fallbackText={enteredName}
-          error={errors.image?.message}
-          onChange={(file) =>
-            form.setValue("image", file ?? undefined, {
-              shouldValidate: true,
-              shouldDirty: true,
-            })
-          }
-        />
         <div className="grid gap-3 sm:grid-cols-2">
           <RoleSelect
             id="role"
@@ -181,6 +165,23 @@ export function RegisterForm() {
               {...form.register("confirmPassword")}
             />
           </FormField>
+          <ImageUpload
+            id="image"
+            label={t.authForm.profilePhoto}
+            hint={t.authForm.profilePhotoHint}
+            chooseLabel={t.authForm.choosePhoto}
+            changeLabel={t.authForm.changePhoto}
+            removeLabel={t.authForm.removePhoto}
+            value={selectedImage ?? null}
+            fallbackText={enteredName}
+            error={errors.image?.message}
+            onChange={(file) =>
+              form.setValue("image", file ?? undefined, {
+                shouldValidate: true,
+                shouldDirty: true,
+              })
+            }
+          />
         </div>
 
         <Button
@@ -195,9 +196,7 @@ export function RegisterForm() {
       <GoogleAuthButton
         role={selectedRole}
         roleSelectId="role"
-        onMissingRole={() =>
-          form.setError("role", { message: t.validation.role })
-        }
+        onMissingRole={() => form.setError("role", { message: t.validation.role })}
       />
     </div>
   );

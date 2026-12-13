@@ -115,6 +115,13 @@ export interface OtpSentResponse {
   otpSent: true;
   /** Seconds until the user may request another code. */
   resendAfterSeconds: number;
+  /**
+   * ONLY in the temporary frontend local check mode
+   * (NEXT_PUBLIC_AUTH_MODE=local): the code is shown in a popup so the
+   * flow can be tested without SMS. The real backend must NEVER
+   * return the code to the browser.
+   */
+  previewCode?: string;
 }
 
 export interface MessageResponse {

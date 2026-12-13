@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { authApi } from "@/lib/api/auth";
+import { isLocalAuthMode } from "@/lib/config/env";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
 import type { RegisterableRole } from "@/types/auth";
@@ -71,6 +72,12 @@ export function GoogleAuthButton({
       const select = roleSelectId ? document.getElementById(roleSelectId) : null;
       select?.scrollIntoView({ behavior: "smooth", block: "center" });
       select?.focus();
+      return;
+    }
+    if (isLocalAuthMode) {
+      // Check mode has no backend, so Google cannot run — say so
+      // honestly instead of simulating a Google account.
+      toast.info(t.authForm.localGoogleNeedsBackend);
       return;
     }
     setConnecting(true);

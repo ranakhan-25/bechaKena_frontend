@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   IMAGE_ACCEPT,
@@ -16,7 +15,7 @@ export interface ImageUploadProps {
   id: string;
   /** Field label, e.g. "ছবি দিন (ঐচ্ছিক)" — caller supplies i18n text. */
   label: string;
-  /** Small helper text under the label (accepted types / max size). */
+  /** Small helper text under the field (accepted types / max size). */
   hint?: string;
   chooseLabel: string;
   changeLabel: string;
@@ -24,20 +23,22 @@ export interface ImageUploadProps {
   /** Selected file, or null/undefined when none (image is optional). */
   value?: File | null;
   onChange: (file: File | null) => void;
-  /** Validation error shown inline under the picker. */
+  /** Validation error shown inline under the field. */
   error?: string;
-  /** Initial shown in the gradient placeholder (e.g. first letter of name). */
+  /** Initial shown in the small placeholder (e.g. first letter of name). */
   fallbackText?: string;
   disabled?: boolean;
 }
 
 /**
- * Shared optional image picker: compact circular preview with a
- * gradient placeholder, choose/change/remove actions. Reusable for
- * registration now and profile settings later. Validation rules live
- * in lib/constants/image-upload + the caller's form schema; an invalid
- * file shows no preview (placeholder stays) and the caller shows the
- * error. All copy comes from the caller so it follows the bn/en toggle.
+ * Shared optional image picker, same size and design as the other
+ * form fields (user rule, 2026-12-13): one input-height box with a
+ * small thumbnail inside, file name / choose text, and change/remove
+ * actions — it never makes the form long. Reusable for registration
+ * now and profile settings later. Validation rules live in
+ * lib/constants/image-upload + the caller's form schema; an invalid
+ * file shows no preview and the caller shows the error. All copy
+ * comes from the caller so it follows the bn/en toggle.
  */
 export function ImageUpload({
   id,
@@ -53,7 +54,6 @@ export function ImageUpload({
   disabled,
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const gradientId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const hasValidImage =
@@ -89,88 +89,77 @@ export function ImageUpload({
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <div className="flex items-center gap-3">
+      <div
+        className={cn(
+          // Same box as ui/input.tsx: full width, py-2 field height.
+          "flex w-full items-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm",
+          "focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-100",
+          error ? "border-red-300" : null,
+          disabled ? "opacity-50" : null,
+        )}
+      >
         <button
           type="button"
           onClick={openPicker}
           disabled={disabled}
           aria-label={value ? changeLabel : chooseLabel}
-          className={cn(
-            "relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-emerald-100 transition",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600",
-            "disabled:cursor-not-allowed disabled:opacity-50",
-            error ? "ring-red-200" : "hover:ring-emerald-200",
-          )}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left disabled:cursor-not-allowed"
         >
           {hasValidImage && previewUrl ? (
             <Image
               src={previewUrl}
               alt=""
-              width={56}
-              height={56}
+              width={24}
+              height={24}
               unoptimized
-              className="h-full w-full object-cover"
+              className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-emerald-100"
             />
           ) : (
-            <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-600 via-teal-500 to-amber-500 text-white">
-              {initial ? (
-                <span aria-hidden="true" className="text-xl font-bold">
-                  {initial}
-                </span>
-              ) : (
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-6 w-6">
-                  <defs>
-                    <linearGradient id={gradientId} x1="0" y1="0" x2="24" y2="24">
-                      <stop offset="0%" stopColor="#ffffff" />
-                      <stop offset="100%" stopColor="#fde68a" />
-                    </linearGradient>
-                  </defs>
+            <span
+              aria-hidden="true"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 via-teal-500 to-amber-500 text-[11px] font-bold text-white"
+            >
+              {initial || (
+                <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5">
                   <path
                     d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"
-                    stroke={`url(#${gradientId})`}
-                    strokeWidth="1.8"
+                    stroke="currentColor"
+                    strokeWidth="2"
                   />
                   <path
                     d="M4.5 20c1.2-3.2 4-4.8 7.5-4.8s6.3 1.6 7.5 4.8"
-                    stroke={`url(#${gradientId})`}
-                    strokeWidth="1.8"
+                    stroke="currentColor"
+                    strokeWidth="2"
                     strokeLinecap="round"
                   />
                 </svg>
               )}
             </span>
           )}
+          <span className={cn("truncate", value ? "text-stone-800" : "text-stone-500")}>
+            {value ? value.name : chooseLabel}
+          </span>
         </button>
-
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
+        {value ? (
+          <>
+            <button
               type="button"
-              variant="secondary"
               onClick={openPicker}
               disabled={disabled}
-              className="border-emerald-200 px-3 py-1.5 text-emerald-800 hover:bg-emerald-50"
+              className="shrink-0 font-semibold text-emerald-700 transition hover:text-emerald-900 disabled:cursor-not-allowed"
             >
-              {value ? changeLabel : chooseLabel}
-            </Button>
-            {value ? (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleRemove}
-                disabled={disabled}
-                className="px-2 py-1.5 text-red-700 hover:bg-red-50"
-              >
-                {removeLabel}
-              </Button>
-            ) : null}
-          </div>
-          {value ? (
-            <p className="truncate text-xs text-stone-500">{value.name}</p>
-          ) : hint ? (
-            <p className="text-xs text-stone-500">{hint}</p>
-          ) : null}
-        </div>
+              {changeLabel}
+            </button>
+            <button
+              type="button"
+              onClick={handleRemove}
+              disabled={disabled}
+              className="shrink-0 font-semibold text-red-700 transition hover:text-red-900 disabled:cursor-not-allowed"
+            >
+              {removeLabel}
+            </button>
+          </>
+        ) : null}
       </div>
 
       <input
@@ -184,6 +173,7 @@ export function ImageUpload({
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => handleSelect(event.target.files)}
       />
+      {hint && !error ? <p className="text-xs text-stone-500">{hint}</p> : null}
       {error ? (
         <p id={`${id}-error`} role="alert" className="text-sm text-red-700">
           {error}

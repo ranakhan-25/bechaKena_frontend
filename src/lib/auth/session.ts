@@ -6,6 +6,8 @@ export interface SessionUser {
   id: string;
   name: string;
   phone: string;
+  /** Account email when the backend/session provides it. */
+  email?: string;
   role: Role;
   /** Profile photo URL if the user gave one at registration, else null/absent. */
   imageUrl?: string | null;

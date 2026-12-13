@@ -14,6 +14,7 @@ import { RoleSelect } from "@/components/auth/role-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
+import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
@@ -35,6 +36,7 @@ export function LoginForm() {
   const router = useRouter();
   const { language, t } = useLanguage();
   const toast = useToast();
+  const { refresh } = useAuth();
   const [method, setMethod] = useState<LoginMethod>("password");
   // Same email/phone may hold both a ক্রেতা and a ব্যবসায়ী account, so the
   // user picks which one they are logging into (shared by both tabs).
@@ -58,15 +60,18 @@ export function LoginForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
-  const onLoggedIn = (response: AuthResponse) => {
+  const onLoggedIn = async (response: AuthResponse) => {
     toast.success(t.authForm.loginSuccess);
+    // Refresh the global session first so the navbar profile and the
+    // dashboard guard see the logged-in user immediately.
+    await refresh();
     router.push(homeRouteForRole(response.user.role));
     router.refresh();
   };
 
   const submitPassword = async (values: LoginFormValues) => {
     try {
-      onLoggedIn(await authApi.login(values));
+      await onLoggedIn(await authApi.login(values));
     } catch (error) {
       toast.error(authErrorMessage(error, language));
     }
@@ -81,7 +86,12 @@ export function LoginForm() {
       });
       setOtpCountdown(response.resendAfterSeconds || 60);
       setOtpPhone(values.phone);
-      toast.success(t.authForm.otpSent);
+      if (response.previewCode) {
+        // Local check mode only: no SMS yet, show the code in a popup.
+        toast.info(t.authForm.localOtpPreview(response.previewCode));
+      } else {
+        toast.success(t.authForm.otpSent);
+      }
     } catch (error) {
       toast.error(authErrorMessage(error, language));
     }
@@ -107,8 +117,7 @@ export function LoginForm() {
           value={role}
           className="py-2.5"
           error={
-            passwordForm.formState.errors.role?.message ??
-            phoneForm.formState.errors.role?.message
+            passwordForm.formState.errors.role?.message ?? phoneForm.formState.errors.role?.message
           }
           onChange={changeRole}
         />
@@ -205,7 +214,7 @@ export function LoginForm() {
               role={role || undefined}
               initialCountdown={otpCountdown}
               submitLabel={t.authForm.verifyAndLogin}
-              onVerified={onLoggedIn}
+              onVerified={(response) => void onLoggedIn(response)}
             />
             <button
               type="button"
