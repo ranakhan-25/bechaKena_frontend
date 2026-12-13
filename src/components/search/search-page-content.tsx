@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { ProductSearchBar } from "@/components/search/product-search-bar";
-import { publicService } from "@/lib/api/public";
+import { publicService } from "@/lib/api/project-api";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";

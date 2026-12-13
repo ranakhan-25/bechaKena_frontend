@@ -13,7 +13,7 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { RoleSelect } from "@/components/auth/role-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authApi, authErrorMessage } from "@/lib/api/auth";
+import { authApi, authErrorMessage } from "@/lib/api/auth-api";
 import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";

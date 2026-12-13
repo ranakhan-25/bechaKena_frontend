@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
-import { notificationsService } from "@/lib/api/notifications";
+import { notificationsService } from "@/lib/api/project-api";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { AppNotification } from "@/types/notifications";
 

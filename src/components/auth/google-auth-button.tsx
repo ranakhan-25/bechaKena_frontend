@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { authApi } from "@/lib/api/auth";
+import { authApi } from "@/lib/api/auth-api";
 import { isLocalAuthMode } from "@/lib/config/env";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
@@ -81,25 +81,11 @@ export function GoogleAuthButton({
       return;
     }
     setConnecting(true);
-    const url = authApi.googleAuthUrl(role);
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
     try {
-      const response = await fetch(url, {
-        credentials: "include",
-        redirect: "manual",
-        signal: controller.signal,
-      });
-      if (response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400)) {
-        window.location.assign(url);
-        return;
-      }
-      throw new Error(`Google auth endpoint answered ${response.status}`);
+      await authApi.startGoogle(role);
     } catch {
       toast.error(t.common.serverUnreachable);
       setConnecting(false);
-    } finally {
-      clearTimeout(timeout);
     }
   };
 

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
-import { employeeJoinService } from "@/lib/api/employee-join";
+import { authApi } from "@/lib/api/auth-api";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
@@ -22,7 +22,7 @@ import type { EmployeeJoinRequest } from "@/types/employee-join";
 export function useEmployeeJoinRequests(enabled: boolean) {
   return useQuery({
     queryKey: ["employee-join-requests"],
-    queryFn: employeeJoinService.list,
+    queryFn: authApi.joinRequests.list,
     enabled,
     retry: false,
     staleTime: 15_000,
@@ -46,8 +46,8 @@ function RequestCard({ request }: { request: EmployeeJoinRequest }) {
   const decide = useMutation({
     mutationFn: (decision: "approved" | "rejected") =>
       decision === "approved"
-        ? employeeJoinService.approve(request.id)
-        : employeeJoinService.reject(request.id),
+        ? authApi.joinRequests.approve(request.id)
+        : authApi.joinRequests.reject(request.id),
     onSuccess: async (updated) => {
       toast.success(
         updated.status === "approved"

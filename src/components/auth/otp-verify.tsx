@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { OtpInput } from "@/components/auth/otp-input";
 import { Button } from "@/components/ui/button";
-import { authApi, authErrorMessage } from "@/lib/api/auth";
+import { authApi, authErrorMessage } from "@/lib/api/auth-api";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
 import type { Role } from "@/lib/constants/roles";

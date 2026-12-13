@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
-import { contactService } from "@/lib/api/contact";
+import { contactService } from "@/lib/api/project-api";
 import { contactConfig } from "@/lib/config/contact";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { useLanguage } from "@/lib/i18n/language-context";

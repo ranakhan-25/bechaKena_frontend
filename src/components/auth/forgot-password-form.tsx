@@ -12,7 +12,7 @@ import { RoleSelect } from "@/components/auth/role-select";
 import { Button } from "@/components/ui/button";
 import { buttonClassName } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authApi, authErrorMessage } from "@/lib/api/auth";
+import { authApi, authErrorMessage } from "@/lib/api/auth-api";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
 import {

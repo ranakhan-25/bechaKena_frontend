@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
-import { publicService } from "@/lib/api/public";
+import { publicService } from "@/lib/api/project-api";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";

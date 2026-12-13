@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { authApi } from "@/lib/api/auth";
+import { authApi } from "@/lib/api/auth-api";
 import type { SessionUser } from "@/lib/auth/session";
 
 /**

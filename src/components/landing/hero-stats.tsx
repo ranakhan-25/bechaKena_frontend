@@ -6,7 +6,7 @@ import { useId, type ReactNode } from "react";
 
 import { landingContentByLanguage, type HeroStatIcon } from "@/components/landing/landing-content";
 import { GradientDefs } from "@/components/ui/gradient-defs";
-import { publicService } from "@/lib/api/public";
+import { publicService } from "@/lib/api/project-api";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 

@@ -11,10 +11,11 @@ const envSchema = z.object({
    * Auth mode: "local" = temporary frontend-only check mode (accounts in
    * browser localStorage, see lib/auth/local-auth.ts) so register/login
    * -> dashboard can be tested before backend auth exists. "api" = real
-   * backend auth. Default is local for now; production MUST use api
-   * once backend auth is built.
+   * backend auth (httpOnly cookie). Default is api now that backend
+   * auth exists; local is an explicit dev-only fallback and must
+   * never ship to production.
    */
-  NEXT_PUBLIC_AUTH_MODE: z.enum(["local", "api"]).default("local"),
+  NEXT_PUBLIC_AUTH_MODE: z.enum(["local", "api"]).default("api"),
 });
 
 export const env = envSchema.parse({

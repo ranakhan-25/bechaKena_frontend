@@ -15,7 +15,7 @@ import { Select } from "@/components/ui/select";
 import { VideoUpload } from "@/components/ui/video-upload";
 import { menuMotionClass } from "@/components/ui/motion";
 import { Input } from "@/components/ui/input";
-import { authApi, authErrorMessage } from "@/lib/api/auth";
+import { authApi, authErrorMessage } from "@/lib/api/auth-api";
 import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";

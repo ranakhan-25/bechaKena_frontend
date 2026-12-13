@@ -6,7 +6,7 @@ import { useId } from "react";
 
 import { GradientDefs } from "@/components/ui/gradient-defs";
 
-import { notificationsService } from "@/lib/api/notifications";
+import { notificationsService } from "@/lib/api/project-api";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { routes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
