@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
-import { ROLES } from "@/lib/constants/roles";
+import { PUBLIC_ROLES } from "@/lib/constants/roles";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
 import {
@@ -39,13 +39,12 @@ export function VerifyOtpForm() {
     () => searchParams.get("phone") ?? undefined,
   );
   // Same phone may hold both accounts; role scopes the OTP lookup.
-  const [role, setRole] = useState<RegisterableRole | "">(() =>
-    searchParams.get("role") === ROLES.SHOPKEEPER
-      ? ROLES.SHOPKEEPER
-      : searchParams.get("role") === ROLES.CUSTOMER
-        ? ROLES.CUSTOMER
-        : "",
-  );
+  const [role, setRole] = useState<RegisterableRole | "">(() => {
+    const fromUrl = searchParams.get("role");
+    return (PUBLIC_ROLES as readonly string[]).includes(fromUrl ?? "")
+      ? (fromUrl as RegisterableRole)
+      : "";
+  });
 
   const phoneForm = useForm<OtpLoginPhoneFormInput, unknown, OtpLoginPhoneFormValues>({
     resolver: zodResolver(useMemo(() => createOtpLoginPhoneSchema(language), [language])),
@@ -100,7 +99,7 @@ export function VerifyOtpForm() {
       noValidate
       onSubmit={phoneForm.handleSubmit(
         (values) => {
-          // Public schema only yields ক্রেতা/ব্যবসায়ী here.
+          // Public schema yields ক্রেতা/ব্যবসায়ী/কর্মচারী here.
           setRole(values.role as RegisterableRole);
           setPhone(values.phone);
         },

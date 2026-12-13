@@ -35,7 +35,7 @@ import type { AuthResponse } from "@/types/auth";
 type LoginMethod = "password" | "otp";
 
 /**
- * Login form. Public variant (/login) asks ক্রেতা/ব্যবসায়ী and offers
+ * Login form. Public variant (/login) asks ক্রেতা/ব্যবসায়ী/কর্মচারী and offers
  * Google; admin variant (/admin/login, user rule 2026-12-13) is the
  * same form with the role fixed to ADMIN — no role select, no Google,
  * no public forgot-password link.

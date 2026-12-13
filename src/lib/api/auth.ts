@@ -58,6 +58,14 @@ export const authApi = {
       if (body.businessImage) formData.append("businessImage", body.businessImage);
       if (body.businessVideo) formData.append("businessVideo", body.businessVideo);
     }
+    // Employee business link (কর্মচারী only): at least one of
+    // businessName/businessEmail/businessPhone identifies the seller.
+    if (body.employee) {
+      if (body.employee.businessName) formData.append("businessName", body.employee.businessName);
+      if (body.employee.businessEmail) formData.append("businessEmail", body.employee.businessEmail);
+      if (body.employee.businessPhone)
+        formData.append("businessPhone", normalisePhone(body.employee.businessPhone));
+    }
     return api.post<RegisterResponse>(endpoints.auth.register, formData);
   },
   sendOtp: (body: SendOtpRequest) =>
@@ -116,6 +124,8 @@ export function authErrorMessage(error: unknown, language: Language = "bn"): str
         return m.localOtpExpired;
       case "OTP_TOO_MANY_ATTEMPTS":
         return m.localOtpTooManyAttempts;
+      case "OTP_REQUIRED":
+        return m.employeeOtpRequired;
       default:
         return m.localStorageUnavailable;
     }

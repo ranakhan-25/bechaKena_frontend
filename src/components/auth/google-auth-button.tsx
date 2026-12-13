@@ -38,7 +38,7 @@ function GoogleMark() {
  * selected role travels as ?role= so the backend creates the right
  * account type).
  *
- * Backend contract: GET /auth/google[?role=CUSTOMER|SHOPKEEPER] answers
+ * Backend contract: GET /auth/google[?role=CUSTOMER|SHOPKEEPER|EMPLOYEE] answers
  * with a redirect to Google's consent screen; the callback sets the
  * httpOnly session cookie and redirects back to the frontend.
  *
@@ -66,7 +66,7 @@ export function GoogleAuthButton({
 
   const startGoogle = async () => {
     if (!role) {
-      // User rule: select ক্রেতা/ব্যবসায়ী BEFORE Google sign-in proceeds.
+      // User rule: select ক্রেতা/ব্যবসায়ী/কর্মচারী BEFORE Google proceeds.
       toast.error(t.authForm.selectRoleFirst);
       onMissingRole?.();
       const select = roleSelectId ? document.getElementById(roleSelectId) : null;

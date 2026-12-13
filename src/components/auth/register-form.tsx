@@ -32,8 +32,8 @@ import { cn } from "@/lib/utils/cn";
 import { routes } from "@/lib/constants/routes";
 
 /**
- * Self-registration. Public variant (/register): customer or business
- * owner only, chosen from a single select (user rule, 2026-12-13 — no
+ * Self-registration. Public variant (/register): customer, business
+ * owner or employee, chosen from a single select (user rule — no
  * role cards); ADMIN is never offered there. Admin variant
  * (/admin/register, user rule 2026-12-13): same form with the role
  * fixed to ADMIN — no role select, no Google button. Production
@@ -47,7 +47,10 @@ import { routes } from "@/lib/constants/routes";
  * owner name, business phone, লোকেশন, optional business photo and
  * optional business video) between the account fields and the
  * password fields. ক্রেতা/unselected: hidden and not required.
- * Admin variant never shows it.
+ * Admin variant never shows it. Choosing কর্মচারী instead reveals
+ * "কর্মচারীর তথ্য" (business name OR business email OR business
+ * phone, at least one) and registration then requires OTP
+ * verification to the employee's own phone/email.
  */
 
 export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) {
@@ -69,6 +72,7 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
       role: isAdmin ? ROLES.ADMIN : "",
       image: undefined,
       business: { name: "", category: "", ownerName: "", phone: "", location: "" },
+      employee: { businessName: "", businessEmail: "", businessPhone: "" },
       businessImage: undefined,
       businessVideo: undefined,
     },
@@ -82,6 +86,7 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
     name: "business.category",
   });
   const isBusiness = !isAdmin && selectedRole === ROLES.SHOPKEEPER;
+  const isEmployee = !isAdmin && selectedRole === ROLES.EMPLOYEE;
   const enteredName = useWatch({ control: form.control, name: "name" });
 
   useEffect(() => {
@@ -107,9 +112,14 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
               businessVideo: values.businessVideo,
             }
           : {}),
+        // Employee business link only travels for কর্মচারী.
+        ...(values.role === ROLES.EMPLOYEE ? { employee: values.employee } : {}),
       });
       if ("otpRequired" in response) {
         toast.info(t.authForm.codeSentTo(response.phone));
+        if (response.previewCode) {
+          toast.info(t.authForm.localOtpPreview(response.previewCode));
+        }
         router.push(
           `${routes.auth.verifyOtp}?purpose=register&role=${values.role}&phone=${encodeURIComponent(response.phone)}`,
         );
@@ -339,6 +349,98 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
                       })
                     }
                   />
+                </div>
+              </section>
+            </div>
+          </div>
+        )}
+
+
+        {/*
+          Employee info section (user rule, 2026-12-13): কর্মচারী gives
+          the business name OR business email OR business phone (at
+          least one) to link to that seller; OTP then goes to their
+          own phone/email. Same smooth motion as the business section.
+        */}
+        {isAdmin ? null : (
+          <div
+            inert={!isEmployee}
+            aria-hidden={!isEmployee}
+            style={isEmployee ? undefined : { marginTop: 0 }}
+            className={cn(
+              "grid transition-[grid-template-rows,opacity,visibility,margin]",
+              menuMotionClass,
+              isEmployee
+                ? "visible grid-rows-[1fr] opacity-100"
+                : "invisible grid-rows-[0fr] opacity-0",
+            )}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <section
+                aria-label={t.authForm.employeeInfoTitle}
+                className="rounded-lg border border-emerald-900/10 bg-gradient-to-br from-amber-50 via-orange-50 to-emerald-50 p-3 sm:p-4"
+              >
+                <h2 className="bg-gradient-to-r from-amber-700 to-emerald-700 bg-clip-text text-sm font-bold text-transparent sm:text-base">
+                  {t.authForm.employeeInfoTitle}
+                </h2>
+                <p className="mt-0.5 text-xs text-stone-600 sm:text-sm">
+                  {t.authForm.employeeInfoDescription}
+                </p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <FormField
+                    id="employeeBusinessName"
+                    label={t.authForm.businessName}
+                    error={errors.employee?.businessName?.message}
+                  >
+                    <Input
+                      id="employeeBusinessName"
+                      autoComplete="organization"
+                      placeholder={t.authForm.businessNamePlaceholder}
+                      className="py-2"
+                      {...fieldErrorProps(
+                        "employeeBusinessName",
+                        errors.employee?.businessName?.message,
+                      )}
+                      {...form.register("employee.businessName")}
+                    />
+                  </FormField>
+                  <FormField
+                    id="employeeBusinessEmail"
+                    label={t.authForm.employeeBusinessEmail}
+                    error={errors.employee?.businessEmail?.message}
+                  >
+                    <Input
+                      id="employeeBusinessEmail"
+                      type="email"
+                      autoComplete="email"
+                      placeholder={t.authForm.employeeBusinessEmailPlaceholder}
+                      className="py-2"
+                      {...fieldErrorProps(
+                        "employeeBusinessEmail",
+                        errors.employee?.businessEmail?.message,
+                      )}
+                      {...form.register("employee.businessEmail")}
+                    />
+                  </FormField>
+                  <FormField
+                    id="employeeBusinessPhone"
+                    label={t.authForm.businessPhone}
+                    error={errors.employee?.businessPhone?.message}
+                  >
+                    <Input
+                      id="employeeBusinessPhone"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel"
+                      placeholder="01XXXXXXXXX"
+                      className="py-2"
+                      {...fieldErrorProps(
+                        "employeeBusinessPhone",
+                        errors.employee?.businessPhone?.message,
+                      )}
+                      {...form.register("employee.businessPhone")}
+                    />
+                  </FormField>
                 </div>
               </section>
             </div>

@@ -62,7 +62,7 @@ export interface DashboardStatCard {
 
 export interface RoleDashboardConfig {
   /** Dictionary key for this role dashboard's chart title. */
-  chartTitleKey: "businessTitle" | "customerTitle" | "adminTitle";
+  chartTitleKey: "businessTitle" | "customerTitle" | "adminTitle" | "employeeTitle";
   menus: DashboardMenuItem[];
   cards: DashboardStatCard[];
 }
@@ -162,9 +162,33 @@ const admin: RoleDashboardConfig = {
   ],
 };
 
+/** Employee (কর্মচারী) dashboard — counter sales, orders, stock, baki, own salary.
+ * No owner profit / creditors menus (user restriction, 2026-12-13);
+ * owner-granted per-employee permissions will filter these later. */
+const employee: RoleDashboardConfig = {
+  chartTitleKey: "employeeTitle",
+  menus: [
+    { key: "dashboard", icon: "dashboard", href: routes.dashboard },
+    { key: "sales", icon: "sales", href: section("sales"), section: "sales" },
+    { key: "orders", icon: "orders", href: section("orders"), section: "orders" },
+    { key: "stock", icon: "stock", href: section("stock"), section: "stock" },
+    { key: "ledger", icon: "ledger", href: section("ledger"), section: "ledger" },
+    { key: "expenses", icon: "expenses", href: section("expenses"), section: "expenses" },
+    { key: "mySalary", icon: "account", href: section("mySalary"), section: "mySalary" },
+    { key: "settings", icon: "settings", href: routes.settings },
+  ],
+  cards: [
+    { key: "sales", icon: "sales", href: section("sales"), gradient: gradients.emerald },
+    { key: "orders", icon: "orders", href: section("orders"), gradient: gradients.teal },
+    { key: "stock", icon: "stock", href: section("stock"), gradient: gradients.amber },
+    { key: "mySalary", icon: "account", href: section("mySalary"), gradient: gradients.orange },
+  ],
+};
+
 /** Each role's own dashboard definition. Future dynamic roles plug in here. */
 export const dashboardConfigByRole: Record<Role, RoleDashboardConfig> = {
   [ROLES.SHOPKEEPER]: businessOwner,
   [ROLES.CUSTOMER]: customer,
+  [ROLES.EMPLOYEE]: employee,
   [ROLES.ADMIN]: admin,
 };

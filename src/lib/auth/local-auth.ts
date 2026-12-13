@@ -3,6 +3,7 @@ import type { Role } from "@/lib/constants/roles";
 import type {
   AuthResponse,
   BusinessInfo,
+  EmployeeLinkInput,
   ForgotPasswordRequest,
   LoginRequest,
   MessageResponse,
@@ -27,7 +28,7 @@ import type {
  *
  * Rules kept identical to the planned backend:
  * - identity uniqueness is PER ROLE: same email/phone may hold a
- *   ক্রেতা, a ব্যবসায়ী and an admin account, never two of the same role;
+ *   ক্রেতা, a ব্যবসায়ী, a কর্মচারী and an admin account, never two same-role;
  * - passwords are stored only as a salted SHA-256 hash, never plain;
  * - OTP codes are scoped by identifier+role+purpose, expire in
  *   5 minutes and allow at most 5 wrong attempts. In check mode the
@@ -42,6 +43,7 @@ export type LocalAuthErrorCode =
   | "OTP_INVALID"
   | "OTP_EXPIRED"
   | "OTP_TOO_MANY_ATTEMPTS"
+  | "OTP_REQUIRED"
   | "NO_SESSION"
   | "STORAGE_UNAVAILABLE";
 
@@ -72,6 +74,10 @@ interface LocalAccount {
    * in API mode the real file is uploaded as `businessVideo`.
    */
   business?: BusinessInfo;
+  /** Business link for কর্মচারী accounts (user rule, 2026-12-13). */
+  employee?: EmployeeLinkInput;
+  /** Employee accounts must OTP-verify before first login. */
+  otpVerified?: boolean;
   createdAt: string;
 }
 
@@ -168,6 +174,7 @@ function toSessionUser(account: LocalAccount): SessionUser {
     role: account.role,
     imageUrl: account.imageUrl,
     ...(account.business ? { business: account.business } : {}),
+    ...(account.employee ? { employee: account.employee } : {}),
   };
 }
 
@@ -319,6 +326,22 @@ export const localAuth = {
             },
           }
         : {}),
+      ...(body.employee
+        ? {
+            employee: {
+              ...(body.employee.businessName?.trim()
+                ? { businessName: body.employee.businessName.trim() }
+                : {}),
+              ...(body.employee.businessEmail?.trim()
+                ? { businessEmail: body.employee.businessEmail.trim().toLowerCase() }
+                : {}),
+              ...(body.employee.businessPhone?.trim()
+                ? { businessPhone: normalisePhone(body.employee.businessPhone) }
+                : {}),
+            },
+            otpVerified: false,
+          }
+        : {}),
       createdAt: new Date().toISOString(),
     };
     try {
@@ -333,6 +356,12 @@ export const localAuth = {
         throw new LocalAuthError("STORAGE_UNAVAILABLE");
       }
     }
+    // Employee registration (user rule, 2026-12-13): OTP verification
+    // to the employee's own phone first — no session until verified.
+    if (body.role === "EMPLOYEE") {
+      const otp = await issueOtp(account, "REGISTER", phone);
+      return { otpRequired: true, phone, previewCode: otp.previewCode };
+    }
     return startSession(account);
   },
 
@@ -340,6 +369,9 @@ export const localAuth = {
     const account = findAccount(readAccounts(), body.identifier, body.role);
     if (!account || (await hashSecret(account.salt, body.password)) !== account.passwordHash) {
       throw new LocalAuthError("INVALID_CREDENTIALS");
+    }
+    if (account.role === "EMPLOYEE" && account.otpVerified === false) {
+      throw new LocalAuthError("OTP_REQUIRED");
     }
     return startSession(account);
   },
@@ -354,6 +386,11 @@ export const localAuth = {
   async verifyOtp(body: VerifyOtpRequest): Promise<AuthResponse> {
     if (!body.role) throw new LocalAuthError("OTP_INVALID");
     const account = await verifyOtpRecord(body.purpose, body.role, body.phone, body.otp);
+    if (account.otpVerified === false) {
+      const verified = { ...account, otpVerified: true };
+      saveAccounts(readAccounts().map((item) => (item.id === account.id ? verified : item)));
+      return startSession(verified);
+    }
     return startSession(account);
   },
 

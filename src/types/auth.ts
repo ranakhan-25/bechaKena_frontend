@@ -19,7 +19,7 @@ import type { Role } from "@/lib/constants/roles";
  *   POST /auth/logout           —                     -> { message: string }
  *   GET  /auth/google[?role=]   —                     -> 302 to Google consent
  *        (sign-in + registration in one; role only from the register page,
- *         CUSTOMER|SHOPKEEPER; callback sets the session cookie and
+ *         CUSTOMER|SHOPKEEPER|EMPLOYEE; callback sets the session cookie and
  *         redirects back to the frontend)
  *
  * Errors use the standard envelope { success:false, error:{code,message} }
@@ -43,8 +43,26 @@ import type { Role } from "@/lib/constants/roles";
  * Google sign-in as ব্যবসায়ী has no business form yet — completing
  * business info after Google OAuth is a backend-phase step.
  *
- * Login/OTP requests carry the role the user picked (ক্রেতা/ব্যবসায়ী
- * on the public pages, ADMIN only from the separate /admin/login and
+ * EMPLOYEE REGISTRATION (user rule, 2026-12-13): role EMPLOYEE
+ * (কর্মচারী) also carries the business link as text fields
+ * businessName, businessEmail, businessPhone — AT LEAST ONE required
+ * (frontend validates; backend must too) so the backend can resolve
+ * and link the employee to that seller/business UUID. Employee data
+ * is scoped to that seller only; owner approval and per-employee
+ * tick-style permissions are granted by the owner afterwards
+ * (backend/dashboard phase) — an employee never sees owner profit or
+ * creditors, cannot delete/edit the ledger, discount limit and audit
+ * log enforced server-side. Employee registration REQUIRES OTP
+ * verification: backend sends the code to the employee's own phone
+ * or email, register answers { otpRequired: true, phone }, and
+ * POST /auth/otp/verify (purpose REGISTER, role EMPLOYEE) completes
+ * registration and sets the session. No field may be dropped
+ * (no-data-missed rule): name, phone, email, password, role, image,
+ * businessName, businessEmail, businessPhone all need DB columns.
+ *
+ * Login/OTP requests carry the role the user picked
+ * (ক্রেতা/ব্যবসায়ী/কর্মচারী on the public pages, ADMIN only from the
+ * separate /admin/login and
  * /admin/register pages — user rule, 2026-12-13) for UX/routing only
  * — the backend MUST verify the account's real role server-side and
  * never trust the client-sent role for authorization or data access.
@@ -58,8 +76,8 @@ import type { Role } from "@/lib/constants/roles";
  * check flow stays unblocked so the owner can test it locally.
  *
  * Identity uniqueness is PER ROLE (user rule, 2026-12-13): the same
- * email or the same phone number may hold BOTH a ক্রেতা account and a
- * ব্যবসায়ী account — separate account per role. Backend must use DB
+ * email or the same phone number may hold a ক্রেতা, a ব্যবসায়ী AND a
+ * কর্মচারী account — separate account per role. Backend must use DB
  * unique constraints on (email, role) and (phone, role), never global
  * uniqueness; login lookup is by identifier+role; OTP codes are
  * scoped by phone+role+purpose; Google account linking is per role.
@@ -108,6 +126,16 @@ export interface BusinessInfo extends BusinessInfoInput {
   videoName?: string | null;
 }
 
+/** Business link a কর্মচারী gives at registration (at least one field). */
+export interface EmployeeLinkInput {
+  /** ব্যবসার নাম */
+  businessName?: string;
+  /** ব্যবসার ইমেইল */
+  businessEmail?: string;
+  /** ব্যবসার ফোন নম্বর, normalised to 01XXXXXXXXX. */
+  businessPhone?: string;
+}
+
 export interface RegisterRequest {
   name: string;
   /** Bangladeshi mobile, normalised to 01XXXXXXXXX. */
@@ -123,6 +151,8 @@ export interface RegisterRequest {
   businessImage?: File;
   /** Optional business video; multipart `businessVideo` file part. */
   businessVideo?: File;
+  /** Required when role is EMPLOYEE; omitted for other roles. */
+  employee?: EmployeeLinkInput;
 }
 
 export interface SendOtpRequest {
@@ -143,7 +173,7 @@ export interface VerifyOtpRequest {
 export interface ForgotPasswordRequest {
   /** Bangladeshi mobile (01XXXXXXXXX) or email. */
   identifier: string;
-  /** Which account (ক্রেতা/ব্যবসায়ী) — same identifier may hold both. */
+  /** Which account (ক্রেতা/ব্যবসায়ী/কর্মচারী) — same identifier may hold all. */
   role: Role;
 }
 
@@ -151,7 +181,7 @@ export interface ResetPasswordRequest {
   identifier: string;
   otp: string;
   newPassword: string;
-  /** Which account (ক্রেতা/ব্যবসায়ী) — OTP scoped by identifier+role. */
+  /** Which account (ক্রেতা/ব্যবসায়ী/কর্মচারী) — OTP scoped by identifier+role. */
   role: Role;
 }
 
@@ -163,7 +193,15 @@ export interface AuthResponse {
  * Registration either logs the user straight in, or asks for phone OTP
  * verification first ({ otpRequired: true }) — the UI handles both.
  */
-export type RegisterResponse = AuthResponse | { otpRequired: true; phone: string };
+export type RegisterResponse =
+  | AuthResponse
+  | {
+      otpRequired: true;
+      /** Identifier the OTP was sent to (employee's own phone/email). */
+      phone: string;
+      /** Local check mode ONLY — real backend must never return this. */
+      previewCode?: string;
+    };
 
 export interface OtpSentResponse {
   otpSent: true;

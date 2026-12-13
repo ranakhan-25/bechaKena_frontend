@@ -14,9 +14,11 @@ export function ProfileCard({ user }: { user: SessionUser }) {
   const roleLabel =
     user.role === ROLES.SHOPKEEPER
       ? t.authForm.businessOwner
-      : user.role === ROLES.ADMIN
-        ? t.dashboards.adminTitle
-        : t.authForm.customer;
+      : user.role === ROLES.EMPLOYEE
+        ? t.authForm.employee
+        : user.role === ROLES.ADMIN
+          ? t.dashboards.adminTitle
+          : t.authForm.customer;
 
   // Real value from the actual account fields the user has filled in.
   const fields = [
@@ -77,6 +79,34 @@ export function ProfileCard({ user }: { user: SessionUser }) {
           <dt className="w-28 shrink-0 font-semibold text-stone-600">{t.dashboards.roleLabel}</dt>
           <dd className="text-stone-800">{roleLabel}</dd>
         </div>
+        {user.employee ? (
+          <>
+            {user.employee.businessName ? (
+              <div className="flex flex-wrap gap-x-3">
+                <dt className="w-28 shrink-0 font-semibold text-stone-600">
+                  {t.authForm.businessName}
+                </dt>
+                <dd className="text-stone-800">{user.employee.businessName}</dd>
+              </div>
+            ) : null}
+            {user.employee.businessEmail ? (
+              <div className="flex flex-wrap gap-x-3">
+                <dt className="w-28 shrink-0 font-semibold text-stone-600">
+                  {t.authForm.employeeBusinessEmail}
+                </dt>
+                <dd className="break-all text-stone-800">{user.employee.businessEmail}</dd>
+              </div>
+            ) : null}
+            {user.employee.businessPhone ? (
+              <div className="flex flex-wrap gap-x-3">
+                <dt className="w-28 shrink-0 font-semibold text-stone-600">
+                  {t.authForm.businessPhone}
+                </dt>
+                <dd className="text-stone-800">{user.employee.businessPhone}</dd>
+              </div>
+            ) : null}
+          </>
+        ) : null}
         {user.business ? (
           <>
             <div className="flex flex-wrap gap-x-3">

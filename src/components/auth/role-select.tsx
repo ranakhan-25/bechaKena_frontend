@@ -7,9 +7,10 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import type { RegisterableRole } from "@/types/auth";
 
 /**
- * Shared ক্রেতা / ব্যবসায়ী (customer / business owner) select — the one
- * role option list for registration AND login (user rules, 2026-12-13:
- * a select, never cards; only these two roles, ADMIN is never offered;
+ * Shared ক্রেতা / ব্যবসায়ী / কর্মচারী (customer / business owner /
+ * employee) select — the one role option list for registration AND
+ * login (user rules, 2026-12-13: a select, never cards; only these
+ * three roles, ADMIN is never offered;
  * starts UNSELECTED with a placeholder so the user explicitly picks a
  * role before submitting or using Google sign-in).
  * The chosen role is UX/routing only: the backend must verify the
@@ -47,6 +48,7 @@ export function RoleSelect({
         </option>
         <option value={ROLES.CUSTOMER}>{t.authForm.customer}</option>
         <option value={ROLES.SHOPKEEPER}>{t.authForm.businessOwner}</option>
+        <option value={ROLES.EMPLOYEE}>{t.authForm.employee}</option>
       </Select>
     </FormField>
   );

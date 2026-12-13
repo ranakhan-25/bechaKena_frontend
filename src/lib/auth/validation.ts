@@ -83,12 +83,12 @@ function createOtpSchema(m: ValidationMessages) {
 }
 
 function createRoleSchema(m: ValidationMessages) {
-  // Public pages: ক্রেতা / ব্যবসায়ী only — ADMIN is never offered here;
+  // Public pages: ক্রেতা / ব্যবসায়ী / কর্মচারী only — ADMIN never here;
   // admin uses the separate /admin/login + /admin/register pages.
   // The select starts unselected ("") so the choice is explicit (user
   // rule: pick a role before Google sign-in / submit); "" fails here.
   return z
-    .union([z.enum([ROLES.CUSTOMER, ROLES.SHOPKEEPER]), z.literal("")])
+    .union([z.enum([ROLES.CUSTOMER, ROLES.SHOPKEEPER, ROLES.EMPLOYEE]), z.literal("")])
     .refine((value) => value !== "", { message: m.role })
     .transform((value) => value as RegisterableRole);
 }
@@ -141,12 +141,43 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
       }),
       businessImage: createOptionalImageSchema(m),
       businessVideo: createOptionalVideoSchema(m),
+      // Employee business link (user rule, 2026-12-13): কর্মচারী gives
+      // the business name OR business email OR business phone so the
+      // backend can link them to that seller's UUID. At least one is
+      // required (superRefine); own name/email/phone/password are the
+      // standard account fields above.
+      employee: z.object({
+        businessName: z.string().trim(),
+        businessEmail: z.string().trim(),
+        businessPhone: z.string().trim(),
+      }),
     })
     .refine((values) => values.password === values.confirmPassword, {
       message: m.passwordMismatch,
       path: ["confirmPassword"],
     })
     .superRefine((values, ctx) => {
+      if (values.role === ROLES.EMPLOYEE) {
+        const link = values.employee;
+        const phone = link.businessPhone.replace(/^\+?880/, "0").replace(/[\s-]/g, "");
+        const hasName = link.businessName.length >= 2;
+        const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(link.businessEmail);
+        const hasPhone = /^01[3-9]\d{8}$/.test(phone);
+        if (link.businessEmail && !hasEmail) {
+          ctx.addIssue({ code: "custom", message: m.emailInvalid, path: ["employee", "businessEmail"] });
+        }
+        if (link.businessPhone && !hasPhone) {
+          ctx.addIssue({ code: "custom", message: m.phone, path: ["employee", "businessPhone"] });
+        }
+        if (!hasName && !hasEmail && !hasPhone) {
+          ctx.addIssue({
+            code: "custom",
+            message: m.employeeBusinessRequired,
+            path: ["employee", "businessName"],
+          });
+        }
+        return;
+      }
       if (values.role !== ROLES.SHOPKEEPER) return;
       const business = values.business;
       if (business.name.length < 2) {

@@ -3,6 +3,7 @@
 import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { BusinessDashboard } from "@/components/dashboard/business-dashboard";
 import { CustomerDashboard } from "@/components/dashboard/customer-dashboard";
+import { EmployeeDashboard } from "@/components/dashboard/employee-dashboard";
 import { useAuth } from "@/lib/auth/auth-context";
 import { ROLES } from "@/lib/constants/roles";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -25,5 +26,7 @@ export function DashboardHome() {
       return <AdminDashboard user={user} />;
     case ROLES.CUSTOMER:
       return <CustomerDashboard user={user} />;
+    case ROLES.EMPLOYEE:
+      return <EmployeeDashboard user={user} />;
   }
 }

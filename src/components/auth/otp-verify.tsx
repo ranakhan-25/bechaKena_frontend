@@ -28,7 +28,7 @@ export function OtpVerify({
 }: {
   phone: string;
   purpose: OtpPurpose;
-  /** Login role (ক্রেতা/ব্যবসায়ী); OTP is scoped by phone+role+purpose. */
+  /** Login role (ক্রেতা/ব্যবসায়ী/কর্মচারী); OTP is scoped by phone+role+purpose. */
   role?: Role;
   /** DOM id of the role select to focus when role is missing (LOGIN). */
   roleSelectId?: string;

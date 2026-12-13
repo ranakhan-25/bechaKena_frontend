@@ -6,8 +6,20 @@
 export const ROLES = {
   CUSTOMER: "CUSTOMER",
   SHOPKEEPER: "SHOPKEEPER",
+  EMPLOYEE: "EMPLOYEE",
   ADMIN: "ADMIN",
 } as const;
+
+/**
+ * Roles offered in the public login/registration select (user rule,
+ * 2026-12-13): ক্রেতা / ব্যবসায়ী / কর্মচারী. ADMIN is never offered
+ * there — admin uses the separate /admin/login + /admin/register.
+ * This is the ONE shared list; selects, validation and OTP role
+ * parsing all read from here so they can never drift apart.
+ */
+export const PUBLIC_ROLES = [ROLES.CUSTOMER, ROLES.SHOPKEEPER, ROLES.EMPLOYEE] as const;
+
+export type PublicRole = (typeof PUBLIC_ROLES)[number];
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
 
