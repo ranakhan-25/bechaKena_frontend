@@ -2,6 +2,7 @@ import type { SessionUser } from "@/lib/auth/session";
 import type { Role } from "@/lib/constants/roles";
 import type {
   AuthResponse,
+  BusinessInfo,
   ForgotPasswordRequest,
   LoginRequest,
   MessageResponse,
@@ -64,6 +65,13 @@ interface LocalAccount {
   passwordHash: string;
   /** Downscaled data URL, or null when no photo / it did not fit. */
   imageUrl: string | null;
+  /**
+   * Business info for ব্যবসায়ী accounts (user rule, 2026-12-13).
+   * Photo is a downscaled data URL; the optional video itself cannot
+   * live in localStorage, so only its file name is kept locally —
+   * in API mode the real file is uploaded as `businessVideo`.
+   */
+  business?: BusinessInfo;
   createdAt: string;
 }
 
@@ -159,6 +167,7 @@ function toSessionUser(account: LocalAccount): SessionUser {
     email: account.email,
     role: account.role,
     imageUrl: account.imageUrl,
+    ...(account.business ? { business: account.business } : {}),
   };
 }
 
@@ -296,13 +305,28 @@ export const localAuth = {
       salt,
       passwordHash: await hashSecret(salt, body.password),
       imageUrl: body.image ? await imageToDataUrl(body.image) : null,
+      ...(body.business
+        ? {
+            business: {
+              name: body.business.name.trim(),
+              category: body.business.category,
+              ownerName: body.business.ownerName.trim(),
+              phone: normalisePhone(body.business.phone),
+              location: body.business.location.trim(),
+              imageUrl: body.businessImage ? await imageToDataUrl(body.businessImage) : null,
+              videoUrl: null,
+              videoName: body.businessVideo ? body.businessVideo.name : null,
+            },
+          }
+        : {}),
       createdAt: new Date().toISOString(),
     };
     try {
       saveAccounts([...accounts, account]);
     } catch {
-      // Quota (usually the photo): retry once without the image.
+      // Quota (usually a photo): retry once without the images.
       account.imageUrl = null;
+      if (account.business) account.business = { ...account.business, imageUrl: null };
       try {
         saveAccounts([...accounts, account]);
       } catch {

@@ -1,5 +1,6 @@
 import { routes } from "@/lib/constants/routes";
 import type { Role, StaffPermission } from "@/lib/constants/roles";
+import type { BusinessInfo } from "@/types/auth";
 
 /** Shape of the logged-in user returned by the backend (GET /auth/me). */
 export interface SessionUser {
@@ -13,6 +14,8 @@ export interface SessionUser {
   imageUrl?: string | null;
   /** Set for business owners and their staff. */
   shopId?: string;
+  /** Business info given at registration; ব্যবসায়ী accounts only. */
+  business?: BusinessInfo;
   /** Only for staff accounts; owners have full access to their business. */
   staffPermissions?: StaffPermission[];
 }

@@ -31,6 +31,18 @@ import type { Role } from "@/lib/constants/roles";
  * the image and return its URL as user.imageUrl). No image part means
  * the user skipped it; registration must succeed without one.
  *
+ * BUSINESS REGISTRATION (user rule, 2026-12-13): when role is
+ * SHOPKEEPER (ব্যবসায়ী), registration also carries the business info
+ * as text fields businessName, businessCategory (stable category key
+ * from lib/config/business-categories.ts; admin-managed categories
+ * later), ownerName, businessPhone, businessLocation, plus OPTIONAL
+ * `businessImage` (JPG/PNG/WebP, max 5 MB) and `businessVideo`
+ * (MP4/WebM, max 50 MB) file parts. Backend must require the text
+ * fields for SHOPKEEPER, ignore/reject them for other roles, store
+ * the files and return the info as user.business (SessionUser).
+ * Google sign-in as ব্যবসায়ী has no business form yet — completing
+ * business info after Google OAuth is a backend-phase step.
+ *
  * Login/OTP requests carry the role the user picked (ক্রেতা/ব্যবসায়ী
  * on the public pages, ADMIN only from the separate /admin/login and
  * /admin/register pages — user rule, 2026-12-13) for UX/routing only
@@ -69,6 +81,33 @@ export interface LoginRequest {
   role: Role;
 }
 
+/** Business info a ব্যবসায়ী gives at registration (user rule, 2026-12-13). */
+export interface BusinessInfoInput {
+  /** ব্যবসার নাম */
+  name: string;
+  /** Stable category key (lib/config/business-categories.ts). */
+  category: string;
+  /** মালিকের নাম */
+  ownerName: string;
+  /** ব্যবসার ফোন নম্বর, Bangladeshi mobile normalised to 01XXXXXXXXX. */
+  phone: string;
+  /** ব্যবসার লোকেশন (user wording: লোকেশন, not ঠিকানা) */
+  location: string;
+}
+
+/** Business info as stored/returned on the session user. */
+export interface BusinessInfo extends BusinessInfoInput {
+  /** Business photo URL if given at registration, else null/absent. */
+  imageUrl?: string | null;
+  /** Business video URL if given and stored, else null/absent. */
+  videoUrl?: string | null;
+  /**
+   * Original video file name when only metadata is kept (local check
+   * mode cannot persist a video in localStorage).
+   */
+  videoName?: string | null;
+}
+
 export interface RegisterRequest {
   name: string;
   /** Bangladeshi mobile, normalised to 01XXXXXXXXX. */
@@ -78,6 +117,12 @@ export interface RegisterRequest {
   role: Role;
   /** Optional profile photo; sent as the multipart `image` file part. */
   image?: File;
+  /** Required when role is SHOPKEEPER; omitted for other roles. */
+  business?: BusinessInfoInput;
+  /** Optional business photo; multipart `businessImage` file part. */
+  businessImage?: File;
+  /** Optional business video; multipart `businessVideo` file part. */
+  businessVideo?: File;
 }
 
 export interface SendOtpRequest {

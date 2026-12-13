@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 
+import { pageMetadata } from "@/lib/config/seo";
+
 import { RegisterPageContent } from "@/components/auth/auth-pages";
 
-export const metadata: Metadata = {
-  title: "রেজিস্টার",
-  description: "বেচাকেনায় ক্রেতা বা ব্যবসায়ী হিসেবে অ্যাকাউন্ট খুলুন।",
-};
+export const metadata: Metadata = pageMetadata("register");
 
 export default function Page() {
   return <RegisterPageContent />;

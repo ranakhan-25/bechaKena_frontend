@@ -1,3 +1,4 @@
+import { businessCategories } from "@/lib/config/business-categories";
 import { routes } from "@/lib/constants/routes";
 import type { Language } from "@/types/i18n";
 
@@ -280,23 +281,58 @@ export interface LandingContent {
  * takes its place; the Market item is labelled Shop/শপ in the navbar
  * ONLY (landing Market section heading/copy unchanged; this label
  * intentionally overrides the shop→business copy rule for this one
- * menu item). Hrefs are root-anchored (/#market) so the same shared
- * navbar works from the dashboard too, not only on the landing page.
+ * menu item). Every navbar menu has its OWN route and page (user
+ * rule, 2026-12-13) — no navbar/footer menu link is a landing-page
+ * anchor; the landing sections themselves stay on the home page.
+ *
+ * Shop is a dropdown (user rule, 2026-12-13) with three distinct
+ * destinations: all products, all businesses and markets. Visible
+ * copy keeps the দোকান→ব্যবসা rule inside the dropdown.
  */
-export const landingNavLinksByLanguage: Record<Language, Array<{ label: string; href: string }>> = {
+export interface LandingNavLink {
+  label: string;
+  href: string;
+  children?: Array<{ label: string; href: string; description: string }>;
+}
+
+export const landingNavLinksByLanguage: Record<Language, LandingNavLink[]> = {
   bn: [
     { label: "হোম", href: routes.home },
-    { label: "শপ", href: "/#market" },
-    { label: "আমাদের সম্পর্কে", href: "/#about" },
-    { label: "প্যাকেজ", href: "/#pricing" },
-    { label: "যোগাযোগ", href: "/#contact" },
+    {
+      label: "শপ",
+      href: routes.products,
+      children: [
+        { label: "সব পণ্য", href: routes.products, description: "সব ব্যবসার সব পণ্য" },
+        { label: "সব ব্যবসা", href: routes.businesses, description: "কাছের ব্যবসা খুঁজে নিন" },
+        { label: "মার্কেটসমূহ", href: routes.markets, description: "মার্কেট ধরে ঘুরে দেখুন" },
+      ],
+    },
+    { label: "আমাদের সম্পর্কে", href: routes.about },
+    { label: "প্যাকেজ", href: routes.packages },
+    { label: "যোগাযোগ", href: routes.contact },
   ],
   en: [
     { label: "Home", href: routes.home },
-    { label: "Shop", href: "/#market" },
-    { label: "About", href: "/#about" },
-    { label: "Packages", href: "/#pricing" },
-    { label: "Contact", href: "/#contact" },
+    {
+      label: "Shop",
+      href: routes.products,
+      children: [
+        {
+          label: "All products",
+          href: routes.products,
+          description: "Products from every business",
+        },
+        {
+          label: "All businesses",
+          href: routes.businesses,
+          description: "Find a business near you",
+        },
+        { label: "Markets", href: routes.markets, description: "Browse market by market" },
+      ],
+    },
+    { label: "About", href: routes.about },
+    { label: "Packages", href: routes.packages },
+    { label: "Contact", href: routes.contact },
   ],
 };
 
@@ -309,8 +345,8 @@ const bnContent: LandingContent = {
   },
   hero: {
     titleParts: [
-      { text: "ঘরে বসে কেনাকাটা, ", color: "#047857" },
-      { text: "ব্যবসার বিক্রি আর হিসাব এক জায়গায়", color: "#d97706" },
+      { text: "ঘরে বসে কেনাকাটা, ", color: "#ffffff" },
+      { text: "ব্যবসার বিক্রি আর হিসাব এক জায়গায়", color: "#fcd34d" },
     ],
     subtitle:
       "ক্রেতা পাবেন কাছের ব্যবসা আর নিজের বাকির পরিষ্কার হিসাব; ব্যবসায়ী পাবেন অনলাইন বিক্রি, স্টক আর প্রতিদিনের হিসাব — খাতার ঝামেলা ছাড়াই।",
@@ -330,13 +366,10 @@ const bnContent: LandingContent = {
       { key: "totalCategories", icon: "grid", label: "ক্যাটাগরি", href: routes.search },
       { key: "totalProducts", icon: "box", label: "মোট পণ্য", href: routes.search },
     ],
-    categories: [
-      { label: "মুদি পণ্য", query: "মুদি পণ্য" },
-      { label: "পোশাক ও ফ্যাশন", query: "পোশাক" },
-      { label: "ইলেকট্রনিক্স", query: "ইলেকট্রনিক্স" },
-      { label: "গৃহস্থালি", query: "গৃহস্থালি" },
-      { label: "সৌন্দর্য ও যত্ন", query: "সৌন্দর্য" },
-    ],
+    categories: businessCategories.map((category) => ({
+      label: category.heroLabel.bn,
+      query: category.searchQuery.bn,
+    })),
     floatingImages: [
       { src: "/img1.jpg", alt: "মুদি ও নিত্যপণ্যের ছবি" },
       { src: "/images/dukan5.jpg", alt: "রঙিন শাড়ি ও পোশাকের ছবি" },
@@ -564,11 +597,36 @@ const bnContent: LandingContent = {
   },
   categoryArch: {
     items: [
-      { label: "মুদি পণ্য", query: "মুদি পণ্য", image: "/images/dukan1.jpg", imageAlt: "মুদি পণ্যের ছবি" },
-      { label: "পোশাক", query: "পোশাক", image: "/images/dukan6.jpg", imageAlt: "পোশাকের ছবি" },
-      { label: "ইলেকট্রনিক্স", query: "ইলেকট্রনিক্স", image: "/img6.jpg", imageAlt: "ইলেকট্রনিক্স পণ্যের ছবি" },
-      { label: "গৃহস্থালি", query: "গৃহস্থালি", image: "/img10.jpg", imageAlt: "গৃহস্থালি পণ্যের ছবি" },
-      { label: "কসমেটিক্স", query: "কসমেটিক্স", image: "/img5.jpg", imageAlt: "কসমেটিক্স পণ্যের ছবি" },
+      {
+        label: businessCategories[0].label.bn,
+        query: businessCategories[0].searchQuery.bn,
+        image: "/images/dukan1.jpg",
+        imageAlt: "মুদি পণ্যের ছবি",
+      },
+      {
+        label: businessCategories[1].label.bn,
+        query: businessCategories[1].searchQuery.bn,
+        image: "/images/dukan6.jpg",
+        imageAlt: "পোশাকের ছবি",
+      },
+      {
+        label: businessCategories[2].label.bn,
+        query: businessCategories[2].searchQuery.bn,
+        image: "/img6.jpg",
+        imageAlt: "ইলেকট্রনিক্স পণ্যের ছবি",
+      },
+      {
+        label: businessCategories[3].label.bn,
+        query: businessCategories[3].searchQuery.bn,
+        image: "/img10.jpg",
+        imageAlt: "গৃহস্থালি পণ্যের ছবি",
+      },
+      {
+        label: businessCategories[4].label.bn,
+        query: businessCategories[4].searchQuery.bn,
+        image: "/img5.jpg",
+        imageAlt: "কসমেটিক্স পণ্যের ছবি",
+      },
     ],
     offers: { label: "অফার", archText: "• অফার •" },
     banner: {
@@ -592,7 +650,7 @@ const bnContent: LandingContent = {
         {
           title: "বাকির হিসাব দুই পক্ষই দেখে",
           description:
-            "কোন ব্যবসায় কত বাকি, কত শোধ — আপনার \"আমার হিসাব\"-এ সব নিজেই দেখতে পারবেন। কোথাও ভুল মনে হলে \"ভুল আছে\" জানাতে পারবেন, হিসাব লুকানো থাকবে না।",
+            'কোন ব্যবসায় কত বাকি, কত শোধ — আপনার "আমার হিসাব"-এ সব নিজেই দেখতে পারবেন। কোথাও ভুল মনে হলে "ভুল আছে" জানাতে পারবেন, হিসাব লুকানো থাকবে না।',
         },
         {
           title: "যাচাই করা ব্যবসা",
@@ -642,8 +700,7 @@ const bnContent: LandingContent = {
   testimonials: {
     heading: {
       title: "যারা ব্যবহার করছেন, তাদের কথা",
-      description:
-        "ক্রেতা আর ব্যবসায়ীদের আসল অভিজ্ঞতাই আমাদের সবচেয়ে বড় পরিচয়।",
+      description: "ক্রেতা আর ব্যবসায়ীদের আসল অভিজ্ঞতাই আমাদের সবচেয়ে বড় পরিচয়।",
     },
     exampleNote:
       "এখন উদাহরণ মতামত দেখানো হচ্ছে — আসল ক্রেতা ও ব্যবসায়ীদের মতামত অ্যাডমিন থেকে যোগ হলে এখানেই দেখা যাবে।",
@@ -767,8 +824,8 @@ const enContent: LandingContent = {
   },
   hero: {
     titleParts: [
-      { text: "Shop from home, ", color: "#047857" },
-      { text: "sell and keep accounts in one place", color: "#d97706" },
+      { text: "Shop from home, ", color: "#ffffff" },
+      { text: "sell and keep accounts in one place", color: "#fcd34d" },
     ],
     subtitle:
       "Buyers get nearby businesses and a clear view of their credit; business owners get online sales, stock and daily accounts — without the ledger hassle.",
@@ -788,13 +845,10 @@ const enContent: LandingContent = {
       { key: "totalCategories", icon: "grid", label: "Categories", href: routes.search },
       { key: "totalProducts", icon: "box", label: "Total products", href: routes.search },
     ],
-    categories: [
-      { label: "Grocery", query: "grocery" },
-      { label: "Clothing & Fashion", query: "clothing" },
-      { label: "Electronics", query: "electronics" },
-      { label: "Home & Living", query: "home" },
-      { label: "Beauty & Care", query: "beauty" },
-    ],
+    categories: businessCategories.map((category) => ({
+      label: category.heroLabel.en,
+      query: category.searchQuery.en,
+    })),
     floatingImages: [
       { src: "/img1.jpg", alt: "Grocery and daily essentials" },
       { src: "/images/dukan5.jpg", alt: "Colourful sarees and clothing" },
@@ -806,10 +860,18 @@ const enContent: LandingContent = {
   slider: {
     ariaLabel: "BechaKena image slider",
     images: [
-      { src: "/images/dukan1.jpg", alt: "Rice, lentils and goods at a grocery business", href: routes.search },
+      {
+        src: "/images/dukan1.jpg",
+        alt: "Rice, lentils and goods at a grocery business",
+        href: routes.search,
+      },
       { src: "/images/dukan6.jpg", alt: "A clothing business", href: "/#market" },
       { src: "/img2.jpg", alt: "Supermarket shelves and product boxes", href: routes.search },
-      { src: "/images/dukan2.jpg", alt: "Front of a small neighbourhood business", href: routes.search },
+      {
+        src: "/images/dukan2.jpg",
+        alt: "Front of a small neighbourhood business",
+        href: routes.search,
+      },
       { src: "/img5.jpg", alt: "Shelves of cosmetics and care products", href: "/#pricing" },
       { src: "/img8.jpg", alt: "A business owner presenting products", href: "/#about" },
     ],
@@ -1022,11 +1084,36 @@ const enContent: LandingContent = {
   },
   categoryArch: {
     items: [
-      { label: "Grocery", query: "grocery", image: "/images/dukan1.jpg", imageAlt: "Grocery products" },
-      { label: "Clothing", query: "clothing", image: "/images/dukan6.jpg", imageAlt: "Clothing in a business" },
-      { label: "Electronics", query: "electronics", image: "/img6.jpg", imageAlt: "Electronics and phone" },
-      { label: "Home & Living", query: "home", image: "/img10.jpg", imageAlt: "Home and living products" },
-      { label: "Cosmetics", query: "cosmetics", image: "/img5.jpg", imageAlt: "Cosmetics products" },
+      {
+        label: businessCategories[0].label.en,
+        query: businessCategories[0].searchQuery.en,
+        image: "/images/dukan1.jpg",
+        imageAlt: "Grocery products",
+      },
+      {
+        label: businessCategories[1].label.en,
+        query: businessCategories[1].searchQuery.en,
+        image: "/images/dukan6.jpg",
+        imageAlt: "Clothing in a business",
+      },
+      {
+        label: businessCategories[2].label.en,
+        query: businessCategories[2].searchQuery.en,
+        image: "/img6.jpg",
+        imageAlt: "Electronics and phone",
+      },
+      {
+        label: businessCategories[3].label.en,
+        query: businessCategories[3].searchQuery.en,
+        image: "/img10.jpg",
+        imageAlt: "Home and living products",
+      },
+      {
+        label: businessCategories[4].label.en,
+        query: businessCategories[4].searchQuery.en,
+        image: "/img5.jpg",
+        imageAlt: "Cosmetics products",
+      },
     ],
     offers: { label: "Offers", archText: "• OFFERS •" },
     banner: {
@@ -1100,8 +1187,7 @@ const enContent: LandingContent = {
   testimonials: {
     heading: {
       title: "In the words of our users",
-      description:
-        "The real experience of buyers and sellers is our best introduction.",
+      description: "The real experience of buyers and sellers is our best introduction.",
     },
     exampleNote:
       "Example testimonials are shown for now — real reviews from buyers and sellers will appear here once added from admin.",

@@ -51,8 +51,7 @@ export function CategoryArchSection() {
                     alt={item.imageAlt}
                     width={400}
                     height={460}
-                    unoptimized
-                    className="aspect-[4/5] h-auto w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                          className="aspect-[4/5] h-auto w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 </span>
                 <span className="mt-2 block text-[13px] font-semibold text-stone-800 transition group-hover:text-emerald-800 sm:mt-3 sm:text-base">
@@ -97,7 +96,6 @@ export function CategoryArchSection() {
               alt={banner.imageAlt}
               width={800}
               height={400}
-              unoptimized
               className="h-28 w-auto max-w-full rounded-lg object-cover shadow-sm sm:h-32 md:h-36"
             />
             <Link

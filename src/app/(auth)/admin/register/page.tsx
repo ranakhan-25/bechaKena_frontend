@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { noIndexMetadata } from "@/lib/config/seo";
+
 import { AdminRegisterPageContent } from "@/components/auth/auth-pages";
 
 /**
@@ -9,10 +11,7 @@ import { AdminRegisterPageContent } from "@/components/auth/auth-pages";
  * the public role select. Production backend must protect admin
  * registration server-side (see src/types/auth.ts).
  */
-export const metadata: Metadata = {
-  title: "অ্যাডমিন রেজিস্টার",
-  description: "বেচাকেনা অ্যাডমিন অ্যাকাউন্ট খুলুন।",
-};
+export const metadata: Metadata = noIndexMetadata("অ্যাডমিন রেজিস্টার", "বেচাকেনা অ্যাডমিন অ্যাকাউন্ট খুলুন।");
 
 export default function Page() {
   return <AdminRegisterPageContent />;

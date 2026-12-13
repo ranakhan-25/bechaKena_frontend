@@ -46,8 +46,7 @@ export function SliderSection() {
                   alt={duplicate ? "" : image.alt}
                   width={320}
                   height={240}
-                  unoptimized
-                  className="h-24 w-36 object-cover transition duration-500 group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100 sm:h-36 sm:w-52"
+                      className="h-24 w-36 object-cover transition duration-500 group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100 sm:h-36 sm:w-52"
                 />
                 <span
                   aria-hidden="true"

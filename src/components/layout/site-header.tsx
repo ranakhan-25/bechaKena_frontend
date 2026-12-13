@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
@@ -8,6 +9,7 @@ import {
   landingContentByLanguage,
   landingNavLinksByLanguage,
 } from "@/components/landing/landing-content";
+import { DesktopNavDropdown, MobileNavSubmenu } from "@/components/layout/nav-dropdown";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { ProfileMenu } from "@/components/auth/profile-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
@@ -27,13 +29,15 @@ import { cn } from "@/lib/utils/cn";
  * Never copy/fork this markup for a page; render <SiteHeader />.
  *
  * Navbar rules (2026-12-13):
- * - Desktop: nav links, বাংলা/EN toggle, notification bell, and only a
- *   login button (no registration button — registration is linked from
- *   the login page); after login, profile dropdown instead.
+ * - Desktop: nav links (Shop is a dropdown: all products / all
+ *   businesses / markets), বাংলা/EN toggle, notification bell, and
+ *   only a login button (no registration button — registration is
+ *   linked from the login page); after login, profile dropdown instead.
  * - Mobile: the top bar has NO background colour and shows ONLY a
  *   small logo, a small notification bell and a hamburger icon.
- *   Everything else (nav links, toggle, login / profile items) lives
- *   inside the hamburger menu. Navbar icons use gradient colour.
+ *   Everything else (nav links with the Shop submenu, toggle, login /
+ *   profile items) lives inside the hamburger menu. Navbar icons use
+ *   gradient colour.
  */
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -42,6 +46,11 @@ export function SiteHeader() {
   const { language, t } = useLanguage();
   const { auth, brand, brandTagline } = landingContentByLanguage[language];
   const landingNavLinks = landingNavLinksByLanguage[language];
+  const pathname = usePathname();
+  // Every navbar menu is its own route now, so the current menu can be
+  // highlighted (home matches only "/" exactly).
+  const isActiveLink = (href: string) =>
+    href === routes.home ? pathname === routes.home : pathname === href;
   const closeMenu = () => setMenuOpen(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -91,15 +100,28 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label={t.nav.main} className="hidden items-center gap-1 lg:flex">
-          {landingNavLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {landingNavLinks.map((link) =>
+            link.children ? (
+              <DesktopNavDropdown
+                key={link.href}
+                label={link.label}
+                items={link.children}
+                menuLabel={t.nav.shopMenu}
+              />
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActiveLink(link.href) ? "page" : undefined}
+                className={cn(
+                  "rounded-md px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800",
+                  isActiveLink(link.href) && "bg-emerald-50 font-semibold text-emerald-800",
+                )}
+              >
+                {link.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
@@ -189,16 +211,32 @@ export function SiteHeader() {
               aria-label={t.nav.mobile}
               className={cn(landingContainerClass, "flex flex-col gap-1 py-3")}
             >
-              {landingNavLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={closeMenu}
-                  className={mobileItemClass}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {landingNavLinks.map((link) =>
+                link.children ? (
+                  <MobileNavSubmenu
+                    key={link.href}
+                    label={link.label}
+                    items={link.children}
+                    menuLabel={t.nav.shopMenu}
+                    parentOpen={menuOpen}
+                    itemClass={mobileItemClass}
+                    onNavigate={closeMenu}
+                  />
+                ) : (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={closeMenu}
+                    aria-current={isActiveLink(link.href) ? "page" : undefined}
+                    className={cn(
+                      mobileItemClass,
+                      isActiveLink(link.href) && "bg-emerald-50 font-semibold text-emerald-800",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                ),
+              )}
 
               <div className="mt-2 flex items-center justify-between gap-3 border-t border-stone-100 px-3 pt-3">
                 <span className="text-sm font-medium text-stone-700">{t.common.language}</span>
@@ -211,6 +249,26 @@ export function SiteHeader() {
 
               {user ? (
                 <div className="mt-1 flex flex-col gap-1 border-t border-stone-100 pt-2">
+                  {/* Gradient profile highlight (same as desktop dropdown). */}
+                  <div className="mb-1 flex items-center gap-3 rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-500 px-3 py-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="bk-arch flex h-9 w-9 shrink-0 items-center justify-center bg-white/20 text-sm font-bold text-white ring-2 ring-white/40"
+                    >
+                      {user.name.trim().charAt(0) || t.common.brandShort}
+                    </span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block truncate text-sm font-bold text-white">
+                        {user.name}
+                      </span>
+                      <span className="block text-xs font-medium text-white/85">
+                        {t.profilePage.roles[user.role]}
+                      </span>
+                    </span>
+                  </div>
+                  <Link href={routes.profile} onClick={closeMenu} className={mobileItemClass}>
+                    {t.common.profile}
+                  </Link>
                   <Link
                     href={homeRouteForRole(user.role)}
                     onClick={closeMenu}

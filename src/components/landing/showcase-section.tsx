@@ -70,7 +70,6 @@ export function ShowcaseSection() {
           src={showcase.backgroundImage}
           alt=""
           fill
-          unoptimized
           sizes="100vw"
           className="scale-110 object-cover opacity-[0.8] blur-[10px]"
         />
@@ -88,8 +87,7 @@ export function ShowcaseSection() {
                 alt={image.alt}
                 width={400}
                 height={400}
-                unoptimized
-                className={imageClass}
+                  className={imageClass}
               />
             ))}
           </div>
@@ -108,8 +106,7 @@ export function ShowcaseSection() {
                 alt=""
                 width={400}
                 height={400}
-                unoptimized
-                className={imageClass}
+                  className={imageClass}
               />
             </div>
           ))}

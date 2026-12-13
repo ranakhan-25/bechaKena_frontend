@@ -22,7 +22,18 @@ export const routes = {
     const suffix = params.toString();
     return suffix ? `/search?${suffix}` : "/search";
   },
+  /** Shop dropdown destinations (user rule, 2026-12-13): three
+   *  distinct public listing pages under the navbar Shop menu. */
+  products: "/products",
+  businesses: "/businesses",
+  markets: "/markets",
+  /** Every navbar menu has its own route/page (user rule,
+   *  2026-12-13) — no navbar menu is a landing-page anchor. */
+  about: "/about",
+  packages: "/packages",
+  contact: "/contact",
   settings: "/settings",
+  profile: "/profile",
   auth: {
     login: "/login",
     register: "/register",

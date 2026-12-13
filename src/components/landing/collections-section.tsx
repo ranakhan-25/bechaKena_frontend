@@ -33,7 +33,6 @@ export function CollectionsSection() {
               src={item.image}
               alt={item.imageAlt}
               fill
-              unoptimized
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover transition duration-500 group-hover:scale-105"
             />

@@ -1,10 +1,18 @@
 @import "tailwindcss";
 
+:root {
+  /* Site font stack (user choice, 2026-12-13): system UI stack with
+     Nirmala UI so Bangla renders in Nirmala UI on Windows; other
+     devices fall back to their own system Bangla font. No webfont
+     download, so text renders immediately. */
+  --bk-font-stack:
+    ui-sans-serif, system-ui, "Nirmala UI", sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
 @theme inline {
-  /* Hind Siliguri covers Bangla + Latin, so mixed Bangla/English text
-     (brand, bKash/Nagad, numbers) renders in one coordinated face. */
-  --font-sans: var(--font-bengali), "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), var(--font-bengali), "Noto Sans Bengali", sans-serif;
+  --font-sans: var(--bk-font-stack);
+  --font-display: var(--bk-font-stack);
 }
 
 body {
