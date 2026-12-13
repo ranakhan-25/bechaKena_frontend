@@ -1,0 +1,37 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { routes } from "@/lib/constants/routes";
+
+/** Shared shell for login / register / forgot-password / verify-otp. */
+export default function AuthLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-b from-emerald-50 via-[#fbf8f1] to-stone-50">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-emerald-200/40 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-amber-200/40 blur-3xl"
+      />
+      <header className="relative mx-auto flex w-full max-w-7xl items-center px-4 py-5 sm:px-6 lg:px-8">
+        <Link href={routes.home} className="flex items-center gap-2.5" aria-label="বেচাকেনা — হোম">
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-lg font-bold text-white shadow-sm"
+          >
+            বে
+          </span>
+          <span className="leading-tight">
+            <span className="block text-lg font-bold text-emerald-900">বেচাকেনা</span>
+            <span className="block text-xs text-stone-500">দোকান ও হিসাব, একসাথে</span>
+          </span>
+        </Link>
+      </header>
+      <main className="relative mx-auto flex w-full max-w-md flex-1 items-start px-4 pb-14 pt-4 sm:items-center sm:pt-0">
+        <div className="animate-fade-up w-full">{children}</div>
+      </main>
+    </div>
+  );
+}

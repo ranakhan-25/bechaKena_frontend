@@ -5,8 +5,12 @@
 export const endpoints = {
   health: "/health",
   auth: {
-    requestOtp: "/auth/otp/request",
+    login: "/auth/login",
+    register: "/auth/register",
+    sendOtp: "/auth/otp/send",
     verifyOtp: "/auth/otp/verify",
+    forgotPassword: "/auth/forgot-password",
+    resetPassword: "/auth/reset-password",
     refresh: "/auth/refresh",
     logout: "/auth/logout",
     me: "/auth/me",

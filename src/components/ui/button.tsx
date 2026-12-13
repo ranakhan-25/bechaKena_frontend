@@ -15,16 +15,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
 }
 
-export function Button({ variant = "primary", className, type = "button", ...props }: ButtonProps) {
-  return (
-    <button
-      type={type}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
-        variantClasses[variant],
-        className,
-      )}
-      {...props}
-    />
+/** Shared button classes so link-styled buttons never duplicate the styles. */
+export function buttonClassName(variant: ButtonVariant = "primary", className?: string): string {
+  return cn(
+    "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+    variantClasses[variant],
+    className,
   );
+}
+
+export function Button({ variant = "primary", className, type = "button", ...props }: ButtonProps) {
+  return <button type={type} className={buttonClassName(variant, className)} {...props} />;
 }

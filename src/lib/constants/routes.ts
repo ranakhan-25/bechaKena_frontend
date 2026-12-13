@@ -7,6 +7,8 @@ export const routes = {
   auth: {
     login: "/login",
     register: "/register",
+    forgotPassword: "/forgot-password",
+    verifyOtp: "/verify-otp",
   },
   customer: {
     home: "/customer",
