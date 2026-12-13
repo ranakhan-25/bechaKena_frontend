@@ -84,24 +84,26 @@ export function ContactPageContent() {
 
   return (
     <>
-      {/* Banner stays inside the content container (same max-w-7xl +
-          padding as navbar/page content) — user screenshot feedback
-          2026-12-13: full-viewport bleed looked outside the content.
-          Title must NOT use .bk-title: that class paints dark
-          gradient text (background-clip:text + transparent colour),
-          which overrode text-white and was unreadable on the photo.
-          Same pattern as BusinessesBanner: font-display + solid white
-          over a deep-blue gradient overlay. */}
-      <section className="bg-white pt-5 sm:pt-8">
-        <div className={landingContainerClass}>
-          <div className="relative overflow-hidden rounded-lg shadow-md">
+      {/* Banner is FULL WIDTH, edge to edge (user rule, 2026-12-13:
+          no side space at the top of the contact page). It breaks
+          out of the main layout's max-w-7xl wrapper via
+          .bk-full-bleed (globals.css); everything below (form,
+          cards) stays inside the container, and other pages keep
+          the main-layout width. Edge-to-edge, so no rounded corners
+          or shadow at the screen edges. Title must NOT use
+          .bk-title: that class paints dark gradient text
+          (background-clip:text + transparent colour), which
+          overrode text-white and was unreadable on the photo.
+          font-display + solid white over a deep-blue overlay. */}
+      <section className="bk-full-bleed">
+          <div className="relative overflow-hidden">
             <div className="relative h-44 sm:h-64">
               <Image
                 src={contactConfig.bannerImage}
                 alt={c.bannerAlt}
                 fill
                 priority
-                sizes="(max-width: 1280px) 100vw, 1280px"
+                sizes="100vw"
                 className="object-cover"
               />
               <div
@@ -131,8 +133,8 @@ export function ContactPageContent() {
                   </div>
                 ) : null}
               </div>
-              {/* White wave cut along the banner's bottom edge, inside
-                  the contained rounded banner. */}
+              {/* White wave cut along the banner's bottom edge,
+                  spanning the full banner width. */}
               <svg
                 aria-hidden="true"
                 viewBox="0 0 1440 90"
@@ -146,7 +148,6 @@ export function ContactPageContent() {
               </svg>
             </div>
           </div>
-        </div>
       </section>
 
       <section className="bg-white pb-6 pt-2 sm:pb-10">
