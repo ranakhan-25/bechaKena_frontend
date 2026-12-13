@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { notificationsService } from "@/lib/api/notifications";
+import { useLanguage } from "@/lib/i18n/language-context";
 import type { AppNotification } from "@/types/notifications";
 
 /**
@@ -12,6 +13,7 @@ import type { AppNotification } from "@/types/notifications";
  * Real-time updates will invalidate the same query key later.
  */
 export function NotificationsList() {
+  const { language, t } = useLanguage();
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({
     queryKey: ["notifications"],
@@ -33,7 +35,7 @@ export function NotificationsList() {
 
   if (isLoading) {
     return (
-      <p className="py-12 text-center text-stone-500">লোড হচ্ছে…</p>
+      <p className="py-12 text-center text-stone-500">{t.common.loading}</p>
     );
   }
 
@@ -41,10 +43,10 @@ export function NotificationsList() {
     return (
       <div className="rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-6 py-14 text-center">
         <p className="text-lg font-semibold text-stone-800">
-          কোনো নোটিফিকেশন নেই
+          {t.notificationsPage.emptyTitle}
         </p>
         <p className="mt-2 text-sm leading-relaxed text-stone-500">
-          নতুন নোটিফিকেশন এলে এখানে দেখা যাবে।
+          {t.notificationsPage.emptyDescription}
         </p>
       </div>
     );
@@ -71,7 +73,7 @@ export function NotificationsList() {
                 {item.message}
               </span>
               <span className="mt-1 block text-xs text-stone-400">
-                {new Date(item.createdAt).toLocaleString("bn-BD")}
+                {new Date(item.createdAt).toLocaleString(language === "bn" ? "bn-BD" : "en-GB")}
               </span>
             </span>
           </span>

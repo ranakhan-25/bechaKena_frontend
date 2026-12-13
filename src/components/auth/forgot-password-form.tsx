@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { AuthAlert } from "@/components/auth/auth-shell";
@@ -13,9 +13,10 @@ import { Button } from "@/components/ui/button";
 import { buttonClassName } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
+import { useLanguage } from "@/lib/i18n/language-context";
 import {
-  forgotPasswordSchema,
-  resetPasswordSchema,
+  createForgotPasswordSchema,
+  createResetPasswordSchema,
   type ForgotPasswordFormInput,
   type ForgotPasswordFormValues,
   type ResetPasswordFormInput,
@@ -23,9 +24,6 @@ import {
 } from "@/lib/auth/validation";
 import { routes } from "@/lib/constants/routes";
 
-const banglaDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-const toBanglaNumber = (value: number) =>
-  String(value).replace(/\d/g, (digit) => banglaDigits[Number(digit)]);
 
 /**
  * Forgot password, one page, two steps:
@@ -34,6 +32,7 @@ const toBanglaNumber = (value: number) =>
  * show an honest Bangla error.
  */
 export function ForgotPasswordForm() {
+  const { language, t, formatNumber } = useLanguage();
   const [identifier, setIdentifier] = useState<string>();
   const [done, setDone] = useState(false);
   const [formError, setFormError] = useState<string>();
@@ -42,13 +41,19 @@ export function ForgotPasswordForm() {
   const [resending, setResending] = useState(false);
 
   const requestForm = useForm<ForgotPasswordFormInput, unknown, ForgotPasswordFormValues>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: zodResolver(useMemo(() => createForgotPasswordSchema(language), [language])),
     defaultValues: { identifier: "" },
   });
   const resetForm = useForm<ResetPasswordFormInput, unknown, ResetPasswordFormValues>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodResolver(useMemo(() => createResetPasswordSchema(language), [language])),
     defaultValues: { otp: "", newPassword: "", confirmPassword: "" },
   });
+
+  useEffect(() => {
+    requestForm.clearErrors();
+    resetForm.clearErrors();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
 
   useEffect(() => {
     if (countdown <= 0) return;
@@ -63,7 +68,7 @@ export function ForgotPasswordForm() {
       setCountdown(response.resendAfterSeconds || 60);
       setIdentifier(values.identifier);
     } catch (error) {
-      setFormError(authErrorMessage(error));
+      setFormError(authErrorMessage(error, language));
     }
   };
 
@@ -75,9 +80,9 @@ export function ForgotPasswordForm() {
     try {
       const response = await authApi.forgotPassword({ identifier });
       setCountdown(response.resendAfterSeconds || 60);
-      setNotice("নতুন OTP কোড পাঠানো হয়েছে।");
+      setNotice(t.authForm.newCodeSent);
     } catch (error) {
-      setFormError(authErrorMessage(error));
+      setFormError(authErrorMessage(error, language));
     } finally {
       setResending(false);
     }
@@ -94,16 +99,16 @@ export function ForgotPasswordForm() {
       });
       setDone(true);
     } catch (error) {
-      setFormError(authErrorMessage(error));
+      setFormError(authErrorMessage(error, language));
     }
   };
 
   if (done) {
     return (
       <div className="space-y-4">
-        <AuthAlert kind="success" message="পাসওয়ার্ড বদলানো হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।" />
+        <AuthAlert kind="success" message={t.authForm.passwordChanged} />
         <Link href={routes.auth.login} className={buttonClassName("primary", "w-full py-3 text-base")}>
-          লগইন করুন
+          {t.common.loginAction}
         </Link>
       </div>
     );
@@ -116,14 +121,14 @@ export function ForgotPasswordForm() {
         {formError ? <AuthAlert kind="error" message={formError} /> : null}
         <FormField
           id="identifier"
-          label="মোবাইল নম্বর বা ইমেইল"
-          hint="আপনার অ্যাকাউন্টের নম্বর/ইমেইলে OTP কোড পাঠানো হবে।"
+          label={t.authForm.identifier}
+          hint={t.authForm.forgotIdentifierHint}
           error={errors.identifier?.message}
         >
           <Input
             id="identifier"
             autoComplete="username"
-            placeholder="01XXXXXXXXX অথবা you@example.com"
+            placeholder={t.authForm.identifierPlaceholder}
             className="py-2.5"
             {...fieldErrorProps("identifier", errors.identifier?.message)}
             {...requestForm.register("identifier")}
@@ -134,7 +139,7 @@ export function ForgotPasswordForm() {
           className="w-full py-3 text-base"
           disabled={requestForm.formState.isSubmitting}
         >
-          {requestForm.formState.isSubmitting ? "কোড পাঠানো হচ্ছে…" : "OTP কোড পাঠান"}
+          {requestForm.formState.isSubmitting ? t.authForm.sendingCode : t.authForm.sendOtp}
         </Button>
       </form>
     );
@@ -143,10 +148,7 @@ export function ForgotPasswordForm() {
   const errors = resetForm.formState.errors;
   return (
     <form noValidate onSubmit={resetForm.handleSubmit(resetPassword)} className="space-y-4">
-      <p className="text-sm text-stone-600">
-        <span className="font-semibold text-stone-800">{identifier}</span>-এ পাঠানো কোড ও নতুন
-        পাসওয়ার্ড দিন।
-      </p>
+      <p className="text-sm text-stone-600">{t.authForm.resetCodeFor(identifier)}</p>
       {formError ? <AuthAlert kind="error" message={formError} /> : null}
       {notice ? <AuthAlert kind="success" message={notice} /> : null}
       <Controller
@@ -164,23 +166,23 @@ export function ForgotPasswordForm() {
       />
       <FormField
         id="newPassword"
-        label="নতুন পাসওয়ার্ড"
-        hint="কমপক্ষে ৮ অক্ষর।"
+        label={t.authForm.newPassword}
+        hint={t.authForm.passwordHint}
         error={errors.newPassword?.message}
       >
         <PasswordInput
           id="newPassword"
           autoComplete="new-password"
-          placeholder="নতুন পাসওয়ার্ড"
+          placeholder={t.authForm.newPassword}
           {...fieldErrorProps("newPassword", errors.newPassword?.message)}
           {...resetForm.register("newPassword")}
         />
       </FormField>
-      <FormField id="confirmPassword" label="নতুন পাসওয়ার্ড আবার দিন" error={errors.confirmPassword?.message}>
+      <FormField id="confirmPassword" label={t.authForm.confirmNewPassword} error={errors.confirmPassword?.message}>
         <PasswordInput
           id="confirmPassword"
           autoComplete="new-password"
-          placeholder="নতুন পাসওয়ার্ডটি আবার লিখুন"
+          placeholder={t.authForm.confirmNewPasswordPlaceholder}
           {...fieldErrorProps("confirmPassword", errors.confirmPassword?.message)}
           {...resetForm.register("confirmPassword")}
         />
@@ -190,13 +192,13 @@ export function ForgotPasswordForm() {
         className="w-full py-3 text-base"
         disabled={resetForm.formState.isSubmitting}
       >
-        {resetForm.formState.isSubmitting ? "পাসওয়ার্ড বদলানো হচ্ছে…" : "পাসওয়ার্ড বদলান"}
+        {resetForm.formState.isSubmitting ? t.authForm.changingPassword : t.authForm.changePassword}
       </Button>
       <p className="text-center text-sm text-stone-600">
-        কোড পাননি?{" "}
+        {t.authForm.noCode}{" "}
         {countdown > 0 ? (
           <span className="font-medium text-stone-500">
-            {toBanglaNumber(countdown)} সেকেন্ড পরে আবার পাঠাতে পারবেন
+            {t.authForm.resendIn(formatNumber(countdown))}
           </span>
         ) : (
           <button
@@ -205,7 +207,7 @@ export function ForgotPasswordForm() {
             onClick={() => void resend()}
             className="font-semibold text-emerald-700 transition hover:text-emerald-900 disabled:opacity-50"
           >
-            {resending ? "পাঠানো হচ্ছে…" : "আবার কোড পাঠান"}
+            {resending ? t.authForm.sending : t.authForm.resendCode}
           </button>
         )}
       </p>
@@ -218,7 +220,7 @@ export function ForgotPasswordForm() {
         }}
         className="w-full text-center text-sm font-medium text-stone-600 transition hover:text-stone-900"
       >
-        অন্য নম্বর/ইমেইল ব্যবহার করুন
+        {t.authForm.useAnotherIdentifier}
       </button>
     </form>
   );

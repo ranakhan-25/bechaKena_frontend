@@ -1,7 +1,7 @@
 # বেচাকেনা (BechaKena) — Frontend
 
 Next.js (App Router) + TypeScript + Tailwind CSS frontend for the BechaKena
-platform: e-commerce + shop accounting for neighbourhood shops through large
+platform: e-commerce + business accounting for neighbourhood businesses through large
 markets. Backend lives in the separate `bechaKena_backend` repository (NestJS).
 
 ## চালু করা (Run locally)
@@ -24,7 +24,7 @@ src/
     page.tsx                 # home
     manifest.ts              # PWA manifest
     (customer)/customer/     # customer area (own layout)
-    (shopkeeper)/shopkeeper/ # shopkeeper + staff area (own layout)
+    (shopkeeper)/shopkeeper/ # business owner + staff area (own layout)
     (admin)/admin/           # admin area (own layout)
   components/
     ui/                      # global UI primitives (button, card, input, ...)

@@ -6,7 +6,7 @@ import type { LandingSectionKey } from "@/lib/config/section-theme";
 
 /**
  * Honest empty-state block for sections whose real data does not exist
- * yet (market shops, pricing plans, contact details). When the dynamic
+ * yet (market businesses, pricing plans, contact details). When the dynamic
  * CMS/data wiring lands, these sections swap this block for real content
  * instead of ever showing invented listings, prices or contact info.
  */

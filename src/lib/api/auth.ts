@@ -1,6 +1,8 @@
 import { ApiError, api } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
 import type { SessionUser } from "@/lib/auth/session";
+import { dictionaries } from "@/lib/i18n/dictionary";
+import type { Language } from "@/types/i18n";
 import type {
   AuthResponse,
   ForgotPasswordRequest,
@@ -35,18 +37,19 @@ export const authApi = {
 };
 
 export const SERVER_UNREACHABLE_MESSAGE =
-  "সার্ভারের সাথে সংযোগ হচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।";
+  dictionaries.bn.common.serverUnreachable;
 
 /**
- * Turn any auth failure into a Bangla message safe to show the user.
- * Network failure / missing endpoint (404) / server error (5xx) get the
- * honest generic message; real 4xx validation/auth errors show the
- * backend's own Bangla message.
+ * Turn any auth failure into a message safe to show the user, in the
+ * active UI language. Network failure / missing endpoint (404) / server
+ * error (5xx) get the honest generic message; real 4xx validation/auth
+ * errors show the backend's own message.
  */
-export function authErrorMessage(error: unknown): string {
+export function authErrorMessage(error: unknown, language: Language = "bn"): string {
+  const unreachable = dictionaries[language].common.serverUnreachable;
   if (error instanceof ApiError) {
-    if (error.status === 404 || error.status >= 500) return SERVER_UNREACHABLE_MESSAGE;
+    if (error.status === 404 || error.status >= 500) return unreachable;
     return error.message;
   }
-  return SERVER_UNREACHABLE_MESSAGE;
+  return unreachable;
 }

@@ -3,16 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
-import { landingContent } from "@/components/landing/landing-content";
+import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
 const AUTO_ADVANCE_MS = 5000;
-const banglaDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-const toBanglaNumber = (value: number) =>
-  String(value).replace(/\d/g, (digit) => banglaDigits[Number(digit)]);
 
 export function SliderSection() {
-  const { slider } = landingContent;
+  const { language, t, formatNumber } = useLanguage();
+  const { slider } = landingContentByLanguage[language];
   const slides = slider.slides;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -38,7 +37,7 @@ export function SliderSection() {
         className="relative mt-10 overflow-hidden rounded-2xl shadow-lg shadow-emerald-900/10"
         role="region"
         aria-roledescription="carousel"
-        aria-label="বেচাকেনার প্রধান সুবিধাসমূহ"
+        aria-label={t.slider.region}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
@@ -63,7 +62,7 @@ export function SliderSection() {
               key={slide.title}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${toBanglaNumber(index + 1)} / ${toBanglaNumber(slides.length)}: ${slide.title}`}
+              aria-label={t.slider.slideOf(formatNumber(index + 1), formatNumber(slides.length), slide.title)}
               aria-hidden={index !== active}
               className={cn(
                 "relative w-full shrink-0 bg-gradient-to-br px-6 py-12 text-white sm:px-12 sm:py-16",
@@ -97,14 +96,14 @@ export function SliderSection() {
         </div>
 
         <div className="absolute inset-x-0 bottom-4 flex items-center justify-between px-4 sm:px-6">
-          <div className="flex gap-2" role="tablist" aria-label="স্লাইড নির্বাচন">
+          <div className="flex gap-2" role="tablist" aria-label={t.slider.select}>
             {slides.map((slide, index) => (
               <button
                 key={slide.title}
                 type="button"
                 role="tab"
                 aria-selected={index === active}
-                aria-label={`${toBanglaNumber(index + 1)} নম্বর স্লাইড: ${slide.title}`}
+                aria-label={t.slider.goToSlide(formatNumber(index + 1), slide.title)}
                 onClick={() => goTo(index)}
                 className={cn(
                   "h-2.5 rounded-full transition-all",
@@ -116,7 +115,7 @@ export function SliderSection() {
           <div className="flex gap-2">
             <button
               type="button"
-              aria-label="আগের স্লাইড"
+              aria-label={t.slider.previous}
               onClick={() => goTo(active - 1)}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
             >
@@ -126,7 +125,7 @@ export function SliderSection() {
             </button>
             <button
               type="button"
-              aria-label="পরের স্লাইড"
+              aria-label={t.slider.next}
               onClick={() => goTo(active + 1)}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
             >

@@ -12,7 +12,7 @@ import { SliderSection } from "@/components/landing/slider-section";
 import { siteConfig } from "@/lib/config/site";
 
 export const metadata: Metadata = {
-  title: "বেচাকেনা — দোকান ও হিসাব, একসাথে",
+  title: "বেচাকেনা — ব্যবসা ও হিসাব, একসাথে",
   description: siteConfig.description,
 };
 

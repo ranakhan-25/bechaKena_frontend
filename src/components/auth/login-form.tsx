@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { AuthAlert } from "@/components/auth/auth-shell";
@@ -14,9 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { homeRouteForRole } from "@/lib/auth/session";
+import { useLanguage } from "@/lib/i18n/language-context";
 import {
-  loginSchema,
-  otpLoginPhoneSchema,
+  createLoginSchema,
+  createOtpLoginPhoneSchema,
   type LoginFormInput,
   type LoginFormValues,
   type OtpLoginPhoneFormInput,
@@ -30,19 +31,27 @@ type LoginMethod = "password" | "otp";
 
 export function LoginForm() {
   const router = useRouter();
+  const { language, t } = useLanguage();
   const [method, setMethod] = useState<LoginMethod>("password");
   const [formError, setFormError] = useState<string>();
   const [otpPhone, setOtpPhone] = useState<string>();
   const [otpCountdown, setOtpCountdown] = useState(0);
 
   const passwordForm = useForm<LoginFormInput, unknown, LoginFormValues>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(useMemo(() => createLoginSchema(language), [language])),
     defaultValues: { identifier: "", password: "" },
   });
   const phoneForm = useForm<OtpLoginPhoneFormInput, unknown, OtpLoginPhoneFormValues>({
-    resolver: zodResolver(otpLoginPhoneSchema),
+    resolver: zodResolver(useMemo(() => createOtpLoginPhoneSchema(language), [language])),
     defaultValues: { phone: "" },
   });
+
+  // Validation messages follow the language toggle.
+  useEffect(() => {
+    passwordForm.clearErrors();
+    phoneForm.clearErrors();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
 
   const onLoggedIn = (response: AuthResponse) => {
     router.push(homeRouteForRole(response.user.role));
@@ -54,7 +63,7 @@ export function LoginForm() {
     try {
       onLoggedIn(await authApi.login(values));
     } catch (error) {
-      setFormError(authErrorMessage(error));
+      setFormError(authErrorMessage(error, language));
     }
   };
 
@@ -65,7 +74,7 @@ export function LoginForm() {
       setOtpCountdown(response.resendAfterSeconds || 60);
       setOtpPhone(values.phone);
     } catch (error) {
-      setFormError(authErrorMessage(error));
+      setFormError(authErrorMessage(error, language));
     }
   };
 
@@ -79,13 +88,13 @@ export function LoginForm() {
     <div>
       <div
         role="tablist"
-        aria-label="লগইনের মাধ্যম"
+        aria-label={t.authForm.loginMethod}
         className="grid grid-cols-2 rounded-lg bg-stone-100 p-1"
       >
         {(
           [
-            { value: "password", label: "পাসওয়ার্ড দিয়ে" },
-            { value: "otp", label: "OTP দিয়ে" },
+            { value: "password", label: t.authForm.withPassword },
+            { value: "otp", label: t.authForm.withOtp },
           ] as const
         ).map((tab) => (
           <button
@@ -121,13 +130,13 @@ export function LoginForm() {
           >
             <FormField
               id="identifier"
-              label="মোবাইল নম্বর বা ইমেইল"
+              label={t.authForm.identifier}
               error={passwordForm.formState.errors.identifier?.message}
             >
               <Input
                 id="identifier"
                 autoComplete="username"
-                placeholder="01XXXXXXXXX অথবা you@example.com"
+                placeholder={t.authForm.identifierPlaceholder}
                 className="py-2.5"
                 {...fieldErrorProps("identifier", passwordForm.formState.errors.identifier?.message)}
                 {...passwordForm.register("identifier")}
@@ -135,13 +144,13 @@ export function LoginForm() {
             </FormField>
             <FormField
               id="password"
-              label="পাসওয়ার্ড"
+              label={t.authForm.password}
               error={passwordForm.formState.errors.password?.message}
             >
               <PasswordInput
                 id="password"
                 autoComplete="current-password"
-                placeholder="আপনার পাসওয়ার্ড"
+                placeholder={t.authForm.yourPassword}
                 {...fieldErrorProps("password", passwordForm.formState.errors.password?.message)}
                 {...passwordForm.register("password")}
               />
@@ -151,7 +160,7 @@ export function LoginForm() {
                 href={routes.auth.forgotPassword}
                 className="text-sm font-medium text-emerald-700 transition hover:text-emerald-900"
               >
-                পাসওয়ার্ড ভুলে গেছেন?
+                {t.authForm.forgotPassword}
               </Link>
             </div>
             <Button
@@ -159,7 +168,7 @@ export function LoginForm() {
               className="w-full py-3 text-base"
               disabled={passwordForm.formState.isSubmitting}
             >
-              {passwordForm.formState.isSubmitting ? "লগইন করা হচ্ছে…" : "লগইন করুন"}
+              {passwordForm.formState.isSubmitting ? t.authForm.loggingIn : t.common.loginAction}
             </Button>
           </form>
         ) : otpPhone ? (
@@ -168,7 +177,7 @@ export function LoginForm() {
               phone={otpPhone}
               purpose="LOGIN"
               initialCountdown={otpCountdown}
-              submitLabel="যাচাই করে লগইন করুন"
+              submitLabel={t.authForm.verifyAndLogin}
               onVerified={onLoggedIn}
             />
             <button
@@ -176,15 +185,15 @@ export function LoginForm() {
               onClick={() => setOtpPhone(undefined)}
               className="w-full text-center text-sm font-medium text-stone-600 transition hover:text-stone-900"
             >
-              অন্য নম্বর ব্যবহার করুন
+              {t.authForm.useAnotherNumber}
             </button>
           </div>
         ) : (
           <form noValidate onSubmit={phoneForm.handleSubmit(submitPhone)} className="space-y-4">
             <FormField
               id="phone"
-              label="মোবাইল নম্বর"
-              hint="এই নম্বরে ৬ সংখ্যার OTP কোড পাঠানো হবে।"
+              label={t.authForm.phone}
+              hint={t.authForm.otpPhoneHint}
               error={phoneForm.formState.errors.phone?.message}
             >
               <Input
@@ -203,7 +212,7 @@ export function LoginForm() {
               className="w-full py-3 text-base"
               disabled={phoneForm.formState.isSubmitting}
             >
-              {phoneForm.formState.isSubmitting ? "কোড পাঠানো হচ্ছে…" : "OTP কোড পাঠান"}
+              {phoneForm.formState.isSubmitting ? t.authForm.sendingCode : t.authForm.sendOtp}
             </Button>
           </form>
         )}

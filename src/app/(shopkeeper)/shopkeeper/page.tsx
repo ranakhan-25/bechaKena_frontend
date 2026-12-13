@@ -1,10 +1,5 @@
-import { PageHeader } from "@/components/ui/page-header";
+import { DashboardHome } from "@/components/layout/dashboard-home";
 
 export default function Page() {
-  return (
-    <PageHeader
-      title="দোকানদার ড্যাশবোর্ড"
-      description="আপনার দোকানের পণ্য, স্টক, বিক্রি ও বাকির খাতা এখানে থাকবে।"
-    />
-  );
+  return <DashboardHome kind="businessOwner" />;
 }

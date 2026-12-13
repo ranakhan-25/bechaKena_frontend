@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { AuthAlert } from "@/components/auth/auth-shell";
@@ -11,8 +11,9 @@ import { OtpVerify } from "@/components/auth/otp-verify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { homeRouteForRole } from "@/lib/auth/session";
+import { useLanguage } from "@/lib/i18n/language-context";
 import {
-  otpLoginPhoneSchema,
+  createOtpLoginPhoneSchema,
   type OtpLoginPhoneFormInput,
   type OtpLoginPhoneFormValues,
 } from "@/lib/auth/validation";
@@ -26,6 +27,7 @@ import type { AuthResponse, OtpPurpose } from "@/types/auth";
  */
 export function VerifyOtpForm() {
   const router = useRouter();
+  const { language, t } = useLanguage();
   const searchParams = useSearchParams();
   const purpose: OtpPurpose =
     searchParams.get("purpose") === "register" ? "REGISTER" : "LOGIN";
@@ -35,9 +37,14 @@ export function VerifyOtpForm() {
   const [formError, setFormError] = useState<string>();
 
   const phoneForm = useForm<OtpLoginPhoneFormInput, unknown, OtpLoginPhoneFormValues>({
-    resolver: zodResolver(otpLoginPhoneSchema),
+    resolver: zodResolver(useMemo(() => createOtpLoginPhoneSchema(language), [language])),
     defaultValues: { phone: "" },
   });
+
+  useEffect(() => {
+    phoneForm.clearErrors();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
 
   const onVerified = (response: AuthResponse) => {
     router.push(homeRouteForRole(response.user.role));
@@ -53,7 +60,7 @@ export function VerifyOtpForm() {
           onClick={() => setPhone(undefined)}
           className="w-full text-center text-sm font-medium text-stone-600 transition hover:text-stone-900"
         >
-          অন্য নম্বর ব্যবহার করুন
+          {t.authForm.useAnotherNumber}
         </button>
       </div>
     );
@@ -72,8 +79,8 @@ export function VerifyOtpForm() {
       {formError ? <AuthAlert kind="error" message={formError} /> : null}
       <FormField
         id="phone"
-        label="মোবাইল নম্বর"
-        hint="যে নম্বরে OTP কোড পাঠানো হয়েছে, সেটি দিন। কোড না পেলে পরের ধাপে আবার পাঠাতে পারবেন।"
+        label={t.authForm.phone}
+        hint={t.authForm.verifyPhoneHint}
         error={errors.phone?.message}
       >
         <Input
@@ -88,7 +95,7 @@ export function VerifyOtpForm() {
         />
       </FormField>
       <Button type="submit" className="w-full py-3 text-base">
-        এগিয়ে যান
+        {t.authForm.continue}
       </Button>
     </form>
   );

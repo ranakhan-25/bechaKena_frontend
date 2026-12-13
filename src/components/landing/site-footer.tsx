@@ -1,13 +1,22 @@
+"use client";
+
 import Link from "next/link";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
-import { landingContent, landingNavLinks } from "@/components/landing/landing-content";
+import {
+  landingContentByLanguage,
+  landingNavLinksByLanguage,
+} from "@/components/landing/landing-content";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { sectionBackground } from "@/lib/config/section-theme";
 import { routes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
 
 export function SiteFooter() {
-  const { brand, brandTagline, footer } = landingContent;
+  const { language, t } = useLanguage();
+  const content = landingContentByLanguage[language];
+  const { brand, brandTagline, footer } = content;
+  const landingNavLinks = landingNavLinksByLanguage[language];
 
   return (
     <footer
@@ -16,12 +25,12 @@ export function SiteFooter() {
     >
       <div className={cn(landingContainerClass, "grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4")}>
         <div className="lg:col-span-2">
-          <Link href={routes.home} className="flex items-center gap-2.5" aria-label={`${brand} — হোম`}>
+          <Link href={routes.home} className="flex items-center gap-2.5" aria-label={`${brand} — ${t.common.home}`}>
             <span
               aria-hidden="true"
               className="flex h-10 w-10 items-center justify-center bk-arch bg-emerald-700 text-lg font-bold text-white"
             >
-              বে
+              {t.common.brandShort}
             </span>
             <span className="leading-tight">
               <span className="block text-lg font-bold">{brand}</span>
@@ -31,7 +40,7 @@ export function SiteFooter() {
           <p className="mt-4 max-w-md leading-relaxed text-stone-600">{footer.description}</p>
         </div>
 
-        <nav aria-label="ফুটার লিংক">
+        <nav aria-label={t.nav.footerLinks}>
           <h2 className="font-semibold">{footer.quickLinksTitle}</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-stone-600">
             {landingNavLinks.map((link) => (
@@ -44,7 +53,7 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <nav aria-label="ড্যাশবোর্ড লিংক">
+        <nav aria-label={t.nav.dashboardLinks}>
           <h2 className="font-semibold">{footer.dashboardTitle}</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-stone-600">
             {footer.dashboardLinks.map((link) => (
@@ -55,13 +64,13 @@ export function SiteFooter() {
               </li>
             ))}
             <li>
-              <Link href={landingContent.auth.login.href} className="transition hover:text-emerald-800">
-                {landingContent.auth.login.label}
+              <Link href={content.auth.login.href} className="transition hover:text-emerald-800">
+                {content.auth.login.label}
               </Link>
             </li>
             <li>
-              <Link href={landingContent.auth.register.href} className="transition hover:text-emerald-800">
-                {landingContent.auth.register.label}
+              <Link href={content.auth.register.href} className="transition hover:text-emerald-800">
+                {content.auth.register.label}
               </Link>
             </li>
           </ul>

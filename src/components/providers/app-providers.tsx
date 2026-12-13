@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { AuthProvider } from "@/lib/auth/auth-context";
+import { LanguageProvider } from "@/lib/i18n/language-context";
 
 import { QueryProvider } from "./query-provider";
 
@@ -13,7 +14,9 @@ import { QueryProvider } from "./query-provider";
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryProvider>
-      <AuthProvider>{children}</AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>{children}</AuthProvider>
+      </LanguageProvider>
     </QueryProvider>
   );
 }

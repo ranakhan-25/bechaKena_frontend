@@ -11,7 +11,7 @@ export const ROLES = {
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
 
-/** Limited permissions a shop owner can give to staff accounts. */
+/** Limited permissions a business owner can give to staff accounts. */
 export const STAFF_PERMISSIONS = {
   SALE_ENTRY: "SALE_ENTRY",
   PRODUCT_STOCK: "PRODUCT_STOCK",

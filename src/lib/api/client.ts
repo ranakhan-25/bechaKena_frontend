@@ -1,4 +1,5 @@
 import { env } from "@/lib/config/env";
+import { dictionaries } from "@/lib/i18n/dictionary";
 import type { ApiErrorBody, ApiResponse } from "@/types/api";
 
 export class ApiError extends Error {
@@ -45,7 +46,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const errorBody: ApiErrorBody["error"] =
       payload && payload.success === false
         ? payload.error
-        : { code: "UNKNOWN_ERROR", message: "সার্ভারের সাথে যোগাযোগ করা যায়নি।" };
+        : {
+            code: "UNKNOWN_ERROR",
+            message: dictionaries.bn.common.serverUnreachable,
+          };
     throw new ApiError(response.status, errorBody);
   }
 

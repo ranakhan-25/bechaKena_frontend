@@ -7,9 +7,9 @@ export interface SessionUser {
   name: string;
   phone: string;
   role: Role;
-  /** Set for shopkeepers and their staff. */
+  /** Set for business owners and their staff. */
   shopId?: string;
-  /** Only for staff accounts; owners have full access to their shop. */
+  /** Only for staff accounts; owners have full access to their business. */
   staffPermissions?: StaffPermission[];
 }
 

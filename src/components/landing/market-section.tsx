@@ -1,6 +1,16 @@
-import { landingContent } from "@/components/landing/landing-content";
+"use client";
+
+import { landingContentByLanguage } from "@/components/landing/landing-content";
 import { PlaceholderSection } from "@/components/landing/placeholder-section";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export function MarketSection() {
-  return <PlaceholderSection id="market" sectionKey="market" {...landingContent.market} />;
+  const { language } = useLanguage();
+  return (
+    <PlaceholderSection
+      id="market"
+      sectionKey="market"
+      {...landingContentByLanguage[language].market}
+    />
+  );
 }

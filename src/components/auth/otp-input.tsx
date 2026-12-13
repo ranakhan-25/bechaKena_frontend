@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 
+import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
 const OTP_LENGTH = 6;
@@ -23,6 +24,7 @@ export function OtpInput({
   disabled?: boolean;
   error?: string;
 }) {
+  const { t, formatNumber } = useLanguage();
   const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
   const digits = value.padEnd(OTP_LENGTH, " ").slice(0, OTP_LENGTH).split("");
 
@@ -39,7 +41,7 @@ export function OtpInput({
 
   return (
     <div>
-      <div className="flex justify-between gap-2" role="group" aria-label="৬ সংখ্যার OTP কোড">
+      <div className="flex justify-between gap-2" role="group" aria-label={t.authForm.otpCodeGroup}>
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -50,7 +52,7 @@ export function OtpInput({
             type="text"
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
-            aria-label={`OTP-এর ${index + 1} নম্বর সংখ্যা`}
+            aria-label={t.authForm.otpDigit(formatNumber(index + 1))}
             aria-invalid={Boolean(error)}
             disabled={disabled}
             value={digit.trim()}

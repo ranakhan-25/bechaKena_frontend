@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { AuthAlert } from "@/components/auth/auth-shell";
@@ -12,8 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { homeRouteForRole } from "@/lib/auth/session";
+import { useLanguage } from "@/lib/i18n/language-context";
 import {
-  registerSchema,
+  createRegisterSchema,
   type RegisterFormInput,
   type RegisterFormValues,
 } from "@/lib/auth/validation";
@@ -22,27 +23,28 @@ import { routes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Self-registration: customer or shopkeeper only. ADMIN can never
+ * Self-registration: customer or business owner only. ADMIN can never
  * register (project-owner rule) and is not offered here.
  */
-const roleOptions = [
-  {
-    value: ROLES.CUSTOMER,
-    title: "ক্রেতা",
-    description: "দোকান থেকে কেনাকাটা ও নিজের হিসাব দেখব",
-  },
-  {
-    value: ROLES.SHOPKEEPER,
-    title: "দোকানদার",
-    description: "নিজের দোকান খুলে বিক্রি ও হিসাব রাখব",
-  },
-] as const;
 
 export function RegisterForm() {
   const router = useRouter();
+  const { language, t } = useLanguage();
+  const roleOptions = [
+    {
+      value: ROLES.CUSTOMER,
+      title: t.authForm.customer,
+      description: t.authForm.customerDescription,
+    },
+    {
+      value: ROLES.SHOPKEEPER,
+      title: t.authForm.businessOwner,
+      description: t.authForm.businessOwnerDescription,
+    },
+  ] as const;
   const [formError, setFormError] = useState<string>();
   const form = useForm<RegisterFormInput, unknown, RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(useMemo(() => createRegisterSchema(language), [language])),
     defaultValues: {
       name: "",
       phone: "",
@@ -53,6 +55,11 @@ export function RegisterForm() {
     },
   });
   const selectedRole = useWatch({ control: form.control, name: "role" });
+
+  useEffect(() => {
+    form.clearErrors();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
   const errors = form.formState.errors;
 
   const submit = async (values: RegisterFormValues) => {
@@ -74,7 +81,7 @@ export function RegisterForm() {
       router.push(homeRouteForRole(response.user.role));
       router.refresh();
     } catch (error) {
-      setFormError(authErrorMessage(error));
+      setFormError(authErrorMessage(error, language));
     }
   };
 
@@ -83,7 +90,7 @@ export function RegisterForm() {
       {formError ? <AuthAlert kind="error" message={formError} /> : null}
 
       <fieldset>
-        <legend className="text-sm font-medium text-stone-700">আপনি কে হিসেবে যোগ দিচ্ছেন?</legend>
+        <legend className="text-sm font-medium text-stone-700">{t.authForm.joiningAs}</legend>
         <div className="mt-2 grid grid-cols-2 gap-3">
           {roleOptions.map((option) => (
             <label
@@ -115,17 +122,17 @@ export function RegisterForm() {
         ) : null}
       </fieldset>
 
-      <FormField id="name" label="আপনার নাম" error={errors.name?.message}>
+      <FormField id="name" label={t.authForm.yourName} error={errors.name?.message}>
         <Input
           id="name"
           autoComplete="name"
-          placeholder="পুরো নাম"
+          placeholder={t.authForm.fullNamePlaceholder}
           className="py-2.5"
           {...fieldErrorProps("name", errors.name?.message)}
           {...form.register("name")}
         />
       </FormField>
-      <FormField id="phone" label="মোবাইল নম্বর" error={errors.phone?.message}>
+      <FormField id="phone" label={t.authForm.phone} error={errors.phone?.message}>
         <Input
           id="phone"
           type="tel"
@@ -137,7 +144,7 @@ export function RegisterForm() {
           {...form.register("phone")}
         />
       </FormField>
-      <FormField id="email" label="ইমেইল" error={errors.email?.message}>
+      <FormField id="email" label={t.authForm.email} error={errors.email?.message}>
         <Input
           id="email"
           type="email"
@@ -150,30 +157,30 @@ export function RegisterForm() {
       </FormField>
       <FormField
         id="password"
-        label="পাসওয়ার্ড"
-        hint="কমপক্ষে ৮ অক্ষর।"
+        label={t.authForm.password}
+        hint={t.authForm.passwordHint}
         error={errors.password?.message}
       >
         <PasswordInput
           id="password"
           autoComplete="new-password"
-          placeholder="নতুন পাসওয়ার্ড"
+          placeholder={t.authForm.newPassword}
           {...fieldErrorProps("password", errors.password?.message)}
           {...form.register("password")}
         />
       </FormField>
-      <FormField id="confirmPassword" label="পাসওয়ার্ড আবার দিন" error={errors.confirmPassword?.message}>
+      <FormField id="confirmPassword" label={t.authForm.confirmPassword} error={errors.confirmPassword?.message}>
         <PasswordInput
           id="confirmPassword"
           autoComplete="new-password"
-          placeholder="পাসওয়ার্ডটি আবার লিখুন"
+          placeholder={t.authForm.confirmPasswordPlaceholder}
           {...fieldErrorProps("confirmPassword", errors.confirmPassword?.message)}
           {...form.register("confirmPassword")}
         />
       </FormField>
 
       <Button type="submit" className="w-full py-3 text-base" disabled={form.formState.isSubmitting}>
-        {form.formState.isSubmitting ? "অ্যাকাউন্ট তৈরি হচ্ছে…" : "রেজিস্টার করুন"}
+        {form.formState.isSubmitting ? t.authForm.creatingAccount : t.common.registerAction}
       </Button>
     </form>
   );

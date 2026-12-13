@@ -5,7 +5,7 @@ never written twice. Planned folders (created when each feature is built,
 not before):
 
 - `auth/` — phone OTP login/registration, session
-- `shops/` — shop profile, market selection, approval status
+- `businesses/` — business profile, market selection, approval status
 - `markets/` — market/area browsing
 - `categories/` — category management (admin)
 - `products/` — products, variants (size/colour), wholesale/retail price, stock, stock-out list
@@ -16,9 +16,9 @@ not before):
 - `notifications/` — realtime notifications, push
 - `offline/` — IndexedDB cache + sync queue
 - `coupons/` — coupons and offers
-- `commission/` — commission/subscription (admin + shopkeeper view)
+- `commission/` — commission/subscription (admin + business owner view)
 - `staff/` — staff accounts and permissions
-- `admin/` — shop approval, user management, reports, settings
+- `admin/` — business approval, user management, reports, settings
 
 Shared code does NOT go in feature folders. It goes in:
 

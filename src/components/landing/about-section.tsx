@@ -1,11 +1,15 @@
+"use client";
+
 import Link from "next/link";
 
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
-import { landingContent } from "@/components/landing/landing-content";
+import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { Card } from "@/components/ui/card";
 
 export function AboutSection() {
-  const { about } = landingContent;
+  const { language } = useLanguage();
+  const { about } = landingContentByLanguage[language];
 
   return (
     <LandingSection id="about" sectionKey="about">

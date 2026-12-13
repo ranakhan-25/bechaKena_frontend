@@ -1,5 +1,11 @@
+"use client";
+
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
-import { landingContent, type LandingFeatureIcon } from "@/components/landing/landing-content";
+import {
+  landingContentByLanguage,
+  type LandingFeatureIcon,
+} from "@/components/landing/landing-content";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { Card } from "@/components/ui/card";
 
 /** Inline stroke icons (no icon dependency); keyed by landing-content. */
@@ -15,7 +21,8 @@ const featureIconPaths: Record<LandingFeatureIcon, string[]> = {
 };
 
 export function ContentSection() {
-  const { features } = landingContent;
+  const { language } = useLanguage();
+  const { features } = landingContentByLanguage[language];
 
   return (
     <LandingSection id="features" sectionKey="features">

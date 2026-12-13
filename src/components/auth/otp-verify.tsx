@@ -6,12 +6,10 @@ import { AuthAlert } from "@/components/auth/auth-shell";
 import { OtpInput } from "@/components/auth/otp-input";
 import { Button } from "@/components/ui/button";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
+import { useLanguage } from "@/lib/i18n/language-context";
 import type { AuthResponse, OtpPurpose } from "@/types/auth";
 
 const DEFAULT_RESEND_SECONDS = 60;
-const banglaDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-const toBanglaNumber = (value: number) =>
-  String(value).replace(/\d/g, (digit) => banglaDigits[Number(digit)]);
 
 /**
  * Shared OTP verification step (login-by-OTP, registration verification):
@@ -23,7 +21,7 @@ export function OtpVerify({
   purpose,
   onVerified,
   initialCountdown = 0,
-  submitLabel = "যাচাই করে এগিয়ে যান",
+  submitLabel,
 }: {
   phone: string;
   purpose: OtpPurpose;
@@ -32,6 +30,7 @@ export function OtpVerify({
   initialCountdown?: number;
   submitLabel?: string;
 }) {
+  const { language, t, formatNumber } = useLanguage();
   const [otp, setOtp] = useState("");
   const [otpError, setOtpError] = useState<string>();
   const [formError, setFormError] = useState<string>();
@@ -48,7 +47,7 @@ export function OtpVerify({
 
   const verify = async () => {
     if (!/^\d{6}$/.test(otp)) {
-      setOtpError("৬ সংখ্যার OTP কোড দিন");
+      setOtpError(t.authForm.enterOtpCode);
       return;
     }
     setOtpError(undefined);
@@ -59,7 +58,7 @@ export function OtpVerify({
       const response = await authApi.verifyOtp({ phone, otp, purpose });
       onVerified(response);
     } catch (error) {
-      setFormError(authErrorMessage(error));
+      setFormError(authErrorMessage(error, language));
     } finally {
       setSubmitting(false);
     }
@@ -72,9 +71,9 @@ export function OtpVerify({
     try {
       const response = await authApi.sendOtp({ phone, purpose });
       setCountdown(response.resendAfterSeconds || DEFAULT_RESEND_SECONDS);
-      setNotice(`${phone} নম্বরে নতুন OTP কোড পাঠানো হয়েছে।`);
+      setNotice(t.authForm.newCodeSentTo(phone));
     } catch (error) {
-      setFormError(authErrorMessage(error));
+      setFormError(authErrorMessage(error, language));
     } finally {
       setResending(false);
     }
@@ -82,10 +81,7 @@ export function OtpVerify({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-stone-600">
-        <span className="font-semibold text-stone-800">{phone}</span> নম্বরে পাঠানো ৬ সংখ্যার কোডটি
-        দিন।
-      </p>
+      <p className="text-sm text-stone-600">{t.authForm.codeSentTo(phone)}</p>
       {formError ? <AuthAlert kind="error" message={formError} /> : null}
       {notice ? <AuthAlert kind="success" message={notice} /> : null}
       <OtpInput id="otp" value={otp} onChange={setOtp} disabled={submitting} error={otpError} />
@@ -95,13 +91,13 @@ export function OtpVerify({
         disabled={submitting}
         onClick={() => void verify()}
       >
-        {submitting ? "যাচাই করা হচ্ছে…" : submitLabel}
+        {submitting ? t.authForm.verifying : (submitLabel ?? t.authForm.verifyAndContinue)}
       </Button>
       <p className="text-center text-sm text-stone-600">
-        কোড পাননি?{" "}
+        {t.authForm.noCode}{" "}
         {countdown > 0 ? (
           <span className="font-medium text-stone-500">
-            {toBanglaNumber(countdown)} সেকেন্ড পরে আবার পাঠাতে পারবেন
+            {t.authForm.resendIn(formatNumber(countdown))}
           </span>
         ) : (
           <button
@@ -110,7 +106,7 @@ export function OtpVerify({
             onClick={() => void resend()}
             className="font-semibold text-emerald-700 transition hover:text-emerald-900 disabled:opacity-50"
           >
-            {resending ? "পাঠানো হচ্ছে…" : "আবার কোড পাঠান"}
+            {resending ? t.authForm.sending : t.authForm.resendCode}
           </button>
         )}
       </p>

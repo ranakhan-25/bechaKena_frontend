@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/lib/auth/auth-context";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { homeRouteForRole, type SessionUser } from "@/lib/auth/session";
 import { routes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
@@ -21,6 +22,7 @@ export function ProfileMenu({
   className?: string;
 }) {
   const { logout } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -58,14 +60,14 @@ export function ProfileMenu({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={`প্রোফাইল মেনু — ${user.name}`}
+        aria-label={`${t.common.profileMenu} — ${user.name}`}
         className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-emerald-50"
       >
         <span
           aria-hidden="true"
           className="bk-arch flex h-9 w-9 items-center justify-center bg-emerald-700 text-sm font-bold text-white"
         >
-          {user.name.trim().charAt(0) || "বে"}
+          {user.name.trim().charAt(0) || t.common.brandShort}
         </span>
         <span className="hidden max-w-28 truncate text-sm font-semibold text-stone-800 md:block">
           {user.name}
@@ -87,7 +89,7 @@ export function ProfileMenu({
       {open ? (
         <div
           role="menu"
-          aria-label="প্রোফাইল"
+          aria-label={t.common.profile}
           className="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-emerald-900/10 bg-white py-1.5 shadow-xl shadow-emerald-900/10"
         >
           <Link
@@ -96,7 +98,7 @@ export function ProfileMenu({
             className={itemClass}
             role="menuitem"
           >
-            ড্যাশবোর্ড
+            {t.common.dashboard}
           </Link>
           <Link
             href={routes.settings}
@@ -104,7 +106,7 @@ export function ProfileMenu({
             className={itemClass}
             role="menuitem"
           >
-            সেটিংস
+            {t.common.settings}
           </Link>
           <button
             type="button"
@@ -112,7 +114,7 @@ export function ProfileMenu({
             className={cn(itemClass, "text-red-700 hover:bg-red-50 hover:text-red-800")}
             role="menuitem"
           >
-            লগআউট
+            {t.common.logout}
           </button>
         </div>
       ) : null}
