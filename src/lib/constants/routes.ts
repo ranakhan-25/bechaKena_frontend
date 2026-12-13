@@ -29,6 +29,12 @@ export const routes = {
     forgotPassword: "/forgot-password",
     verifyOtp: "/verify-otp",
   },
+  /** Separate admin auth pages (user rule, 2026-12-13) — never linked
+   *  from the navbar/landing; admin is not in the public role select. */
+  adminAuth: {
+    login: "/admin/login",
+    register: "/admin/register",
+  },
   /** Legacy role paths — redirect stubs only, never link to these. */
   legacy: {
     customer: "/customer",

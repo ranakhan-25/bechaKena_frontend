@@ -100,7 +100,8 @@ export function VerifyOtpForm() {
       noValidate
       onSubmit={phoneForm.handleSubmit(
         (values) => {
-          setRole(values.role);
+          // Public schema only yields ক্রেতা/ব্যবসায়ী here.
+          setRole(values.role as RegisterableRole);
           setPhone(values.phone);
         },
         (formErrors) => {

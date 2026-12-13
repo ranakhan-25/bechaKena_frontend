@@ -1,4 +1,5 @@
 import type { SessionUser } from "@/lib/auth/session";
+import type { Role } from "@/lib/constants/roles";
 import type {
   AuthResponse,
   ForgotPasswordRequest,
@@ -6,7 +7,6 @@ import type {
   MessageResponse,
   OtpPurpose,
   OtpSentResponse,
-  RegisterableRole,
   RegisterRequest,
   RegisterResponse,
   ResetPasswordRequest,
@@ -25,8 +25,8 @@ import type {
  * in src/types/auth.ts (see src/lib/api/auth.ts, which switches here).
  *
  * Rules kept identical to the planned backend:
- * - identity uniqueness is PER ROLE: same email/phone may hold both a
- *   ক্রেতা and a ব্যবসায়ী account, never two of the same role;
+ * - identity uniqueness is PER ROLE: same email/phone may hold a
+ *   ক্রেতা, a ব্যবসায়ী and an admin account, never two of the same role;
  * - passwords are stored only as a salted SHA-256 hash, never plain;
  * - OTP codes are scoped by identifier+role+purpose, expire in
  *   5 minutes and allow at most 5 wrong attempts. In check mode the
@@ -59,7 +59,7 @@ interface LocalAccount {
   name: string;
   phone: string;
   email: string;
-  role: RegisterableRole;
+  role: Role;
   salt: string;
   passwordHash: string;
   /** Downscaled data URL, or null when no photo / it did not fit. */
@@ -69,14 +69,14 @@ interface LocalAccount {
 
 interface LocalSession {
   accountId: string;
-  role: RegisterableRole;
+  role: Role;
   createdAt: string;
 }
 
 interface LocalOtp {
   accountId: string;
   purpose: OtpPurpose;
-  role: RegisterableRole;
+  role: Role;
   salt: string;
   codeHash: string;
   expiresAt: number;
@@ -124,7 +124,7 @@ function readOtps(): Record<string, LocalOtp> {
   return otps && typeof otps === "object" ? otps : {};
 }
 
-function otpKey(purpose: OtpPurpose, role: RegisterableRole, identifier: string): string {
+function otpKey(purpose: OtpPurpose, role: Role, identifier: string): string {
   return `${purpose}:${role}:${identifier}`;
 }
 
@@ -143,7 +143,7 @@ export function normaliseIdentifier(value: string): string {
 function findAccount(
   accounts: LocalAccount[],
   identifier: string,
-  role: RegisterableRole,
+  role: Role,
 ): LocalAccount | undefined {
   const id = normaliseIdentifier(identifier);
   return accounts.find(
@@ -241,7 +241,7 @@ async function issueOtp(
 
 async function verifyOtpRecord(
   purpose: OtpPurpose,
-  role: RegisterableRole,
+  role: Role,
   identifier: string,
   code: string,
 ): Promise<LocalAccount> {

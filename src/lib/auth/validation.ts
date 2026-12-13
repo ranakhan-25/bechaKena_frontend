@@ -75,7 +75,8 @@ function createOtpSchema(m: ValidationMessages) {
 }
 
 function createRoleSchema(m: ValidationMessages) {
-  // ক্রেতা / ব্যবসায়ী only — ADMIN can never register or pick a login role.
+  // Public pages: ক্রেতা / ব্যবসায়ী only — ADMIN is never offered here;
+  // admin uses the separate /admin/login + /admin/register pages.
   // The select starts unselected ("") so the choice is explicit (user
   // rule: pick a role before Google sign-in / submit); "" fails here.
   return z
@@ -84,21 +85,29 @@ function createRoleSchema(m: ValidationMessages) {
     .transform((value) => value as RegisterableRole);
 }
 
-export function createLoginSchema(language: Language) {
+/** Which auth surface a form is on: public pages or the admin pages. */
+export type AuthVariant = "public" | "admin";
+
+function createVariantRoleSchema(m: ValidationMessages, variant: AuthVariant) {
+  // Admin pages fix the role to ADMIN (no select is shown there).
+  return variant === "admin" ? z.literal(ROLES.ADMIN) : createRoleSchema(m);
+}
+
+export function createLoginSchema(language: Language, variant: AuthVariant = "public") {
   const m = dictionaries[language].validation;
   return z.object({
     identifier: createIdentifierSchema(m),
     password: createPasswordSchema(m),
-    role: createRoleSchema(m),
+    role: createVariantRoleSchema(m, variant),
   });
 }
 
-export function createOtpLoginPhoneSchema(language: Language) {
+export function createOtpLoginPhoneSchema(language: Language, variant: AuthVariant = "public") {
   const m = dictionaries[language].validation;
-  return z.object({ phone: createBdPhoneSchema(m), role: createRoleSchema(m) });
+  return z.object({ phone: createBdPhoneSchema(m), role: createVariantRoleSchema(m, variant) });
 }
 
-export function createRegisterSchema(language: Language) {
+export function createRegisterSchema(language: Language, variant: AuthVariant = "public") {
   const m = dictionaries[language].validation;
   return z
     .object({
@@ -107,7 +116,7 @@ export function createRegisterSchema(language: Language) {
       email: createEmailSchema(m),
       password: createPasswordSchema(m),
       confirmPassword: z.string().min(1, m.confirmPasswordRequired),
-      role: createRoleSchema(m),
+      role: createVariantRoleSchema(m, variant),
       // Profile image is optional (user rule) — never required to register.
       image: createOptionalImageSchema(m),
     })

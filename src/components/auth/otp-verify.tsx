@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
-import type { AuthResponse, OtpPurpose, RegisterableRole } from "@/types/auth";
+import type { Role } from "@/lib/constants/roles";
+import type { AuthResponse, OtpPurpose } from "@/types/auth";
 
 const DEFAULT_RESEND_SECONDS = 60;
 
@@ -28,7 +29,7 @@ export function OtpVerify({
   phone: string;
   purpose: OtpPurpose;
   /** Login role (ক্রেতা/ব্যবসায়ী); OTP is scoped by phone+role+purpose. */
-  role?: RegisterableRole;
+  role?: Role;
   /** DOM id of the role select to focus when role is missing (LOGIN). */
   roleSelectId?: string;
   onVerified: (response: AuthResponse) => void;

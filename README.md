@@ -50,7 +50,12 @@ are shown in a popup instead of SMS, and Google sign-in stays off
 until the backend exists. Register or log in as ক্রেতা/ব্যবসায়ী and you
 are redirected to `/dashboard`, which renders that role's own
 separate dashboard (own sidebar, cards and chart); the same email/phone may
-hold both a customer and a business-owner account.
+hold both a customer and a business-owner account. Admin has separate
+pages at `/admin/login` and `/admin/register` (never linked from the
+navbar/landing, not in the public role select) with the same check-mode
+flow into the admin dashboard; in production the backend must protect
+admin registration server-side (owner approval/invite/secret) — see
+`src/types/auth.ts`.
 
 When backend auth lands, set `NEXT_PUBLIC_AUTH_MODE=api` in
 `.env.local` — the same UI then uses the real API contract
@@ -68,6 +73,7 @@ src/
     (customer)/customer/     # legacy path, redirects to /dashboard
     (shopkeeper)/shopkeeper/ # legacy path, redirects to /dashboard
     (admin)/admin/           # legacy path, redirects to /dashboard
+    (auth)/admin/login|register/  # separate admin auth pages (/admin/login, /admin/register)
   components/
     ui/                      # global UI primitives (button, card, input, ...)
     layout/                  # dashboard shell/sidebar, headers

@@ -19,38 +19,46 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
 import {
   createRegisterSchema,
+  type AuthVariant,
   type RegisterFormInput,
   type RegisterFormValues,
 } from "@/lib/auth/validation";
+import { ROLES, type Role } from "@/lib/constants/roles";
 import { routes } from "@/lib/constants/routes";
-import type { RegisterableRole } from "@/types/auth";
 
 /**
- * Self-registration: customer or business owner only, chosen from a
- * single select (user rule, 2026-12-13 — no role cards). ADMIN can
- * never register (project-owner rule) and is not offered here.
+ * Self-registration. Public variant (/register): customer or business
+ * owner only, chosen from a single select (user rule, 2026-12-13 — no
+ * role cards); ADMIN is never offered there. Admin variant
+ * (/admin/register, user rule 2026-12-13): same form with the role
+ * fixed to ADMIN — no role select, no Google button. Production
+ * backend must protect admin registration server-side (see
+ * src/types/auth.ts).
  * Compact two-column layout on desktop, one column on mobile.
  * Profile image is OPTIONAL (user rule) — registration works without it.
  */
 
-export function RegisterForm() {
+export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) {
+  const isAdmin = variant === "admin";
   const router = useRouter();
   const { language, t } = useLanguage();
   const toast = useToast();
   const { refresh } = useAuth();
   const form = useForm<RegisterFormInput, unknown, RegisterFormValues>({
-    resolver: zodResolver(useMemo(() => createRegisterSchema(language), [language])),
+    resolver: zodResolver(
+      useMemo(() => createRegisterSchema(language, variant), [language, variant]),
+    ),
     defaultValues: {
       name: "",
       phone: "",
       email: "",
       password: "",
       confirmPassword: "",
-      role: "",
+      role: isAdmin ? ROLES.ADMIN : "",
       image: undefined,
     },
   });
-  const selectedRole = useWatch({ control: form.control, name: "role" }) as RegisterableRole | "";
+  const selectedRole = useWatch({ control: form.control, name: "role" }) as Role | "";
   const selectedImage = useWatch({ control: form.control, name: "image" });
   const enteredName = useWatch({ control: form.control, name: "name" });
 
@@ -96,15 +104,17 @@ export function RegisterForm() {
         className="space-y-3.5"
       >
         <div className="grid gap-3 sm:grid-cols-2">
-          <RoleSelect
-            id="role"
-            label={t.authForm.joiningAs}
-            value={selectedRole}
-            error={errors.role?.message}
-            onChange={(role) =>
-              form.setValue("role", role, { shouldValidate: true, shouldDirty: true })
-            }
-          />
+          {isAdmin ? null : (
+            <RoleSelect
+              id="role"
+              label={t.authForm.joiningAs}
+              value={selectedRole as Exclude<Role, "ADMIN"> | ""}
+              error={errors.role?.message}
+              onChange={(role) =>
+                form.setValue("role", role, { shouldValidate: true, shouldDirty: true })
+              }
+            />
+          )}
           <FormField id="name" label={t.authForm.yourName} error={errors.name?.message}>
             <Input
               id="name"
@@ -193,11 +203,13 @@ export function RegisterForm() {
         </Button>
       </form>
 
-      <GoogleAuthButton
-        role={selectedRole}
-        roleSelectId="role"
-        onMissingRole={() => form.setError("role", { message: t.validation.role })}
-      />
+      {isAdmin ? null : (
+        <GoogleAuthButton
+          role={selectedRole as Exclude<Role, "ADMIN"> | ""}
+          roleSelectId="role"
+          onMissingRole={() => form.setError("role", { message: t.validation.role })}
+        />
+      )}
     </div>
   );
 }

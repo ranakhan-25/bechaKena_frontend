@@ -21,18 +21,27 @@ import { useToast } from "@/lib/toast/toast-context";
 import {
   createLoginSchema,
   createOtpLoginPhoneSchema,
+  type AuthVariant,
   type LoginFormInput,
   type LoginFormValues,
   type OtpLoginPhoneFormInput,
   type OtpLoginPhoneFormValues,
 } from "@/lib/auth/validation";
+import { ROLES, type Role } from "@/lib/constants/roles";
 import { routes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
-import type { AuthResponse, RegisterableRole } from "@/types/auth";
+import type { AuthResponse } from "@/types/auth";
 
 type LoginMethod = "password" | "otp";
 
-export function LoginForm() {
+/**
+ * Login form. Public variant (/login) asks ক্রেতা/ব্যবসায়ী and offers
+ * Google; admin variant (/admin/login, user rule 2026-12-13) is the
+ * same form with the role fixed to ADMIN — no role select, no Google,
+ * no public forgot-password link.
+ */
+export function LoginForm({ variant = "public" }: { variant?: AuthVariant }) {
+  const isAdmin = variant === "admin";
   const router = useRouter();
   const { language, t } = useLanguage();
   const toast = useToast();
@@ -40,17 +49,19 @@ export function LoginForm() {
   const [method, setMethod] = useState<LoginMethod>("password");
   // Same email/phone may hold both a ক্রেতা and a ব্যবসায়ী account, so the
   // user picks which one they are logging into (shared by both tabs).
-  const [role, setRole] = useState<RegisterableRole | "">("");
+  const [role, setRole] = useState<Role | "">(isAdmin ? ROLES.ADMIN : "");
   const [otpPhone, setOtpPhone] = useState<string>();
   const [otpCountdown, setOtpCountdown] = useState(0);
 
   const passwordForm = useForm<LoginFormInput, unknown, LoginFormValues>({
-    resolver: zodResolver(useMemo(() => createLoginSchema(language), [language])),
-    defaultValues: { identifier: "", password: "", role: "" },
+    resolver: zodResolver(useMemo(() => createLoginSchema(language, variant), [language, variant])),
+    defaultValues: { identifier: "", password: "", role: isAdmin ? ROLES.ADMIN : "" },
   });
   const phoneForm = useForm<OtpLoginPhoneFormInput, unknown, OtpLoginPhoneFormValues>({
-    resolver: zodResolver(useMemo(() => createOtpLoginPhoneSchema(language), [language])),
-    defaultValues: { phone: "", role: "" },
+    resolver: zodResolver(
+      useMemo(() => createOtpLoginPhoneSchema(language, variant), [language, variant]),
+    ),
+    defaultValues: { phone: "", role: isAdmin ? ROLES.ADMIN : "" },
   });
 
   // Validation messages follow the language toggle.
@@ -97,7 +108,7 @@ export function LoginForm() {
     }
   };
 
-  const changeRole = (next: RegisterableRole) => {
+  const changeRole = (next: Role) => {
     setRole(next);
     passwordForm.setValue("role", next, { shouldValidate: true });
     phoneForm.setValue("role", next, { shouldValidate: true });
@@ -110,18 +121,21 @@ export function LoginForm() {
 
   return (
     <div>
-      <div className="mb-3.5">
-        <RoleSelect
-          id="login-role"
-          label={t.authForm.loggingInAs}
-          value={role}
-          className="py-2.5"
-          error={
-            passwordForm.formState.errors.role?.message ?? phoneForm.formState.errors.role?.message
-          }
-          onChange={changeRole}
-        />
-      </div>
+      {isAdmin ? null : (
+        <div className="mb-3.5">
+          <RoleSelect
+            id="login-role"
+            label={t.authForm.loggingInAs}
+            value={role as Exclude<Role, "ADMIN"> | ""}
+            className="py-2.5"
+            error={
+              passwordForm.formState.errors.role?.message ??
+              phoneForm.formState.errors.role?.message
+            }
+            onChange={changeRole}
+          />
+        </div>
+      )}
       <div
         role="tablist"
         aria-label={t.authForm.loginMethod}
@@ -190,14 +204,16 @@ export function LoginForm() {
                 {...passwordForm.register("password")}
               />
             </FormField>
-            <div className="text-right">
-              <Link
-                href={routes.auth.forgotPassword}
-                className="text-sm font-medium text-emerald-700 transition hover:text-emerald-900"
-              >
-                {t.authForm.forgotPassword}
-              </Link>
-            </div>
+            {isAdmin ? null : (
+              <div className="text-right">
+                <Link
+                  href={routes.auth.forgotPassword}
+                  className="text-sm font-medium text-emerald-700 transition hover:text-emerald-900"
+                >
+                  {t.authForm.forgotPassword}
+                </Link>
+              </div>
+            )}
             <Button
               type="submit"
               className="w-full py-3 text-base"
@@ -260,16 +276,18 @@ export function LoginForm() {
         )}
       </div>
 
-      <div className="mt-4">
-        <GoogleAuthButton
-          role={role}
-          roleSelectId="login-role"
-          onMissingRole={() => {
-            passwordForm.setError("role", { message: t.validation.role });
-            phoneForm.setError("role", { message: t.validation.role });
-          }}
-        />
-      </div>
+      {isAdmin ? null : (
+        <div className="mt-4">
+          <GoogleAuthButton
+            role={role as Exclude<Role, "ADMIN"> | ""}
+            roleSelectId="login-role"
+            onMissingRole={() => {
+              passwordForm.setError("role", { message: t.validation.role });
+              phoneForm.setError("role", { message: t.validation.role });
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -31,10 +31,19 @@ import type { Role } from "@/lib/constants/roles";
  * the image and return its URL as user.imageUrl). No image part means
  * the user skipped it; registration must succeed without one.
  *
- * Login/OTP requests carry the role the user picked (ক্রেতা/ব্যবসায়ী)
- * for UX/routing only — the backend MUST verify the account's real
- * role server-side and never trust the client-sent role for
- * authorization or data access.
+ * Login/OTP requests carry the role the user picked (ক্রেতা/ব্যবসায়ী
+ * on the public pages, ADMIN only from the separate /admin/login and
+ * /admin/register pages — user rule, 2026-12-13) for UX/routing only
+ * — the backend MUST verify the account's real role server-side and
+ * never trust the client-sent role for authorization or data access.
+ *
+ * ADMIN REGISTRATION (user rule, 2026-12-13): admin has separate
+ * /admin/login + /admin/register pages (never linked from the navbar
+ * or landing, never in the public role select). In production the
+ * backend MUST protect admin registration server-side (project-owner
+ * approval / invite / secret) — a public self-registration endpoint
+ * that creates ADMIN accounts would be a critical hole. The frontend
+ * check flow stays unblocked so the owner can test it locally.
  *
  * Identity uniqueness is PER ROLE (user rule, 2026-12-13): the same
  * email or the same phone number may hold BOTH a ক্রেতা account and a
@@ -46,7 +55,7 @@ import type { Role } from "@/lib/constants/roles";
  * the OTHER role is not a conflict).
  */
 
-/** Roles a visitor may self-register as. ADMIN can never register. */
+/** Roles offered in the public role select. ADMIN registers only via /admin/register. */
 export type RegisterableRole = Exclude<Role, "ADMIN">;
 
 /** Why an OTP was issued; backend must scope codes to their purpose. */
@@ -57,7 +66,7 @@ export interface LoginRequest {
   identifier: string;
   password: string;
   /** Role picked on the login page; backend verifies the real role. */
-  role: RegisterableRole;
+  role: Role;
 }
 
 export interface RegisterRequest {
@@ -66,7 +75,7 @@ export interface RegisterRequest {
   phone: string;
   email: string;
   password: string;
-  role: RegisterableRole;
+  role: Role;
   /** Optional profile photo; sent as the multipart `image` file part. */
   image?: File;
 }
@@ -75,7 +84,7 @@ export interface SendOtpRequest {
   phone: string;
   purpose: OtpPurpose;
   /** Role picked on the login page (purpose LOGIN); backend verifies. */
-  role?: RegisterableRole;
+  role?: Role;
 }
 
 export interface VerifyOtpRequest {
@@ -83,14 +92,14 @@ export interface VerifyOtpRequest {
   otp: string;
   purpose: OtpPurpose;
   /** Role picked on the login page (purpose LOGIN); backend verifies. */
-  role?: RegisterableRole;
+  role?: Role;
 }
 
 export interface ForgotPasswordRequest {
   /** Bangladeshi mobile (01XXXXXXXXX) or email. */
   identifier: string;
   /** Which account (ক্রেতা/ব্যবসায়ী) — same identifier may hold both. */
-  role: RegisterableRole;
+  role: Role;
 }
 
 export interface ResetPasswordRequest {
@@ -98,7 +107,7 @@ export interface ResetPasswordRequest {
   otp: string;
   newPassword: string;
   /** Which account (ক্রেতা/ব্যবসায়ী) — OTP scoped by identifier+role. */
-  role: RegisterableRole;
+  role: Role;
 }
 
 export interface AuthResponse {

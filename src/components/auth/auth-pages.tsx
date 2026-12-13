@@ -96,6 +96,45 @@ export function RegisterPageContent() {
   );
 }
 
+export function AdminLoginPageContent() {
+  const { t } = useLanguage();
+  return (
+    <PageShell
+      title={t.authPages.adminLoginTitle}
+      description={t.authPages.adminLoginDescription}
+      footer={
+        <FooterLink
+          text={t.authPages.noAccount}
+          href={routes.adminAuth.register}
+          label={t.common.registerAction}
+        />
+      }
+    >
+      <LoginForm variant="admin" />
+    </PageShell>
+  );
+}
+
+export function AdminRegisterPageContent() {
+  const { t } = useLanguage();
+  return (
+    <PageShell
+      wide
+      title={t.authPages.adminRegisterTitle}
+      description={t.authPages.adminRegisterDescription}
+      footer={
+        <FooterLink
+          text={t.authPages.haveAccount}
+          href={routes.adminAuth.login}
+          label={t.common.loginAction}
+        />
+      }
+    >
+      <RegisterForm variant="admin" />
+    </PageShell>
+  );
+}
+
 export function ForgotPasswordPageContent() {
   const { t } = useLanguage();
   return (

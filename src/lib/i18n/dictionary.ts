@@ -52,6 +52,10 @@ const bn = {
     verifyOtpTitle: "OTP যাচাই করুন",
     verifyOtpDescription: "আপনার মোবাইলে পাঠানো ৬ সংখ্যার কোডটি দিন।",
     backToLogin: "লগইনে ফিরতে চান?",
+    adminLoginTitle: "অ্যাডমিন লগইন",
+    adminLoginDescription: "শুধু অ্যাডমিনের জন্য — অ্যাডমিন অ্যাকাউন্টে ঢুকুন।",
+    adminRegisterTitle: "অ্যাডমিন অ্যাকাউন্ট খুলুন",
+    adminRegisterDescription: "শুধু অ্যাডমিনের জন্য আলাদা রেজিস্ট্রেশন।",
   },
   authForm: {
     loginMethod: "লগইনের মাধ্যম",
@@ -124,9 +128,9 @@ const bn = {
     continue: "এগিয়ে যান",
     localOtpPreview: (code: string) => `চেক করার জন্য OTP: ${code} — ব্যাকএন্ড এলে SMS/ইমেইলে যাবে।`,
     localDuplicateEmail:
-      "এই ইমেইল দিয়ে এই ভূমিকায় (ক্রেতা/ব্যবসায়ী) আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন, অথবা অন্য ভূমিকা বেছে নিন।",
+      "এই ইমেইল দিয়ে এই ভূমিকায় আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।",
     localDuplicatePhone:
-      "এই মোবাইল নম্বর দিয়ে এই ভূমিকায় (ক্রেতা/ব্যবসায়ী) আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন, অথবা অন্য ভূমিকা বেছে নিন।",
+      "এই মোবাইল নম্বর দিয়ে এই ভূমিকায় আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।",
     localInvalidCredentials:
       "মোবাইল/ইমেইল বা পাসওয়ার্ড মিলছে না। ভূমিকা (ক্রেতা/ব্যবসায়ী) ঠিক বেছেছেন কিনা দেখুন।",
     localAccountNotFound: "এই নম্বর/ইমেইলে এই ভূমিকার কোনো অ্যাকাউন্ট পাওয়া যায়নি। আগে রেজিস্টার করুন।",
@@ -298,6 +302,10 @@ const en: Dictionary = {
     verifyOtpTitle: "Verify OTP",
     verifyOtpDescription: "Enter the 6-digit code sent to your mobile.",
     backToLogin: "Want to go back to login?",
+    adminLoginTitle: "Admin login",
+    adminLoginDescription: "For admins only — sign in to your admin account.",
+    adminRegisterTitle: "Create an admin account",
+    adminRegisterDescription: "Separate registration for admins only.",
   },
   authForm: {
     loginMethod: "Login method",
@@ -371,9 +379,9 @@ const en: Dictionary = {
     localOtpPreview: (code) =>
       `OTP for checking: ${code} — it will go by SMS/email once the backend is live.`,
     localDuplicateEmail:
-      "An account with this email already exists for this role (customer/business owner). Log in, or choose the other role.",
+      "An account with this email already exists for this role. Please log in.",
     localDuplicatePhone:
-      "An account with this mobile number already exists for this role (customer/business owner). Log in, or choose the other role.",
+      "An account with this mobile number already exists for this role. Please log in.",
     localInvalidCredentials:
       "Mobile/email or password does not match. Check you picked the right role (customer/business owner).",
     localAccountNotFound:
