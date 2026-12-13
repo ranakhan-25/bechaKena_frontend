@@ -18,36 +18,27 @@ Other scripts: `pnpm run build`, `pnpm run start`, `pnpm run lint`,
 
 ### মোবাইলের browser-এ খুলুন (Open on your phone)
 
-Desktop আর মোবাইলে একসাথে দেখতে দুইটা terminal লাগবে। একই
-folder-এ দুইটা `next dev` server একসাথে চলতে পারে না (Next.js dev
-lock, port আলাদা হলেও আটকে দেয়) — তাই desktop-এর server একটাই
-চলবে, আর মোবাইলের port 3002 সেই server-এর দিকে proxy দিয়ে যাবে:
+সাধারণত desktop-এই `pnpm dev` দিয়ে কাজ করুন
+(`http://localhost:3000`)। মোবাইলে দেখতে চাইলে এক terminal-এ
+`pnpm dev:host` চালান, তারপর:
 
-1. Terminal 1 (desktop): `pnpm dev`
-   → desktop browser-এ খুলুন `http://localhost:3000`
-2. Terminal 2 (মোবাইল): `pnpm dev:phone`
-   → এটা port 3002 থেকে 3000-এ forward করে
-   (`scripts/dev-phone-proxy.mjs`)।
-3. মোবাইল আর PC একই Wi-Fi-তে রাখুন।
-4. PC-র Wi-Fi IPv4 address বের করুন: Windows-এ `ipconfig` চালিয়ে
+1. মোবাইল আর PC একই Wi-Fi-তে রাখুন।
+2. PC-র Wi-Fi IPv4 address বের করুন: Windows-এ `ipconfig` চালিয়ে
    "Wireless LAN adapter Wi-Fi" অংশের "IPv4 Address" লাইনটা দেখুন
    (সাধারণত `192.168.x.x` দিয়ে শুরু হয়, যেমন `192.168.0.105`)।
-5. মোবাইলের browser-এ খুলুন: `http://<PC-Wi-Fi-IPv4>:3002`
-   (যেমন `http://192.168.0.105:3002`)।
-6. Windows Firewall Node.js-এর অনুমতি চাইলে Private network-এ
-   Allow করুন।
+3. মোবাইলের browser-এ খুলুন: `http://<PC-Wi-Fi-IPv4>:3002`
+   (যেমন `http://192.168.0.105:3002`)। তখন desktop-এও
+   `http://localhost:3002` ব্যবহার করতে হবে, 3000 নয় — একই
+   folder-এ দুইটা `next dev` server একসাথে চলতে পারে না
+   (Next.js dev lock, port আলাদা হলেও আটকে দেয়)।
+4. Windows Firewall Node.js-এর অনুমতি চাইলে Private network-এ
+   Allow করুন, আর Wi-Fi network-এর profile যেন Private থাকে।
 
 মনে রাখবেন: মোবাইলে `localhost` মানে মোবাইল নিজেই, PC নয় — তাই
 PC-র IP address ব্যবহার করতে হবে। আর ইন্টারনেটের public IP
 (যেমন `103.x.x.x`) দিয়েও হবে না, Wi-Fi-এর local IPv4-টাই লাগবে।
-
-Desktop আর মোবাইল একই server দেখে বলে code বদলালে দুটোতেই নিজে
-থেকে update হবে (hot reload)। মাঝে মাঝে মোবাইলের browser-এ একবার
-manual refresh লাগতে পারে। বন্ধ করতে দুই terminal-এই Ctrl+C।
-
-শুধু মোবাইলে দেখতে চাইলে বিকল্প: এক terminal-এ `pnpm dev:host`
-চালিয়ে মোবাইলে `http://<PC-Wi-Fi-IPv4>:3002` খুলুন (তখন desktop-এও
-`http://localhost:3002` ব্যবহার করতে হবে, 3000 নয়)।
+Code বদলালে মোবাইলেও নিজে থেকে update হবে (hot reload); মাঝে
+মাঝে একবার manual refresh লাগতে পারে। বন্ধ করতে Ctrl+C।
 
 ## Auth check mode (temporary, frontend only)
 
