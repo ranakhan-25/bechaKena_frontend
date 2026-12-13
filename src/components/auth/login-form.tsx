@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { AuthAlert } from "@/components/auth/auth-shell";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { OtpVerify } from "@/components/auth/otp-verify";
@@ -16,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useToast } from "@/lib/toast/toast-context";
 import {
   createLoginSchema,
   createOtpLoginPhoneSchema,
@@ -33,8 +33,8 @@ type LoginMethod = "password" | "otp";
 export function LoginForm() {
   const router = useRouter();
   const { language, t } = useLanguage();
+  const toast = useToast();
   const [method, setMethod] = useState<LoginMethod>("password");
-  const [formError, setFormError] = useState<string>();
   const [otpPhone, setOtpPhone] = useState<string>();
   const [otpCountdown, setOtpCountdown] = useState(0);
 
@@ -55,33 +55,32 @@ export function LoginForm() {
   }, [language]);
 
   const onLoggedIn = (response: AuthResponse) => {
+    toast.success(t.authForm.loginSuccess);
     router.push(homeRouteForRole(response.user.role));
     router.refresh();
   };
 
   const submitPassword = async (values: LoginFormValues) => {
-    setFormError(undefined);
     try {
       onLoggedIn(await authApi.login(values));
     } catch (error) {
-      setFormError(authErrorMessage(error, language));
+      toast.error(authErrorMessage(error, language));
     }
   };
 
   const submitPhone = async (values: OtpLoginPhoneFormValues) => {
-    setFormError(undefined);
     try {
       const response = await authApi.sendOtp({ phone: values.phone, purpose: "LOGIN" });
       setOtpCountdown(response.resendAfterSeconds || 60);
       setOtpPhone(values.phone);
+      toast.success(t.authForm.otpSent);
     } catch (error) {
-      setFormError(authErrorMessage(error, language));
+      toast.error(authErrorMessage(error, language));
     }
   };
 
   const switchMethod = (next: LoginMethod) => {
     setMethod(next);
-    setFormError(undefined);
     setOtpPhone(undefined);
   };
 
@@ -117,12 +116,6 @@ export function LoginForm() {
       </div>
 
       <div className="mt-4">
-        {formError ? (
-          <div className="mb-3">
-            <AuthAlert kind="error" message={formError} />
-          </div>
-        ) : null}
-
         {method === "password" ? (
           <form
             noValidate

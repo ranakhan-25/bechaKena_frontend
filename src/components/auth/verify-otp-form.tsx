@@ -5,13 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { AuthAlert } from "@/components/auth/auth-shell";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { OtpVerify } from "@/components/auth/otp-verify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useToast } from "@/lib/toast/toast-context";
 import {
   createOtpLoginPhoneSchema,
   type OtpLoginPhoneFormInput,
@@ -28,13 +28,12 @@ import type { AuthResponse, OtpPurpose } from "@/types/auth";
 export function VerifyOtpForm() {
   const router = useRouter();
   const { language, t } = useLanguage();
+  const toast = useToast();
   const searchParams = useSearchParams();
-  const purpose: OtpPurpose =
-    searchParams.get("purpose") === "register" ? "REGISTER" : "LOGIN";
+  const purpose: OtpPurpose = searchParams.get("purpose") === "register" ? "REGISTER" : "LOGIN";
   const [phone, setPhone] = useState<string | undefined>(
     () => searchParams.get("phone") ?? undefined,
   );
-  const [formError, setFormError] = useState<string>();
 
   const phoneForm = useForm<OtpLoginPhoneFormInput, unknown, OtpLoginPhoneFormValues>({
     resolver: zodResolver(useMemo(() => createOtpLoginPhoneSchema(language), [language])),
@@ -47,6 +46,7 @@ export function VerifyOtpForm() {
   }, [language]);
 
   const onVerified = (response: AuthResponse) => {
+    toast.success(purpose === "REGISTER" ? t.authForm.accountCreated : t.authForm.loginSuccess);
     router.push(homeRouteForRole(response.user.role));
     router.refresh();
   };
@@ -70,13 +70,9 @@ export function VerifyOtpForm() {
   return (
     <form
       noValidate
-      onSubmit={phoneForm.handleSubmit((values) => {
-        setFormError(undefined);
-        setPhone(values.phone);
-      })}
+      onSubmit={phoneForm.handleSubmit((values) => setPhone(values.phone))}
       className="space-y-4"
     >
-      {formError ? <AuthAlert kind="error" message={formError} /> : null}
       <FormField
         id="phone"
         label={t.authForm.phone}

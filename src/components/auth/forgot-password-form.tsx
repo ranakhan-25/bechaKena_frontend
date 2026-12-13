@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
-import { AuthAlert } from "@/components/auth/auth-shell";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { OtpInput } from "@/components/auth/otp-input";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -14,6 +13,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useToast } from "@/lib/toast/toast-context";
 import {
   createForgotPasswordSchema,
   createResetPasswordSchema,
@@ -24,7 +24,6 @@ import {
 } from "@/lib/auth/validation";
 import { routes } from "@/lib/constants/routes";
 
-
 /**
  * Forgot password, one page, two steps:
  * 1) mobile/email -> OTP sent   2) OTP + new password -> reset.
@@ -33,10 +32,9 @@ import { routes } from "@/lib/constants/routes";
  */
 export function ForgotPasswordForm() {
   const { language, t, formatNumber } = useLanguage();
+  const toast = useToast();
   const [identifier, setIdentifier] = useState<string>();
   const [done, setDone] = useState(false);
-  const [formError, setFormError] = useState<string>();
-  const [notice, setNotice] = useState<string>();
   const [countdown, setCountdown] = useState(0);
   const [resending, setResending] = useState(false);
 
@@ -62,27 +60,25 @@ export function ForgotPasswordForm() {
   }, [countdown]);
 
   const requestOtp = async (values: ForgotPasswordFormValues) => {
-    setFormError(undefined);
     try {
       const response = await authApi.forgotPassword(values);
       setCountdown(response.resendAfterSeconds || 60);
       setIdentifier(values.identifier);
+      toast.success(t.authForm.otpSent);
     } catch (error) {
-      setFormError(authErrorMessage(error, language));
+      toast.error(authErrorMessage(error, language));
     }
   };
 
   const resend = async () => {
     if (!identifier) return;
-    setFormError(undefined);
-    setNotice(undefined);
     setResending(true);
     try {
       const response = await authApi.forgotPassword({ identifier });
       setCountdown(response.resendAfterSeconds || 60);
-      setNotice(t.authForm.newCodeSent);
+      toast.success(t.authForm.newCodeSent);
     } catch (error) {
-      setFormError(authErrorMessage(error, language));
+      toast.error(authErrorMessage(error, language));
     } finally {
       setResending(false);
     }
@@ -90,7 +86,6 @@ export function ForgotPasswordForm() {
 
   const resetPassword = async (values: ResetPasswordFormValues) => {
     if (!identifier) return;
-    setFormError(undefined);
     try {
       await authApi.resetPassword({
         identifier,
@@ -98,16 +93,20 @@ export function ForgotPasswordForm() {
         newPassword: values.newPassword,
       });
       setDone(true);
+      toast.success(t.authForm.passwordChanged);
     } catch (error) {
-      setFormError(authErrorMessage(error, language));
+      toast.error(authErrorMessage(error, language));
     }
   };
 
   if (done) {
     return (
       <div className="space-y-4">
-        <AuthAlert kind="success" message={t.authForm.passwordChanged} />
-        <Link href={routes.auth.login} className={buttonClassName("primary", "w-full py-3 text-base")}>
+        <p className="text-center text-sm text-stone-600">{t.authForm.passwordChanged}</p>
+        <Link
+          href={routes.auth.login}
+          className={buttonClassName("primary", "w-full py-3 text-base")}
+        >
           {t.common.loginAction}
         </Link>
       </div>
@@ -118,7 +117,6 @@ export function ForgotPasswordForm() {
     const errors = requestForm.formState.errors;
     return (
       <form noValidate onSubmit={requestForm.handleSubmit(requestOtp)} className="space-y-4">
-        {formError ? <AuthAlert kind="error" message={formError} /> : null}
         <FormField
           id="identifier"
           label={t.authForm.identifier}
@@ -149,8 +147,6 @@ export function ForgotPasswordForm() {
   return (
     <form noValidate onSubmit={resetForm.handleSubmit(resetPassword)} className="space-y-4">
       <p className="text-sm text-stone-600">{t.authForm.resetCodeFor(identifier)}</p>
-      {formError ? <AuthAlert kind="error" message={formError} /> : null}
-      {notice ? <AuthAlert kind="success" message={notice} /> : null}
       <Controller
         control={resetForm.control}
         name="otp"
@@ -178,7 +174,11 @@ export function ForgotPasswordForm() {
           {...resetForm.register("newPassword")}
         />
       </FormField>
-      <FormField id="confirmPassword" label={t.authForm.confirmNewPassword} error={errors.confirmPassword?.message}>
+      <FormField
+        id="confirmPassword"
+        label={t.authForm.confirmNewPassword}
+        error={errors.confirmPassword?.message}
+      >
         <PasswordInput
           id="confirmPassword"
           autoComplete="new-password"
@@ -213,11 +213,7 @@ export function ForgotPasswordForm() {
       </p>
       <button
         type="button"
-        onClick={() => {
-          setIdentifier(undefined);
-          setFormError(undefined);
-          setNotice(undefined);
-        }}
+        onClick={() => setIdentifier(undefined)}
         className="w-full text-center text-sm font-medium text-stone-600 transition hover:text-stone-900"
       >
         {t.authForm.useAnotherIdentifier}

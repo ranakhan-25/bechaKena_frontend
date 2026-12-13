@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { AuthAlert } from "@/components/auth/auth-shell";
 import { authApi } from "@/lib/api/auth";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useToast } from "@/lib/toast/toast-context";
 import type { RegisterableRole } from "@/types/auth";
 
 /** Official multicolour Google "G" mark. */
@@ -44,16 +44,15 @@ function GoogleMark() {
  * Honest behaviour today: the backend Google OAuth is not built yet, so
  * clicking first probes the endpoint. Only a real redirect response
  * sends the browser there; anything else (backend down, endpoint
- * missing) shows the server-unreachable message instead of stranding
+ * missing) shows the server-unreachable popup instead of stranding
  * the user on a browser error page. No fake success, ever.
  */
 export function GoogleAuthButton({ role }: { role?: RegisterableRole }) {
   const { t } = useLanguage();
+  const toast = useToast();
   const [connecting, setConnecting] = useState(false);
-  const [error, setError] = useState<string>();
 
   const startGoogle = async () => {
-    setError(undefined);
     setConnecting(true);
     const url = authApi.googleAuthUrl(role);
     const controller = new AbortController();
@@ -70,7 +69,7 @@ export function GoogleAuthButton({ role }: { role?: RegisterableRole }) {
       }
       throw new Error(`Google auth endpoint answered ${response.status}`);
     } catch {
-      setError(t.common.serverUnreachable);
+      toast.error(t.common.serverUnreachable);
       setConnecting(false);
     } finally {
       clearTimeout(timeout);
@@ -86,7 +85,6 @@ export function GoogleAuthButton({ role }: { role?: RegisterableRole }) {
         </span>
         <span className="h-px flex-1 bg-gradient-to-r from-amber-200 via-emerald-200 to-transparent" />
       </div>
-      {error ? <AuthAlert kind="error" message={error} /> : null}
       <button
         type="button"
         onClick={startGoogle}

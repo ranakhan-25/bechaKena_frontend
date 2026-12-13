@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { AuthAlert } from "@/components/auth/auth-shell";
 import { OtpInput } from "@/components/auth/otp-input";
 import { Button } from "@/components/ui/button";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useToast } from "@/lib/toast/toast-context";
 import type { AuthResponse, OtpPurpose } from "@/types/auth";
 
 const DEFAULT_RESEND_SECONDS = 60;
@@ -31,10 +31,9 @@ export function OtpVerify({
   submitLabel?: string;
 }) {
   const { language, t, formatNumber } = useLanguage();
+  const toast = useToast();
   const [otp, setOtp] = useState("");
   const [otpError, setOtpError] = useState<string>();
-  const [formError, setFormError] = useState<string>();
-  const [notice, setNotice] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(initialCountdown);
@@ -51,29 +50,25 @@ export function OtpVerify({
       return;
     }
     setOtpError(undefined);
-    setFormError(undefined);
-    setNotice(undefined);
     setSubmitting(true);
     try {
       const response = await authApi.verifyOtp({ phone, otp, purpose });
       onVerified(response);
     } catch (error) {
-      setFormError(authErrorMessage(error, language));
+      toast.error(authErrorMessage(error, language));
     } finally {
       setSubmitting(false);
     }
   };
 
   const resend = async () => {
-    setFormError(undefined);
-    setNotice(undefined);
     setResending(true);
     try {
       const response = await authApi.sendOtp({ phone, purpose });
       setCountdown(response.resendAfterSeconds || DEFAULT_RESEND_SECONDS);
-      setNotice(t.authForm.newCodeSentTo(phone));
+      toast.success(t.authForm.newCodeSentTo(phone));
     } catch (error) {
-      setFormError(authErrorMessage(error, language));
+      toast.error(authErrorMessage(error, language));
     } finally {
       setResending(false);
     }
@@ -82,8 +77,6 @@ export function OtpVerify({
   return (
     <div className="space-y-4">
       <p className="text-sm text-stone-600">{t.authForm.codeSentTo(phone)}</p>
-      {formError ? <AuthAlert kind="error" message={formError} /> : null}
-      {notice ? <AuthAlert kind="success" message={notice} /> : null}
       <OtpInput id="otp" value={otp} onChange={setOtp} disabled={submitting} error={otpError} />
       <Button
         type="button"

@@ -2,10 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { AuthAlert } from "@/components/auth/auth-shell";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -15,6 +14,7 @@ import { Select } from "@/components/ui/select";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useToast } from "@/lib/toast/toast-context";
 import {
   createRegisterSchema,
   type RegisterFormInput,
@@ -33,7 +33,7 @@ import { routes } from "@/lib/constants/routes";
 export function RegisterForm() {
   const router = useRouter();
   const { language, t } = useLanguage();
-  const [formError, setFormError] = useState<string>();
+  const toast = useToast();
   const form = useForm<RegisterFormInput, unknown, RegisterFormValues>({
     resolver: zodResolver(useMemo(() => createRegisterSchema(language), [language])),
     defaultValues: {
@@ -54,7 +54,6 @@ export function RegisterForm() {
   const errors = form.formState.errors;
 
   const submit = async (values: RegisterFormValues) => {
-    setFormError(undefined);
     try {
       const response = await authApi.register({
         name: values.name,
@@ -64,23 +63,23 @@ export function RegisterForm() {
         role: values.role,
       });
       if ("otpRequired" in response) {
+        toast.info(t.authForm.codeSentTo(response.phone));
         router.push(
           `${routes.auth.verifyOtp}?purpose=register&phone=${encodeURIComponent(response.phone)}`,
         );
         return;
       }
+      toast.success(t.authForm.accountCreated);
       router.push(homeRouteForRole(response.user.role));
       router.refresh();
     } catch (error) {
-      setFormError(authErrorMessage(error, language));
+      toast.error(authErrorMessage(error, language));
     }
   };
 
   return (
     <div className="space-y-3.5">
       <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-3.5">
-        {formError ? <AuthAlert kind="error" message={formError} /> : null}
-
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField id="role" label={t.authForm.joiningAs} error={errors.role?.message}>
             <Select
