@@ -37,10 +37,10 @@ export function PlaceholderSection({
       className={className}
     >
       <SectionHeading {...heading} />
-      <div className="mx-auto mt-7 max-w-2xl rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-8 text-center sm:mt-10 sm:px-6 sm:py-12">
+      <div className="mx-auto mt-7 max-w-2xl rounded-lg border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-8 text-center sm:mt-10 sm:px-6 sm:py-10">
         <span
           aria-hidden="true"
-          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-emerald-700 shadow-sm"
+          className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm"
         >
           <svg
             viewBox="0 0 24 24"

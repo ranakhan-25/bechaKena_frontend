@@ -6,6 +6,13 @@ import { cn } from "@/lib/utils/cn";
 /** Shared landing container: one width everywhere, matching the navbar. */
 export const landingContainerClass = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
 
+/**
+ * Shared landing section wrapper. Vertical padding rule (user,
+ * 2026-12-13): at most py-10 (40px) top/bottom on desktop, less on
+ * mobile (py-6) — sections must not take excess space above/below.
+ * Sections not using this wrapper (hero, slider, showcase, category,
+ * footer) follow the same cap.
+ */
 export function LandingSection({
   id,
   sectionKey,
@@ -24,7 +31,7 @@ export function LandingSection({
   return (
     <section
       id={id}
-      className={cn("scroll-mt-20 py-10 sm:py-20", className)}
+      className={cn("scroll-mt-20 py-6 sm:py-10", className)}
       style={
         sectionKey ? { background: sectionBackground(sectionKey, backgroundColor) } : undefined
       }

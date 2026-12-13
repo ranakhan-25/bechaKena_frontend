@@ -37,7 +37,7 @@ export function CategoryArchSection() {
       className="relative overflow-hidden"
       style={{ background: sectionBackground("categoryArch") }}
     >
-      <div className={cn(landingContainerClass, "relative py-10 sm:py-14")}>
+      <div className={cn(landingContainerClass, "relative py-6 sm:py-10")}>
         <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-5 lg:grid-cols-6">
           {categoryArch.items.map((item) => (
             <li key={item.query}>
@@ -79,7 +79,7 @@ export function CategoryArchSection() {
         </ul>
 
         {/* Wide new-collection banner strip. */}
-        <div className="bg-bk-dots relative mt-8 overflow-hidden rounded-2xl border border-emerald-900/10 bg-[#fbf8f1] shadow-sm shadow-emerald-900/5 sm:mt-10">
+        <div className="bg-bk-dots relative mt-8 overflow-hidden rounded-lg border border-emerald-900/10 bg-[#fbf8f1] shadow-sm shadow-emerald-900/5 sm:mt-10">
           <div className="relative flex flex-col items-center gap-4 px-5 py-6 text-center sm:px-8 md:flex-row md:gap-6 md:py-5 md:text-left">
             <p className="bk-display shrink-0 text-2xl font-extrabold leading-tight text-stone-800 sm:text-3xl">
               {banner.title}
@@ -98,11 +98,11 @@ export function CategoryArchSection() {
               width={800}
               height={400}
               unoptimized
-              className="h-28 w-auto max-w-full rounded-xl object-cover shadow-sm sm:h-32 md:h-36"
+              className="h-28 w-auto max-w-full rounded-lg object-cover shadow-sm sm:h-32 md:h-36"
             />
             <Link
               href={routes.search}
-              className="shrink-0 rounded-full bg-emerald-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:scale-[1.03] hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
+              className="shrink-0 rounded-lg bg-emerald-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:scale-[1.03] hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
               {banner.ctaLabel}
             </Link>

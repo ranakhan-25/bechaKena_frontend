@@ -40,7 +40,9 @@ p {
 
 /* BechaKena signature shape: market arch window. */
 .bk-arch {
-  border-radius: 999px 999px 1rem 1rem;
+  /* Arch top kept (signature shape); bottom corners rounded-lg
+     (0.5rem) per user rule 2026-12-13 — no larger rounding. */
+  border-radius: 999px 999px 0.5rem 0.5rem;
 }
 
 html {

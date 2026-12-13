@@ -54,7 +54,7 @@ export function ProductSearchBar({
       role="search"
       onSubmit={onSubmit}
       className={cn(
-        "group flex flex-col gap-1 rounded-3xl border border-emerald-900/10 bg-white/95 p-2 shadow-md shadow-emerald-900/10 backdrop-blur transition duration-300 sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:p-1.5",
+        "group flex flex-col gap-1 rounded-lg border border-emerald-900/10 bg-white/95 p-2 shadow-md shadow-emerald-900/10 backdrop-blur transition duration-300 sm:flex-row sm:items-center sm:gap-2 sm:p-1.5",
         "hover:shadow-lg hover:shadow-emerald-900/15 focus-within:border-emerald-500 focus-within:shadow-lg focus-within:shadow-emerald-600/20 focus-within:ring-4 focus-within:ring-emerald-500/20",
         "motion-reduce:transition-none",
         className,
@@ -127,7 +127,7 @@ export function ProductSearchBar({
       <button
         type="submit"
         aria-label={search.buttonLabel}
-        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:scale-[1.03] hover:shadow-md hover:shadow-emerald-700/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
+        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:scale-[1.03] hover:shadow-md hover:shadow-emerald-700/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
       >
         <svg
           aria-hidden="true"

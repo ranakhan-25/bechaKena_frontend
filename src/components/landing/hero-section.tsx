@@ -58,12 +58,12 @@ import { cn } from "@/lib/utils/cn";
  */
 const FLOAT_LAYOUT = [
   {
-    className: "right-[calc(50%_+_clamp(25rem,33vw,28rem))] top-14",
+    className: "right-[calc(50%_+_clamp(25rem,33vw,28rem))] top-10",
     rotate: "-6deg",
     delay: "0s",
   },
   {
-    className: "left-[calc(50%_+_clamp(25rem,33vw,28rem))] top-20",
+    className: "left-[calc(50%_+_clamp(25rem,33vw,28rem))] top-14",
     rotate: "5deg",
     delay: "0.8s",
   },
@@ -102,7 +102,8 @@ export function HeroSection() {
       className="relative overflow-hidden"
       style={{ background: sectionBackground("hero") }}
     >
-      {/* Sliding background images + light overlay for readable text. */}
+      {/* Sliding background images + light blue overlay (user, 2026-12-13:
+         blue and lighter than before, text still readable). */}
       <div aria-hidden="true" className="absolute inset-0">
         {hero.backgroundImages.map((src, index) => (
           <div
@@ -114,7 +115,7 @@ export function HeroSection() {
             style={{ backgroundImage: `url(${src})` }}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/60 to-white/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-blue-50/45 via-blue-100/25 to-blue-50/50" />
       </div>
 
       {/* Four small floating side images (desktop only, no overlap). */}
@@ -125,7 +126,7 @@ export function HeroSection() {
             key={image.src}
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute z-0 hidden w-[clamp(5.5rem,10vw,11rem)] lg:block",
+              "pointer-events-none absolute z-0 hidden w-[clamp(4.5rem,8vw,8.5rem)] lg:block",
               layout.className,
             )}
           >
@@ -135,7 +136,7 @@ export function HeroSection() {
               width={400}
               height={400}
               unoptimized
-              className="animate-float aspect-[4/3] h-auto w-full rounded-3xl object-cover shadow-lg shadow-emerald-900/15"
+              className="animate-float aspect-[4/3] h-auto w-full rounded-lg object-cover shadow-lg shadow-emerald-900/15"
               style={
                 {
                   "--float-rotate": layout.rotate,
@@ -150,39 +151,39 @@ export function HeroSection() {
       <div
         className={cn(
           landingContainerClass,
-          "relative z-10 pb-10 pt-10 text-center sm:pb-20 sm:pt-20",
+          "relative z-10 pb-8 pt-8 text-center sm:pb-10 sm:pt-10",
         )}
       >
         <div className="animate-fade-up mx-auto max-w-3xl">
-          <h1 className="bk-display text-[1.75rem] font-extrabold leading-snug sm:text-5xl">
+          <h1 className="bk-display pb-1 text-[1.6rem] font-extrabold leading-[1.25] sm:text-[2.6rem] sm:leading-[1.2]">
             {hero.titleParts.map((part) => (
               <span key={part.text} style={{ color: part.color }}>
                 {part.text}
               </span>
             ))}
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-stone-600 sm:mt-5 sm:text-lg">
+          <p className="mx-auto mt-3 max-w-2xl text-[15px] leading-[1.55] text-stone-700 sm:mt-3.5 sm:text-[17px]">
             {hero.subtitle}
           </p>
-          <ProductSearchBar className="mx-auto mt-6 w-full max-w-3xl text-left sm:mt-8" />
+          <ProductSearchBar className="mx-auto mt-5 w-full max-w-3xl text-left sm:mt-6" />
           {/* Category tag pills under the search (example hero). */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 sm:mt-5 sm:gap-2">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:mt-4 sm:gap-2">
             {hero.categories.map((category) => (
               <Link
                 key={category.query}
                 href={routes.searchQuery(category.query)}
-                className="rounded-full border border-emerald-900/10 bg-white/90 px-3 py-1 text-[13px] sm:px-4 sm:py-1.5 sm:text-sm font-medium text-stone-700 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-600/40 hover:text-emerald-800 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="rounded-lg border border-emerald-900/10 bg-white/90 px-3 py-1 text-[13px] sm:px-4 sm:py-1.5 sm:text-sm font-medium text-stone-700 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-600/40 hover:text-emerald-800 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 {category.label}
               </Link>
             ))}
           </div>
-          <div className="mt-5 flex justify-center sm:mt-7">
+          <div className="mt-4 flex justify-center sm:mt-5">
             <JoinCta cta={hero.cta} ctaLoggedIn={hero.ctaLoggedIn} />
           </div>
         </div>
 
-        <div className="animate-fade-up mt-8 text-left sm:mt-12 [animation-delay:200ms]">
+        <div className="animate-fade-up mt-6 text-left sm:mt-8 [animation-delay:200ms]">
           <HeroStats />
         </div>
       </div>

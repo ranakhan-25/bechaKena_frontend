@@ -44,7 +44,7 @@ function AvatarPlaceholder({ roleLabel }: { roleLabel: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-t-full rounded-b-2xl bg-gradient-to-br from-emerald-600 via-teal-500 to-amber-500 text-base font-extrabold text-white shadow-md shadow-emerald-900/15 sm:h-14 sm:w-14 sm:text-lg"
+      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-t-full rounded-b-lg bg-gradient-to-br from-emerald-600 via-teal-500 to-amber-500 text-base font-extrabold text-white shadow-md shadow-emerald-900/15 sm:h-14 sm:w-14 sm:text-lg"
     >
       {roleLabel.slice(0, 1)}
     </span>
@@ -92,7 +92,7 @@ export function TestimonialsSection() {
         onTouchStart={() => setPaused(true)}
         onTouchEnd={() => setPaused(false)}
       >
-        <div className="overflow-hidden rounded-t-[5rem] rounded-b-3xl border border-emerald-900/10 bg-gradient-to-b from-emerald-50/80 via-white to-amber-50/70 shadow-sm shadow-emerald-900/5">
+        <div className="overflow-hidden rounded-lg border border-emerald-900/10 bg-gradient-to-b from-emerald-50/80 via-white to-amber-50/70 shadow-sm shadow-emerald-900/5">
           <div
             className="flex transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
             style={{ transform: `translateX(-${index * 100}%)` }}
@@ -101,7 +101,7 @@ export function TestimonialsSection() {
               <figure
                 key={`${item.roleLabel}-${itemIndex}`}
                 aria-hidden={itemIndex !== index}
-                className="flex w-full shrink-0 flex-col items-center px-6 py-8 text-center sm:px-12 sm:py-11"
+                className="flex w-full shrink-0 flex-col items-center px-6 py-8 text-center sm:px-12 sm:py-10"
               >
                 <QuoteMark />
                 <blockquote className="mt-4 max-w-xl text-base font-medium leading-relaxed text-stone-800 sm:mt-5 sm:text-xl">
@@ -114,7 +114,7 @@ export function TestimonialsSection() {
                       {item.roleLabel}
                     </span>
                     {item.isExample ? (
-                      <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                      <span className="mt-0.5 inline-block rounded-lg bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
                         {testimonials.exampleLabel}
                       </span>
                     ) : null}
@@ -130,7 +130,7 @@ export function TestimonialsSection() {
             type="button"
             aria-label={testimonials.previousLabel}
             onClick={() => goTo(index - 1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-900/15 bg-white text-emerald-700 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-900/15 bg-white text-emerald-700 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
               <path d="m14.5 5.5-6 6.5 6 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -157,7 +157,7 @@ export function TestimonialsSection() {
             type="button"
             aria-label={testimonials.nextLabel}
             onClick={() => goTo(index + 1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-900/15 bg-white text-emerald-700 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-900/15 bg-white text-emerald-700 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 motion-reduce:transition-none"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
               <path d="m9.5 5.5 6 6.5-6 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />

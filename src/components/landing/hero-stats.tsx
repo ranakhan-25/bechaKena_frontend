@@ -84,19 +84,19 @@ function StatIcon({ icon }: { icon: HeroStatIcon }) {
   return (
     <span
       aria-hidden="true"
-      className="relative flex h-10 w-9 shrink-0 items-center justify-center sm:h-12 sm:w-11"
+      className="relative flex h-10 w-9 shrink-0 items-center justify-center sm:h-11 sm:w-10"
     >
       {/* Tilted back arch (layered depth). */}
       <span
         className={cn(
-          "absolute inset-0 -rotate-6 rounded-b-2xl rounded-t-full bg-gradient-to-br opacity-35 transition duration-300 group-hover:-rotate-12 motion-reduce:transition-none motion-reduce:group-hover:-rotate-6",
+          "absolute inset-0 -rotate-6 rounded-b-lg rounded-t-full bg-gradient-to-br opacity-35 transition duration-300 group-hover:-rotate-12 motion-reduce:transition-none motion-reduce:group-hover:-rotate-6",
           statGradients[icon],
         )}
       />
       {/* Front arch badge with inner highlight ring + ground shadow. */}
       <span
         className={cn(
-          "absolute inset-0 flex items-center justify-center rounded-b-2xl rounded-t-full bg-gradient-to-br text-white shadow-md shadow-emerald-900/25 ring-1 ring-inset ring-white/40 transition duration-300 group-hover:-translate-y-0.5 group-hover:rotate-3 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:rotate-0",
+          "absolute inset-0 flex items-center justify-center rounded-b-lg rounded-t-full bg-gradient-to-br text-white shadow-md shadow-emerald-900/25 ring-1 ring-inset ring-white/40 transition duration-300 group-hover:-translate-y-0.5 group-hover:rotate-3 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:rotate-0",
           statGradients[icon],
         )}
       >
@@ -139,7 +139,7 @@ export function HeroStats() {
             <Link
               href={stat.href}
               className={cn(
-                "group relative flex h-full items-center gap-2.5 overflow-hidden rounded-2xl border border-emerald-900/10 bg-white/90 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4 shadow-sm shadow-emerald-900/5 backdrop-blur",
+                "group relative flex h-full items-center gap-2.5 overflow-hidden rounded-lg border border-emerald-900/10 bg-white/90 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 shadow-sm shadow-emerald-900/5 backdrop-blur",
                 "transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/15",
                 "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40",
                 "active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0",

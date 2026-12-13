@@ -46,14 +46,14 @@ export function SearchPageContent() {
           {isLoading ? (
             <p className="py-12 text-center text-stone-600">{t.common.loading}</p>
           ) : items.length === 0 ? (
-            <div className="rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-6 py-14 text-center">
+            <div className="rounded-lg border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-6 py-14 text-center">
               <p className="text-lg font-semibold text-stone-800">{t.searchPage.emptyTitle}</p>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-600">
                 {t.searchPage.emptyDescription}
               </p>
               <Link
                 href="/#market"
-                className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:scale-[1.03] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
+                className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:scale-[1.03] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
               >
                 {t.searchPage.browseMarket}
               </Link>
@@ -63,7 +63,7 @@ export function SearchPageContent() {
               {items.map((item) => (
                 <li
                   key={item.id}
-                  className="rounded-2xl border border-emerald-900/10 bg-white px-5 py-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="rounded-lg border border-emerald-900/10 bg-white px-5 py-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   <p className="font-semibold text-stone-900">{item.name}</p>
                   {item.businessName ? (

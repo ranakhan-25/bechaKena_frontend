@@ -27,7 +27,7 @@ export function CollectionsSection() {
         {collections.items.map((item) => (
           <article
             key={item.title}
-            className="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm shadow-emerald-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-900/15 lg:aspect-[16/11]"
+            className="group relative aspect-[4/3] overflow-hidden rounded-lg shadow-sm shadow-emerald-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-900/15 lg:aspect-[16/11]"
           >
             <Image
               src={item.image}
@@ -50,7 +50,7 @@ export function CollectionsSection() {
               </p>
               <Link
                 href={item.href}
-                className="mt-3 inline-block bg-white px-5 py-2 sm:mt-4 sm:px-6 sm:py-2.5 text-xs font-bold uppercase tracking-widest text-stone-900 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                className="mt-3 inline-block rounded-lg bg-white px-5 py-2 sm:mt-4 sm:px-6 sm:py-2.5 text-xs font-bold uppercase tracking-widest text-stone-900 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
               >
                 {item.ctaLabel}
               </Link>

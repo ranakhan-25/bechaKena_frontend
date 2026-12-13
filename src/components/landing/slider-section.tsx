@@ -39,7 +39,7 @@ export function SliderSection() {
                 href={image.href}
                 aria-hidden={duplicate || undefined}
                 tabIndex={duplicate ? -1 : undefined}
-                className="group/card relative shrink-0 overflow-hidden rounded-2xl border border-emerald-900/10 shadow-sm shadow-emerald-900/5 transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="group/card relative shrink-0 overflow-hidden rounded-lg border border-emerald-900/10 shadow-sm shadow-emerald-900/5 transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <Image
                   src={image.src}

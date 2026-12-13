@@ -23,7 +23,7 @@ export function SiteFooter() {
       className="border-t border-emerald-900/10 text-stone-800"
       style={{ background: sectionBackground("footer") }}
     >
-      <div className={cn(landingContainerClass, "grid gap-7 py-9 sm:grid-cols-2 sm:gap-10 sm:py-12 lg:grid-cols-4")}>
+      <div className={cn(landingContainerClass, "grid gap-7 py-8 sm:grid-cols-2 sm:gap-10 sm:py-10 lg:grid-cols-4")}>
         <div className="lg:col-span-2">
           <Link href={routes.home} className="flex items-center gap-2.5" aria-label={`${brand} — ${t.common.home}`}>
             <span

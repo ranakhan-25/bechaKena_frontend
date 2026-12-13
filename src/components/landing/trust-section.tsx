@@ -52,7 +52,7 @@ function TrustGroup({
   accentClass: string;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-t-[7rem] rounded-b-3xl border border-emerald-900/10 bg-white/85 px-5 pb-6 pt-12 shadow-sm shadow-emerald-900/5 sm:px-8 sm:pb-8 sm:pt-14">
+    <div className="relative overflow-hidden rounded-lg border border-emerald-900/10 bg-white/85 px-5 pb-6 pt-7 shadow-sm shadow-emerald-900/5 sm:px-8 sm:pb-8 sm:pt-8">
       <div
         aria-hidden="true"
         className={`absolute inset-x-0 top-0 h-2.5 bg-gradient-to-r ${accentClass}`}

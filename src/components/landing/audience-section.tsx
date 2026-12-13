@@ -30,7 +30,7 @@ export function AudienceSection({
     <LandingSection id={id} sectionKey={sectionKey}>
       <div className="grid items-stretch gap-6 sm:gap-10 lg:grid-cols-2 lg:gap-14">
         <div className={cn("animate-fade-up", reverse && "lg:order-2")}>
-          <div className="group relative h-48 overflow-hidden rounded-3xl sm:h-80 border border-emerald-900/10 shadow-lg shadow-emerald-900/10 transition duration-500 hover:shadow-xl hover:shadow-emerald-900/15 motion-reduce:transition-none sm:h-80 lg:h-full lg:min-h-[28rem]">
+          <div className="group relative h-48 overflow-hidden rounded-lg sm:h-80 border border-emerald-900/10 shadow-lg shadow-emerald-900/10 transition duration-500 hover:shadow-xl hover:shadow-emerald-900/15 motion-reduce:transition-none sm:h-80 lg:h-full lg:min-h-[28rem]">
             <Image
               src={content.image}
               alt={content.imageAlt}

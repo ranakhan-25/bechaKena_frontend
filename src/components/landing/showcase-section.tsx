@@ -24,24 +24,26 @@ import { cn } from "@/lib/utils/cn";
  * Background (user request 2026-12-13): one background image over
  * the whole section, shown lightly with the entire background
  * blurred — a hazy, faint wash ("ঝাপসা, হালকা দেখা যাবে"), clearly
- * present but soft. Only the background layer is blurred (26px
- * blur at 65% opacity under a white scrim, scaled 110% so blurred
+ * present but soft. Only the background layer is blurred (10px
+ * blur at 80% opacity under a light white scrim — reduced
+ * 2026-12-13 because 26px/65% hid the image entirely — scaled
+ * 110% so blurred
  * edges show no transparent fringe); title, hashtag and the six
  * small images sit above it sharp and fully readable.
  */
 
 /** Desktop collage positions/sizes for the 6 small images. */
 const COLLAGE_LAYOUT = [
-  "left-[3%] top-4 w-44",
-  "left-[13%] top-[54%] w-32",
-  "right-[3%] top-8 w-40",
-  "right-[14%] top-[56%] w-32",
-  "left-[37%] bottom-0 w-36",
-  "right-[31%] bottom-6 w-28",
+  "left-[8%] top-2 w-36",
+  "left-[16%] top-[52%] w-28",
+  "right-[8%] top-4 w-32",
+  "right-[17%] top-[54%] w-28",
+  "left-[38%] bottom-0 w-32",
+  "right-[33%] bottom-2 w-24",
 ] as const;
 
 const imageClass =
-  "aspect-[4/3] h-auto w-full rounded-2xl object-cover shadow-md shadow-emerald-900/10 transition duration-300 hover:-translate-y-1.5 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-900/15 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100";
+  "aspect-[4/3] h-auto w-full rounded-lg object-cover shadow-md shadow-emerald-900/10 transition duration-300 hover:-translate-y-1.5 hover:scale-[1.03] hover:shadow-lg hover:shadow-emerald-900/15 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100";
 
 export function ShowcaseSection() {
   const { language } = useLanguage();
@@ -49,10 +51,10 @@ export function ShowcaseSection() {
 
   const centre = (
     <>
-      <h2 className="bk-title text-4xl font-extrabold tracking-wide sm:text-6xl">
+      <h2 className="bk-title text-4xl font-extrabold tracking-wide sm:text-5xl">
         {showcase.title}
       </h2>
-      <p className="mt-2 text-base font-semibold text-stone-600 sm:mt-3 sm:text-lg">{showcase.hashtag}</p>
+      <p className="mt-1.5 text-base font-semibold text-stone-600 sm:mt-2 sm:text-lg">{showcase.hashtag}</p>
     </>
   );
 
@@ -70,15 +72,15 @@ export function ShowcaseSection() {
           fill
           unoptimized
           sizes="100vw"
-          className="scale-110 object-cover opacity-[0.65] blur-[26px]"
+          className="scale-110 object-cover opacity-[0.8] blur-[10px]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-white/35 to-white/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/25 to-white/45" />
       </div>
-      <div className={cn(landingContainerClass, "relative z-10 py-10 sm:py-20")}>
+      <div className={cn(landingContainerClass, "relative z-10 py-6 sm:py-10")}>
         {/* Mobile/tablet: centre text, images in a grid below. */}
         <div className="animate-fade-up text-center lg:hidden">
           {centre}
-          <div className="mx-auto mt-7 grid max-w-lg grid-cols-3 gap-2.5 sm:mt-10 sm:gap-4">
+          <div className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-2 sm:mt-6 sm:gap-3">
             {showcase.images.map((image) => (
               <Image
                 key={image.src}
@@ -94,7 +96,7 @@ export function ShowcaseSection() {
         </div>
 
         {/* Desktop: loose collage around the centre text. */}
-        <div className="relative hidden h-[560px] lg:block">
+        <div className="relative hidden h-[420px] lg:block">
           {showcase.images.slice(0, 6).map((image, index) => (
             <div
               key={image.src}
@@ -111,7 +113,7 @@ export function ShowcaseSection() {
               />
             </div>
           ))}
-          <div className="animate-fade-up absolute inset-x-0 top-[30%] text-center">
+          <div className="animate-fade-up absolute inset-x-0 top-[32%] text-center">
             {centre}
           </div>
         </div>
