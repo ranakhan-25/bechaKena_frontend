@@ -145,6 +145,24 @@ export interface LandingContent {
     items: Array<{ title: string; description: string }>;
     images: Array<{ src: string; alt: string }>;
   };
+  /**
+   * Collections section (user design, 2026-12-13, modelled on his
+   * example screenshot): centred heading + two large image cards
+   * with overlay title/subtitle and a "Shop now" button. Images are
+   * brand placeholders — user/admin will replace them later via CMS.
+   * No eyebrow/badge text.
+   */
+  collections: {
+    heading: SectionHeadingCopy;
+    items: Array<{
+      title: string;
+      subtitle: string;
+      image: string;
+      imageAlt: string;
+      ctaLabel: string;
+      href: string;
+    }>;
+  };
   market: PlaceholderCopy;
   about: {
     heading: SectionHeadingCopy;
@@ -404,6 +422,31 @@ const bnContent: LandingContent = {
       { src: "/images/slider-store.svg", alt: "ব্যবসার ছবি" },
       { src: "/images/slider-wallet.svg", alt: "পেমেন্টের ওয়ালেটের ছবি" },
       { src: "/images/slider-book.svg", alt: "হিসাবের খাতার ছবি" },
+    ],
+  },
+  collections: {
+    heading: {
+      title: "সবার পছন্দের কালেকশন",
+      description:
+        "নিত্যপ্রয়োজনীয় মুদি পণ্য থেকে পোশাক ও ফ্যাশন — কাছের ব্যবসা আর মার্কেট থেকে যত্নে সাজানো পছন্দের সংগ্রহ, ঘরে বসেই কিনুন।",
+    },
+    items: [
+      {
+        title: "মুদি ও নিত্যপণ্য",
+        subtitle: "প্রতিদিনের প্রয়োজন, পরিচিত ব্যবসা থেকে ঘরে পৌঁছে যাবে",
+        image: "/images/collection-grocery.svg",
+        imageAlt: "মুদি ও নিত্যপণ্যের কালেকশনের ছবি",
+        ctaLabel: "এখনই কিনুন",
+        href: routes.searchQuery("মুদি পণ্য"),
+      },
+      {
+        title: "পোশাক ও ফ্যাশন",
+        subtitle: "সব বয়সের পোশাক, সাইজ আর রঙ বেছে অর্ডার করুন",
+        image: "/images/collection-fashion.svg",
+        imageAlt: "পোশাক ও ফ্যাশন কালেকশনের ছবি",
+        ctaLabel: "এখনই কিনুন",
+        href: routes.searchQuery("পোশাক"),
+      },
     ],
   },
   market: {
@@ -698,6 +741,31 @@ const enContent: LandingContent = {
       { src: "/images/slider-store.svg", alt: "Business illustration" },
       { src: "/images/slider-wallet.svg", alt: "Payment wallet illustration" },
       { src: "/images/slider-book.svg", alt: "Accounts ledger illustration" },
+    ],
+  },
+  collections: {
+    heading: {
+      title: "Collections You'll Love",
+      description:
+        "From everyday grocery essentials to clothing and fashion — thoughtfully gathered from businesses and markets near you, ready to order from home.",
+    },
+    items: [
+      {
+        title: "Grocery & Daily Essentials",
+        subtitle: "Everyday needs from familiar businesses, delivered to your door",
+        image: "/images/collection-grocery.svg",
+        imageAlt: "Grocery and daily essentials collection illustration",
+        ctaLabel: "Shop now",
+        href: routes.searchQuery("grocery essentials"),
+      },
+      {
+        title: "Clothing & Fashion",
+        subtitle: "Outfits for every age — pick your size and colour and order",
+        image: "/images/collection-fashion.svg",
+        imageAlt: "Clothing and fashion collection illustration",
+        ctaLabel: "Shop now",
+        href: routes.searchQuery("clothing"),
+      },
     ],
   },
   market: {
