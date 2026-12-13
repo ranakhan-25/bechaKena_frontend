@@ -282,18 +282,44 @@ export interface LandingContent {
  * intentionally overrides the shop→business copy rule for this one
  * menu item). Hrefs are root-anchored (/#market) so the same shared
  * navbar works from the dashboard too, not only on the landing page.
+ *
+ * Shop is a dropdown (user rule, 2026-12-13) with three distinct
+ * destinations: all products, all businesses and markets. Visible
+ * copy keeps the দোকান→ব্যবসা rule inside the dropdown.
  */
-export const landingNavLinksByLanguage: Record<Language, Array<{ label: string; href: string }>> = {
+export interface LandingNavLink {
+  label: string;
+  href: string;
+  children?: Array<{ label: string; href: string; description: string }>;
+}
+
+export const landingNavLinksByLanguage: Record<Language, LandingNavLink[]> = {
   bn: [
     { label: "হোম", href: routes.home },
-    { label: "শপ", href: "/#market" },
+    {
+      label: "শপ",
+      href: "/#market",
+      children: [
+        { label: "সব পণ্য", href: routes.products, description: "সব ব্যবসার সব পণ্য" },
+        { label: "সব ব্যবসা", href: routes.businesses, description: "কাছের ব্যবসা খুঁজে নিন" },
+        { label: "মার্কেটসমূহ", href: routes.markets, description: "মার্কেট ধরে ঘুরে দেখুন" },
+      ],
+    },
     { label: "আমাদের সম্পর্কে", href: "/#about" },
     { label: "প্যাকেজ", href: "/#pricing" },
     { label: "যোগাযোগ", href: "/#contact" },
   ],
   en: [
     { label: "Home", href: routes.home },
-    { label: "Shop", href: "/#market" },
+    {
+      label: "Shop",
+      href: "/#market",
+      children: [
+        { label: "All products", href: routes.products, description: "Products from every business" },
+        { label: "All businesses", href: routes.businesses, description: "Find a business near you" },
+        { label: "Markets", href: routes.markets, description: "Browse market by market" },
+      ],
+    },
     { label: "About", href: "/#about" },
     { label: "Packages", href: "/#pricing" },
     { label: "Contact", href: "/#contact" },

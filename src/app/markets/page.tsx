@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+
+import { SiteFooter } from "@/components/landing/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { ShopListPageContent } from "@/components/shop/shop-list-page-content";
+
+export const metadata: Metadata = { title: "মার্কেটসমূহ" };
+
+/** All markets — navbar Shop dropdown destination, shared navbar/footer. */
+export default function MarketsPage() {
+  return (
+    <>
+      <SiteHeader />
+      <ShopListPageContent kind="markets" />
+      <SiteFooter />
+    </>
+  );
+}

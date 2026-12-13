@@ -18,6 +18,8 @@ export const endpoints = {
   },
   users: { base: "/users" },
   shops: { base: "/shops" },
+  /** Public all-businesses listing (navbar Shop dropdown). */
+  businesses: { base: "/businesses" },
   markets: { base: "/markets" },
   categories: { base: "/categories" },
   products: { base: "/products" },

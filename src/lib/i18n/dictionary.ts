@@ -34,6 +34,7 @@ const bn = {
     mobile: "মোবাইল নেভিগেশন",
     openMenu: "মেনু খুলুন",
     closeMenu: "মেনু বন্ধ করুন",
+    shopMenu: "শপ মেনু",
     footerLinks: "ফুটার লিংক",
     dashboardLinks: "ড্যাশবোর্ড লিংক",
   },
@@ -171,6 +172,31 @@ const bn = {
       "ব্যবসায়ীরা পণ্য যোগ করলে এখানে ফলাফল দেখা যাবে। অন্য নামে আবার খুঁজে দেখতে পারেন।",
     browseMarket: "শপ দেখুন",
   },
+  shopPages: {
+    total: (count: string) => `মোট ${count}টি`,
+    businessCount: (count: string) => `${count}টি ব্যবসা`,
+    products: {
+      title: "সব পণ্য",
+      description: "সব ব্যবসার সব পণ্য এক জায়গায় — পছন্দের পণ্য খুঁজে নিন।",
+      emptyTitle: "এখনো কোনো পণ্য নেই",
+      emptyDescription:
+        "ব্যবসায়ীরা পণ্য যোগ করলেই সব পণ্য এখানে দেখা যাবে। কোনো ডেমো পণ্য দেখানো হয় না।",
+    },
+    businesses: {
+      title: "সব ব্যবসা",
+      description: "বেচাকেনায় থাকা সব ব্যবসা এক জায়গায় — কাছের ব্যবসা খুঁজে নিন।",
+      emptyTitle: "এখনো কোনো ব্যবসা নেই",
+      emptyDescription:
+        "ব্যবসায়ীরা যোগ দিলেই সব ব্যবসা এখানে দেখা যাবে। কোনো ডেমো ব্যবসা দেখানো হয় না।",
+    },
+    markets: {
+      title: "মার্কেটসমূহ",
+      description: "সব মার্কেট এক জায়গায় — মার্কেট ধরে ব্যবসা খুঁজে নিন।",
+      emptyTitle: "এখনো কোনো মার্কেট নেই",
+      emptyDescription:
+        "মার্কেট যোগ হলেই সব মার্কেট এখানে দেখা যাবে। কোনো ডেমো মার্কেট দেখানো হয় না।",
+    },
+  },
   notificationsPage: {
     title: "নোটিফিকেশন",
     description: "আপনার সব নোটিফিকেশন এখানে দেখা যাবে।",
@@ -284,6 +310,7 @@ const en: Dictionary = {
     mobile: "Mobile navigation",
     openMenu: "Open menu",
     closeMenu: "Close menu",
+    shopMenu: "Shop menu",
     footerLinks: "Footer links",
     dashboardLinks: "Dashboard links",
   },
@@ -424,6 +451,31 @@ const en: Dictionary = {
     emptyDescription:
       "Results will appear here once businesses add their products. Try searching with another name.",
     browseMarket: "Browse the shop",
+  },
+  shopPages: {
+    total: (count: string) => `${count} in total`,
+    businessCount: (count: string) => `${count} businesses`,
+    products: {
+      title: "All products",
+      description: "Every product from every business in one place — find what you need.",
+      emptyTitle: "No products yet",
+      emptyDescription:
+        "All products will appear here once businesses add them. No demo products are shown.",
+    },
+    businesses: {
+      title: "All businesses",
+      description: "Every business on BechaKena in one place — find one near you.",
+      emptyTitle: "No businesses yet",
+      emptyDescription:
+        "All businesses will appear here once owners join. No demo businesses are shown.",
+    },
+    markets: {
+      title: "Markets",
+      description: "Every market in one place — browse businesses market by market.",
+      emptyTitle: "No markets yet",
+      emptyDescription:
+        "All markets will appear here once they are added. No demo markets are shown.",
+    },
   },
   notificationsPage: {
     title: "Notifications",
