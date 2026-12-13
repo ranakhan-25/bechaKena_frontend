@@ -95,11 +95,11 @@ export function ShopListPageContent({ kind }: { kind: ShopListKind }) {
   const cards = data?.cards ?? [];
 
   return (
-    <main className="bg-stone-50">
+    <section className="bg-stone-50">
       <div className={cn(landingContainerClass, "py-5 sm:py-8")}>
-        <h1 className="bk-title pb-1 text-2xl font-extrabold leading-[1.25] sm:text-4xl">
+        <h2 className="bk-title pb-1 text-2xl font-extrabold leading-[1.25] sm:text-4xl">
           {copy.title}
-        </h1>
+        </h2>
         <p className="mt-1.5 max-w-2xl text-[15px] leading-[1.55] text-stone-600 sm:mt-2 sm:text-lg">
           {copy.description}
         </p>
@@ -179,6 +179,6 @@ export function ShopListPageContent({ kind }: { kind: ShopListKind }) {
           )}
         </div>
       </div>
-    </main>
+    </section>
   );
 }

@@ -50,16 +50,19 @@ export function SectionHeading({
   title,
   description,
   align = "center",
+  titleAs: TitleTag = "h2",
 }: {
   title: string;
   description?: string;
   align?: "center" | "left";
+  /** "h1" when the section is a standalone page (navbar menu routes). */
+  titleAs?: "h1" | "h2";
 }) {
   return (
     <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
-      <h2 className="bk-title pb-1 text-2xl font-extrabold leading-[1.25] sm:text-4xl">
+      <TitleTag className="bk-title pb-1 text-2xl font-extrabold leading-[1.25] sm:text-4xl">
         {title}
-      </h2>
+      </TitleTag>
       {description ? (
         <p className="mt-1.5 text-[15px] leading-[1.55] text-stone-600 sm:mt-2 sm:text-lg">{description}</p>
       ) : null}

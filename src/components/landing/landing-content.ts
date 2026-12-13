@@ -280,8 +280,9 @@ export interface LandingContent {
  * takes its place; the Market item is labelled Shop/শপ in the navbar
  * ONLY (landing Market section heading/copy unchanged; this label
  * intentionally overrides the shop→business copy rule for this one
- * menu item). Hrefs are root-anchored (/#market) so the same shared
- * navbar works from the dashboard too, not only on the landing page.
+ * menu item). Every navbar menu has its OWN route and page (user
+ * rule, 2026-12-13) — no navbar/footer menu link is a landing-page
+ * anchor; the landing sections themselves stay on the home page.
  *
  * Shop is a dropdown (user rule, 2026-12-13) with three distinct
  * destinations: all products, all businesses and markets. Visible
@@ -298,31 +299,31 @@ export const landingNavLinksByLanguage: Record<Language, LandingNavLink[]> = {
     { label: "হোম", href: routes.home },
     {
       label: "শপ",
-      href: "/#market",
+      href: routes.products,
       children: [
         { label: "সব পণ্য", href: routes.products, description: "সব ব্যবসার সব পণ্য" },
         { label: "সব ব্যবসা", href: routes.businesses, description: "কাছের ব্যবসা খুঁজে নিন" },
         { label: "মার্কেটসমূহ", href: routes.markets, description: "মার্কেট ধরে ঘুরে দেখুন" },
       ],
     },
-    { label: "আমাদের সম্পর্কে", href: "/#about" },
-    { label: "প্যাকেজ", href: "/#pricing" },
-    { label: "যোগাযোগ", href: "/#contact" },
+    { label: "আমাদের সম্পর্কে", href: routes.about },
+    { label: "প্যাকেজ", href: routes.packages },
+    { label: "যোগাযোগ", href: routes.contact },
   ],
   en: [
     { label: "Home", href: routes.home },
     {
       label: "Shop",
-      href: "/#market",
+      href: routes.products,
       children: [
         { label: "All products", href: routes.products, description: "Products from every business" },
         { label: "All businesses", href: routes.businesses, description: "Find a business near you" },
         { label: "Markets", href: routes.markets, description: "Browse market by market" },
       ],
     },
-    { label: "About", href: "/#about" },
-    { label: "Packages", href: "/#pricing" },
-    { label: "Contact", href: "/#contact" },
+    { label: "About", href: routes.about },
+    { label: "Packages", href: routes.packages },
+    { label: "Contact", href: routes.contact },
   ],
 };
 

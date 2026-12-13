@@ -27,6 +27,11 @@ export const routes = {
   products: "/products",
   businesses: "/businesses",
   markets: "/markets",
+  /** Every navbar menu has its own route/page (user rule,
+   *  2026-12-13) — no navbar menu is a landing-page anchor. */
+  about: "/about",
+  packages: "/packages",
+  contact: "/contact",
   settings: "/settings",
   auth: {
     login: "/login",

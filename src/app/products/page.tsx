@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PageBanner } from "@/components/banners/page-banner";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ShopListPageContent } from "@/components/shop/shop-list-page-content";
@@ -11,7 +12,10 @@ export default function ProductsPage() {
   return (
     <>
       <SiteHeader />
-      <ShopListPageContent kind="products" />
+      <main>
+        <PageBanner page="products" />
+        <ShopListPageContent kind="products" />
+      </main>
       <SiteFooter />
     </>
   );

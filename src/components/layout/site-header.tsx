@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
@@ -45,6 +46,11 @@ export function SiteHeader() {
   const { language, t } = useLanguage();
   const { auth, brand, brandTagline } = landingContentByLanguage[language];
   const landingNavLinks = landingNavLinksByLanguage[language];
+  const pathname = usePathname();
+  // Every navbar menu is its own route now, so the current menu can be
+  // highlighted (home matches only "/" exactly).
+  const isActiveLink = (href: string) =>
+    href === routes.home ? pathname === routes.home : pathname === href;
   const closeMenu = () => setMenuOpen(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -106,7 +112,11 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-md px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+                aria-current={isActiveLink(link.href) ? "page" : undefined}
+                className={cn(
+                  "rounded-md px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800",
+                  isActiveLink(link.href) && "bg-emerald-50 font-semibold text-emerald-800",
+                )}
               >
                 {link.label}
               </Link>
@@ -217,7 +227,11 @@ export function SiteHeader() {
                     key={link.href}
                     href={link.href}
                     onClick={closeMenu}
-                    className={mobileItemClass}
+                    aria-current={isActiveLink(link.href) ? "page" : undefined}
+                    className={cn(
+                      mobileItemClass,
+                      isActiveLink(link.href) && "bg-emerald-50 font-semibold text-emerald-800",
+                    )}
                   >
                     {link.label}
                   </Link>

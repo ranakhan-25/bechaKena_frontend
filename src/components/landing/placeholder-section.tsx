@@ -14,6 +14,7 @@ export function PlaceholderSection({
   backgroundColor,
   className,
   heading,
+  headingAs,
   placeholderTitle,
   placeholderDescription,
   cta,
@@ -24,6 +25,8 @@ export function PlaceholderSection({
   backgroundColor?: string;
   className?: string;
   heading: { title: string; description: string };
+  /** "h1" when rendered as a standalone page (navbar menu routes). */
+  headingAs?: "h1" | "h2";
   placeholderTitle: string;
   placeholderDescription: string;
   cta: { label: string; href: string };
@@ -36,7 +39,7 @@ export function PlaceholderSection({
       backgroundColor={backgroundColor}
       className={className}
     >
-      <SectionHeading {...heading} />
+      <SectionHeading {...heading} titleAs={headingAs} />
       <div className="mx-auto mt-5 max-w-2xl rounded-lg border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-6 text-center sm:mt-5 sm:px-6 sm:py-8">
         <span
           aria-hidden="true"
