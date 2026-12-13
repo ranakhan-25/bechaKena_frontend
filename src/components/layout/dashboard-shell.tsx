@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
@@ -9,6 +9,7 @@ import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { SiteHeader } from "@/components/layout/site-header";
 import { GradientDefs } from "@/components/ui/gradient-defs";
+import { menuMotionClass } from "@/components/ui/motion";
 import { useAuth } from "@/lib/auth/auth-context";
 import { dashboardConfigByRole } from "@/lib/config/dashboard-menus";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -34,6 +35,20 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeGradientId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const menus = user ? dashboardConfigByRole[user.role].menus : [];
+  const drawerButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the drawer and returns focus to its trigger button.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+        drawerButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
 
   return (
     <div className="min-h-screen bg-stone-50">
@@ -57,55 +72,77 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             2026-12-13. Keep header shrink-0 + list flex-1 overflow
             so the first item is always fully visible.
           */}
-          {drawerOpen ? (
-            <div className="fixed inset-0 z-50 lg:hidden">
-              <button
-                type="button"
-                aria-label={t.nav.closeMenu}
-                className="absolute inset-0 bg-emerald-950/30"
-                onClick={() => setDrawerOpen(false)}
-              />
-              <aside
-                id="dashboard-sidebar-drawer"
-                className="absolute inset-y-0 left-0 flex h-dvh w-72 max-w-[85vw] flex-col bg-white shadow-xl"
-              >
-                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-emerald-900/10 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-                  <span className="text-base font-bold text-emerald-900">
-                    {t.dashboards.sidebarLabel}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={t.nav.closeMenu}
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                    onClick={() => setDrawerOpen(false)}
+          {/*
+            Drawer stays mounted so BOTH opening and closing animate
+            smoothly (user rule, 2026-12-13): panel slides in/out,
+            backdrop fades. `inert` + visibility + pointer-events keep
+            it unfocusable/unclickable while closed.
+          */}
+          <div
+            inert={!drawerOpen}
+            aria-hidden={!drawerOpen}
+            className={cn(
+              "fixed inset-0 z-50 transition-[visibility] lg:hidden",
+              menuMotionClass,
+              drawerOpen ? "visible" : "invisible pointer-events-none",
+            )}
+          >
+            <button
+              type="button"
+              aria-label={t.nav.closeMenu}
+              tabIndex={drawerOpen ? 0 : -1}
+              className={cn(
+                "absolute inset-0 bg-emerald-950/30 transition-opacity",
+                menuMotionClass,
+                drawerOpen ? "opacity-100" : "opacity-0",
+              )}
+              onClick={() => setDrawerOpen(false)}
+            />
+            <aside
+              id="dashboard-sidebar-drawer"
+              className={cn(
+                "absolute inset-y-0 left-0 flex h-dvh w-72 max-w-[85vw] flex-col bg-white shadow-xl transition-transform will-change-transform",
+                menuMotionClass,
+                drawerOpen ? "translate-x-0" : "-translate-x-full",
+              )}
+            >
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-emerald-900/10 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+                <span className="text-base font-bold text-emerald-900">
+                  {t.dashboards.sidebarLabel}
+                </span>
+                <button
+                  type="button"
+                  aria-label={t.nav.closeMenu}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    className="h-6 w-6"
+                    fill="none"
+                    stroke={`url(#${closeGradientId})`}
+                    strokeWidth="2"
+                    strokeLinecap="round"
                   >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      className="h-6 w-6"
-                      fill="none"
-                      stroke={`url(#${closeGradientId})`}
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    >
-                      <GradientDefs id={closeGradientId} />
-                      <path d="M6 6l12 12M18 6L6 18" />
-                    </svg>
-                  </button>
-                </div>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
-                  <DashboardSidebar menus={menus} onNavigate={() => setDrawerOpen(false)} />
-                </div>
-                <div className="flex shrink-0 items-center justify-between gap-3 border-t border-emerald-900/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                  <span className="text-sm font-medium text-stone-700">{t.common.language}</span>
-                  <LanguageToggle />
-                </div>
-              </aside>
-            </div>
-          ) : null}
+                    <GradientDefs id={closeGradientId} />
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+                <DashboardSidebar menus={menus} onNavigate={() => setDrawerOpen(false)} />
+              </div>
+              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-emerald-900/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <span className="text-sm font-medium text-stone-700">{t.common.language}</span>
+                <LanguageToggle />
+              </div>
+            </aside>
+          </div>
 
           <main className="min-w-0 flex-1 py-6 lg:py-8 lg:pl-6">
             <button
+              ref={drawerButtonRef}
               type="button"
               className="mb-5 inline-flex items-center gap-2.5 rounded-xl border border-emerald-900/15 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-900 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 lg:hidden"
               aria-expanded={drawerOpen}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
 import {
@@ -13,6 +13,7 @@ import { ProfileMenu } from "@/components/auth/profile-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { buttonClassName } from "@/components/ui/button";
 import { GradientDefs } from "@/components/ui/gradient-defs";
+import { menuMotionClass } from "@/components/ui/motion";
 import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { sectionBackground } from "@/lib/config/section-theme";
@@ -42,6 +43,20 @@ export function SiteHeader() {
   const { auth, brand, brandTagline } = landingContentByLanguage[language];
   const landingNavLinks = landingNavLinksByLanguage[language];
   const closeMenu = () => setMenuOpen(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the mobile menu and returns focus to the hamburger.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   const mobileItemClass =
     "rounded-md px-3 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800";
@@ -49,9 +64,7 @@ export function SiteHeader() {
   return (
     <header
       className="sticky top-0 z-40 bg-transparent lg:border-b lg:border-emerald-900/10 lg:bg-[var(--bk-header-bg)] lg:backdrop-blur"
-      style={
-        { "--bk-header-bg": sectionBackground("header") } as CSSProperties
-      }
+      style={{ "--bk-header-bg": sectionBackground("header") } as CSSProperties}
     >
       <div
         className={cn(
@@ -72,9 +85,7 @@ export function SiteHeader() {
             {t.common.brandShort}
           </span>
           <span className="leading-tight">
-            <span className="block text-base font-bold text-emerald-900 lg:text-lg">
-              {brand}
-            </span>
+            <span className="block text-base font-bold text-emerald-900 lg:text-lg">{brand}</span>
             <span className="hidden text-xs text-stone-500 lg:block">{brandTagline}</span>
           </span>
         </Link>
@@ -109,6 +120,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1 lg:hidden">
           <NotificationBell className="h-9 w-9" iconClassName="h-5 w-5" />
           <button
+            ref={menuButtonRef}
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-md transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
             aria-expanded={menuOpen}
@@ -126,77 +138,115 @@ export function SiteHeader() {
               strokeLinecap="round"
             >
               <GradientDefs id={hamburgerGradientId} />
-              {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                className={cn(
+                  "origin-center transition-[opacity,transform]",
+                  menuMotionClass,
+                  menuOpen ? "rotate-90 opacity-0" : "rotate-0 opacity-100",
+                )}
+                style={{ transformBox: "fill-box" }}
+              />
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                className={cn(
+                  "origin-center transition-[opacity,transform]",
+                  menuMotionClass,
+                  menuOpen ? "rotate-0 opacity-100" : "-rotate-90 opacity-0",
+                )}
+                style={{ transformBox: "fill-box" }}
+              />
             </svg>
           </button>
         </div>
       </div>
 
-      {menuOpen ? (
-        <div
-          id="landing-mobile-menu"
-          className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-stone-100 bg-white lg:hidden"
-        >
-          <nav
-            aria-label={t.nav.mobile}
-            className={cn(landingContainerClass, "flex flex-col gap-1 py-3")}
+      {/*
+        Mobile menu stays mounted so BOTH opening and closing animate
+        smoothly (user rule, 2026-12-13): height via grid-template-rows
+        0fr -> 1fr, plus fade/slide. `inert` + visibility keep it
+        unfocusable/unclickable while closed. Desktop never shows it.
+      */}
+      <div
+        id="landing-mobile-menu"
+        inert={!menuOpen}
+        aria-hidden={!menuOpen}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity,visibility] lg:hidden",
+          menuMotionClass,
+          menuOpen ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div
+            className={cn(
+              "max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-stone-100 bg-white transition-transform",
+              menuMotionClass,
+              menuOpen ? "translate-y-0" : "-translate-y-2",
+            )}
           >
-            {landingNavLinks.map((link) => (
-              <Link key={link.href} href={link.href} onClick={closeMenu} className={mobileItemClass}>
-                {link.label}
-              </Link>
-            ))}
-
-            <div className="mt-2 flex items-center justify-between gap-3 border-t border-stone-100 px-3 pt-3">
-              <span className="text-sm font-medium text-stone-700">{t.common.language}</span>
-              <LanguageToggle />
-            </div>
-
-            <Link
-              href={routes.notifications}
-              onClick={closeMenu}
-              className={mobileItemClass}
+            <nav
+              aria-label={t.nav.mobile}
+              className={cn(landingContainerClass, "flex flex-col gap-1 py-3")}
             >
-              {t.common.notifications}
-            </Link>
-
-            {user ? (
-              <div className="mt-1 flex flex-col gap-1 border-t border-stone-100 pt-2">
+              {landingNavLinks.map((link) => (
                 <Link
-                  href={homeRouteForRole(user.role)}
+                  key={link.href}
+                  href={link.href}
                   onClick={closeMenu}
                   className={mobileItemClass}
                 >
-                  {t.common.dashboard}
+                  {link.label}
                 </Link>
-                <Link href={routes.settings} onClick={closeMenu} className={mobileItemClass}>
-                  {t.common.settings}
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMenu();
-                    void logout();
-                  }}
-                  className="rounded-md px-3 py-2.5 text-left text-sm font-medium text-red-700 transition hover:bg-red-50"
-                >
-                  {t.common.logout}
-                </button>
+              ))}
+
+              <div className="mt-2 flex items-center justify-between gap-3 border-t border-stone-100 px-3 pt-3">
+                <span className="text-sm font-medium text-stone-700">{t.common.language}</span>
+                <LanguageToggle />
               </div>
-            ) : (
-              <div className="mt-2 border-t border-stone-100 pt-3">
-                <Link
-                  href={auth.login.href}
-                  onClick={closeMenu}
-                  className={buttonClassName("primary", "w-full py-2.5 font-semibold")}
-                >
-                  {auth.login.label}
-                </Link>
-              </div>
-            )}
-          </nav>
+
+              <Link href={routes.notifications} onClick={closeMenu} className={mobileItemClass}>
+                {t.common.notifications}
+              </Link>
+
+              {user ? (
+                <div className="mt-1 flex flex-col gap-1 border-t border-stone-100 pt-2">
+                  <Link
+                    href={homeRouteForRole(user.role)}
+                    onClick={closeMenu}
+                    className={mobileItemClass}
+                  >
+                    {t.common.dashboard}
+                  </Link>
+                  <Link href={routes.settings} onClick={closeMenu} className={mobileItemClass}>
+                    {t.common.settings}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenu();
+                      void logout();
+                    }}
+                    className="rounded-md px-3 py-2.5 text-left text-sm font-medium text-red-700 transition hover:bg-red-50"
+                  >
+                    {t.common.logout}
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-2 border-t border-stone-100 pt-3">
+                  <Link
+                    href={auth.login.href}
+                    onClick={closeMenu}
+                    className={buttonClassName("primary", "w-full py-2.5 font-semibold")}
+                  >
+                    {auth.login.label}
+                  </Link>
+                </div>
+              )}
+            </nav>
+          </div>
         </div>
-      ) : null}
+      </div>
     </header>
   );
 }
