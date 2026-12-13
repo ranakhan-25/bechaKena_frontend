@@ -89,13 +89,15 @@ export function ContactPageContent() {
           with no extra inner side padding/margin — it fills the
           full container width edge to edge within 7xl. On screens
           wider than 7xl the page side space outside the container
-          is expected. Rounded-lg corners per project rule. Title
+          is expected. Banner exception (user, 2026-12-13): NO
+          rounded corners, NO border and NO box shadow on this
+          banner — sharp/square edges only. Title
           must NOT use .bk-title: that class paints dark gradient
           text (background-clip:text + transparent colour), which
           overrode text-white and was unreadable on the photo.
           font-display + solid white over a deep-blue overlay. */}
       <section>
-          <div className="relative overflow-hidden rounded-lg shadow-sm">
+          <div className="relative overflow-hidden">
             <div className="relative h-44 sm:h-64">
               <Image
                 src={contactConfig.bannerImage}
