@@ -1,0 +1,8 @@
+import { env } from "./env";
+
+export const siteConfig = {
+  name: "বেচাকেনা (BechaKena)",
+  description:
+    "পাড়ার দোকান থেকে বড় মার্কেট — অনলাইনে কেনাবেচা আর দোকানের হিসাব এক জায়গায়।",
+  url: env.NEXT_PUBLIC_SITE_URL,
+} as const;
