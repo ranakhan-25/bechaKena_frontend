@@ -329,9 +329,6 @@ export const localAuth = {
       ...(body.employee
         ? {
             employee: {
-              ...(body.employee.businessName?.trim()
-                ? { businessName: body.employee.businessName.trim() }
-                : {}),
               ...(body.employee.businessEmail?.trim()
                 ? { businessEmail: body.employee.businessEmail.trim().toLowerCase() }
                 : {}),
@@ -356,11 +353,19 @@ export const localAuth = {
         throw new LocalAuthError("STORAGE_UNAVAILABLE");
       }
     }
-    // Employee registration (user rule, 2026-12-13): OTP verification
-    // to the employee's own phone first — no session until verified.
+    // Employee registration (user rule, 2026-12-13): validation OTP
+    // goes to the BUSINESS contact given — business phone if given,
+    // otherwise business email — no session until verified.
     if (body.role === "EMPLOYEE") {
-      const otp = await issueOtp(account, "REGISTER", phone);
-      return { otpRequired: true, phone, previewCode: otp.previewCode };
+      const businessPhone = account.employee?.businessPhone;
+      const destination = businessPhone ?? account.employee?.businessEmail ?? phone;
+      const otp = await issueOtp(account, "REGISTER", destination);
+      return {
+        otpRequired: true,
+        phone: destination,
+        otpChannel: businessPhone ? "businessPhone" : "businessEmail",
+        previewCode: otp.previewCode,
+      };
     }
     return startSession(account);
   },
@@ -378,7 +383,18 @@ export const localAuth = {
 
   async sendOtp(body: SendOtpRequest): Promise<OtpSentResponse> {
     if (!body.role) throw new LocalAuthError("ACCOUNT_NOT_FOUND");
-    const account = findAccount(readAccounts(), body.phone, body.role);
+    // Employee REGISTER resend: identifier is the BUSINESS contact the
+    // validation OTP goes to, not the employee's own phone/email.
+    const account =
+      body.purpose === "REGISTER" && body.role === "EMPLOYEE"
+        ? readAccounts().find(
+            (item) =>
+              item.role === "EMPLOYEE" &&
+              item.otpVerified === false &&
+              (item.employee?.businessPhone === normaliseIdentifier(body.phone) ||
+                item.employee?.businessEmail === normaliseIdentifier(body.phone)),
+          )
+        : findAccount(readAccounts(), body.phone, body.role);
     if (!account) throw new LocalAuthError("ACCOUNT_NOT_FOUND");
     return issueOtp(account, body.purpose, body.phone);
   },

@@ -58,10 +58,9 @@ export const authApi = {
       if (body.businessImage) formData.append("businessImage", body.businessImage);
       if (body.businessVideo) formData.append("businessVideo", body.businessVideo);
     }
-    // Employee business link (কর্মচারী only): at least one of
-    // businessName/businessEmail/businessPhone identifies the seller.
+    // Employee business validation (কর্মচারী only): businessEmail OR
+    // businessPhone — any one — identifies the seller; OTP goes there.
     if (body.employee) {
-      if (body.employee.businessName) formData.append("businessName", body.employee.businessName);
       if (body.employee.businessEmail) formData.append("businessEmail", body.employee.businessEmail);
       if (body.employee.businessPhone)
         formData.append("businessPhone", normalisePhone(body.employee.businessPhone));

@@ -14,3 +14,15 @@ export function formatBengaliDate(value: string | Date): string {
     year: "numeric",
   }).format(new Date(value));
 }
+
+/** Mask a phone/email for display, e.g. 01*****678 or ra***@example.com. */
+export function maskIdentifier(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed.includes("@")) {
+    const [local, domain] = trimmed.split("@");
+    const head = local.slice(0, Math.min(2, local.length));
+    return `${head}***@${domain}`;
+  }
+  if (trimmed.length <= 5) return trimmed;
+  return `${trimmed.slice(0, 2)}*****${trimmed.slice(-3)}`;
+}

@@ -43,22 +43,29 @@ import type { Role } from "@/lib/constants/roles";
  * Google sign-in as ব্যবসায়ী has no business form yet — completing
  * business info after Google OAuth is a backend-phase step.
  *
- * EMPLOYEE REGISTRATION (user rule, 2026-12-13): role EMPLOYEE
- * (কর্মচারী) also carries the business link as text fields
- * businessName, businessEmail, businessPhone — AT LEAST ONE required
- * (frontend validates; backend must too) so the backend can resolve
- * and link the employee to that seller/business UUID. Employee data
+ * EMPLOYEE REGISTRATION (user rule, 2026-12-13, clarified same day):
+ * role EMPLOYEE (কর্মচারী) validates which business they belong to by
+ * giving the BUSINESS's email OR the BUSINESS's phone number as text
+ * fields businessEmail / businessPhone — ANY ONE of the two is enough
+ * (at least one required, both allowed; frontend validates, backend
+ * must too) so the backend can resolve and link the employee to that
+ * seller/business UUID from that contact. Business NAME is not a
+ * validation field and is not collected for employees. Employee data
  * is scoped to that seller only; owner approval and per-employee
  * tick-style permissions are granted by the owner afterwards
  * (backend/dashboard phase) — an employee never sees owner profit or
  * creditors, cannot delete/edit the ledger, discount limit and audit
  * log enforced server-side. Employee registration REQUIRES OTP
- * verification: backend sends the code to the employee's own phone
- * or email, register answers { otpRequired: true, phone }, and
- * POST /auth/otp/verify (purpose REGISTER, role EMPLOYEE) completes
- * registration and sets the session. No field may be dropped
+ * validation sent to the BUSINESS contact given: business phone if
+ * given, otherwise business email. Register answers
+ * { otpRequired: true, phone: <business contact the OTP went to>,
+ * otpChannel: "businessPhone" | "businessEmail" }, and
+ * POST /auth/otp/verify (purpose REGISTER, role EMPLOYEE, phone =
+ * that business contact) completes registration and sets the
+ * session; resend (POST /auth/otp/send, purpose REGISTER) re-sends
+ * to the same business contact. No field may be dropped
  * (no-data-missed rule): name, phone, email, password, role, image,
- * businessName, businessEmail, businessPhone all need DB columns.
+ * businessEmail, businessPhone all need DB columns.
  *
  * Login/OTP requests carry the role the user picked
  * (ক্রেতা/ব্যবসায়ী/কর্মচারী on the public pages, ADMIN only from the
@@ -126,10 +133,8 @@ export interface BusinessInfo extends BusinessInfoInput {
   videoName?: string | null;
 }
 
-/** Business link a কর্মচারী gives at registration (at least one field). */
+/** Business validation contact a কর্মচারী gives: email OR phone, any one. */
 export interface EmployeeLinkInput {
-  /** ব্যবসার নাম */
-  businessName?: string;
   /** ব্যবসার ইমেইল */
   businessEmail?: string;
   /** ব্যবসার ফোন নম্বর, normalised to 01XXXXXXXXX. */
@@ -197,8 +202,10 @@ export type RegisterResponse =
   | AuthResponse
   | {
       otpRequired: true;
-      /** Identifier the OTP was sent to (employee's own phone/email). */
+      /** Business contact the validation OTP was sent to. */
       phone: string;
+      /** Which business contact received the OTP (employee validation). */
+      otpChannel?: "businessPhone" | "businessEmail";
       /** Local check mode ONLY — real backend must never return this. */
       previewCode?: string;
     };

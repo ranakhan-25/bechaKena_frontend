@@ -141,13 +141,12 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
       }),
       businessImage: createOptionalImageSchema(m),
       businessVideo: createOptionalVideoSchema(m),
-      // Employee business link (user rule, 2026-12-13): কর্মচারী gives
-      // the business name OR business email OR business phone so the
-      // backend can link them to that seller's UUID. At least one is
-      // required (superRefine); own name/email/phone/password are the
-      // standard account fields above.
+      // Employee business validation (user rule, 2026-12-13): কর্মচারী
+      // gives the BUSINESS's email OR the BUSINESS's phone — any one
+      // is enough (superRefine) — and the OTP goes to that business
+      // contact. Own name/email/phone/password are the standard
+      // account fields above.
       employee: z.object({
-        businessName: z.string().trim(),
         businessEmail: z.string().trim(),
         businessPhone: z.string().trim(),
       }),
@@ -160,7 +159,6 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
       if (values.role === ROLES.EMPLOYEE) {
         const link = values.employee;
         const phone = link.businessPhone.replace(/^\+?880/, "0").replace(/[\s-]/g, "");
-        const hasName = link.businessName.length >= 2;
         const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(link.businessEmail);
         const hasPhone = /^01[3-9]\d{8}$/.test(phone);
         if (link.businessEmail && !hasEmail) {
@@ -169,11 +167,11 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
         if (link.businessPhone && !hasPhone) {
           ctx.addIssue({ code: "custom", message: m.phone, path: ["employee", "businessPhone"] });
         }
-        if (!hasName && !hasEmail && !hasPhone) {
+        if (!hasEmail && !hasPhone) {
           ctx.addIssue({
             code: "custom",
             message: m.employeeBusinessRequired,
-            path: ["employee", "businessName"],
+            path: ["employee", "businessEmail"],
           });
         }
         return;

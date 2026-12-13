@@ -29,6 +29,7 @@ import {
 import { businessCategories } from "@/lib/config/business-categories";
 import { ROLES, type Role } from "@/lib/constants/roles";
 import { cn } from "@/lib/utils/cn";
+import { maskIdentifier } from "@/lib/utils/format";
 import { routes } from "@/lib/constants/routes";
 
 /**
@@ -48,9 +49,9 @@ import { routes } from "@/lib/constants/routes";
  * optional business video) between the account fields and the
  * password fields. ক্রেতা/unselected: hidden and not required.
  * Admin variant never shows it. Choosing কর্মচারী instead reveals
- * "কর্মচারীর তথ্য" (business name OR business email OR business
- * phone, at least one) and registration then requires OTP
- * verification to the employee's own phone/email.
+ * "কর্মচারীর তথ্য" (business email OR business phone, any one) and
+ * registration then requires OTP validation sent to that business
+ * phone/email.
  */
 
 export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) {
@@ -72,7 +73,7 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
       role: isAdmin ? ROLES.ADMIN : "",
       image: undefined,
       business: { name: "", category: "", ownerName: "", phone: "", location: "" },
-      employee: { businessName: "", businessEmail: "", businessPhone: "" },
+      employee: { businessEmail: "", businessPhone: "" },
       businessImage: undefined,
       businessVideo: undefined,
     },
@@ -116,12 +117,23 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
         ...(values.role === ROLES.EMPLOYEE ? { employee: values.employee } : {}),
       });
       if ("otpRequired" in response) {
-        toast.info(t.authForm.codeSentTo(response.phone));
+        // Employee validation OTP goes to the BUSINESS phone/email.
+        const masked = maskIdentifier(response.phone);
+        const isBusinessEmail = response.otpChannel === "businessEmail";
+        toast.info(
+          isBusinessEmail
+            ? t.authForm.employeeCodeSentToBusinessEmail(masked)
+            : t.authForm.employeeCodeSentToBusinessPhone(masked),
+        );
         if (response.previewCode) {
-          toast.info(t.authForm.localOtpPreview(response.previewCode));
+          toast.info(
+            isBusinessEmail
+              ? t.authForm.employeeLocalOtpPreviewBusinessEmail(response.previewCode, masked)
+              : t.authForm.employeeLocalOtpPreviewBusinessPhone(response.previewCode, masked),
+          );
         }
         router.push(
-          `${routes.auth.verifyOtp}?purpose=register&role=${values.role}&phone=${encodeURIComponent(response.phone)}`,
+          `${routes.auth.verifyOtp}?purpose=register&role=${values.role}&phone=${encodeURIComponent(response.phone)}&channel=${response.otpChannel ?? "businessPhone"}`,
         );
         return;
       }
@@ -358,9 +370,9 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
 
         {/*
           Employee info section (user rule, 2026-12-13): কর্মচারী gives
-          the business name OR business email OR business phone (at
-          least one) to link to that seller; OTP then goes to their
-          own phone/email. Same smooth motion as the business section.
+          the business email OR business phone (any one) to validate
+          which business they belong to; OTP goes to that business
+          contact. Same smooth motion as the business section.
         */}
         {isAdmin ? null : (
           <div
@@ -387,23 +399,6 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
                   {t.authForm.employeeInfoDescription}
                 </p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <FormField
-                    id="employeeBusinessName"
-                    label={t.authForm.businessName}
-                    error={errors.employee?.businessName?.message}
-                  >
-                    <Input
-                      id="employeeBusinessName"
-                      autoComplete="organization"
-                      placeholder={t.authForm.businessNamePlaceholder}
-                      className="py-2"
-                      {...fieldErrorProps(
-                        "employeeBusinessName",
-                        errors.employee?.businessName?.message,
-                      )}
-                      {...form.register("employee.businessName")}
-                    />
-                  </FormField>
                   <FormField
                     id="employeeBusinessEmail"
                     label={t.authForm.employeeBusinessEmail}

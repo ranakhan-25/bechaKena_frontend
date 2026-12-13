@@ -81,14 +81,6 @@ export function ProfileCard({ user }: { user: SessionUser }) {
         </div>
         {user.employee ? (
           <>
-            {user.employee.businessName ? (
-              <div className="flex flex-wrap gap-x-3">
-                <dt className="w-28 shrink-0 font-semibold text-stone-600">
-                  {t.authForm.businessName}
-                </dt>
-                <dd className="text-stone-800">{user.employee.businessName}</dd>
-              </div>
-            ) : null}
             {user.employee.businessEmail ? (
               <div className="flex flex-wrap gap-x-3">
                 <dt className="w-28 shrink-0 font-semibold text-stone-600">

@@ -25,6 +25,9 @@ export function OtpVerify({
   onVerified,
   initialCountdown = 0,
   submitLabel,
+  sentToText,
+  newCodeSentText,
+  previewText,
 }: {
   phone: string;
   purpose: OtpPurpose;
@@ -36,6 +39,12 @@ export function OtpVerify({
   /** Set when a code was just sent, so resend waits. */
   initialCountdown?: number;
   submitLabel?: string;
+  /** Override "code sent to …" line (employee business-contact OTP). */
+  sentToText?: string;
+  /** Override resend success line. */
+  newCodeSentText?: string;
+  /** Override local check-mode OTP preview popup text. */
+  previewText?: (code: string) => string;
 }) {
   const { language, t, formatNumber } = useLanguage();
   const toast = useToast();
@@ -87,9 +96,13 @@ export function OtpVerify({
       const response = await authApi.sendOtp({ phone, purpose, role });
       setCountdown(response.resendAfterSeconds || DEFAULT_RESEND_SECONDS);
       if (response.previewCode) {
-        toast.info(t.authForm.localOtpPreview(response.previewCode));
+        toast.info(
+          previewText
+            ? previewText(response.previewCode)
+            : t.authForm.localOtpPreview(response.previewCode),
+        );
       } else {
-        toast.success(t.authForm.newCodeSentTo(phone));
+        toast.success(newCodeSentText ?? t.authForm.newCodeSentTo(phone));
       }
     } catch (error) {
       toast.error(authErrorMessage(error, language));
@@ -100,7 +113,7 @@ export function OtpVerify({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-stone-600">{t.authForm.codeSentTo(phone)}</p>
+      <p className="text-sm text-stone-600">{sentToText ?? t.authForm.codeSentTo(phone)}</p>
       <OtpInput id="otp" value={otp} onChange={setOtp} disabled={submitting} error={otpError} />
       <Button
         type="button"

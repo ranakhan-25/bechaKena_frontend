@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
-import { PUBLIC_ROLES } from "@/lib/constants/roles";
+import { PUBLIC_ROLES, ROLES } from "@/lib/constants/roles";
+import { maskIdentifier } from "@/lib/utils/format";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
 import {
@@ -63,6 +64,27 @@ export function VerifyOtpForm() {
     router.refresh();
   };
 
+  // Employee registration: OTP was sent to the BUSINESS phone/email.
+  const channel = searchParams.get("channel");
+  const isEmployeeRegister = purpose === "REGISTER" && role === ROLES.EMPLOYEE;
+  const maskedPhone = phone ? maskIdentifier(phone) : "";
+  const businessOtpText =
+    isEmployeeRegister && channel === "businessEmail"
+      ? {
+          sentToText: t.authForm.employeeCodeSentToBusinessEmail(maskedPhone),
+          newCodeSentText: t.authForm.employeeNewCodeSentToBusinessEmail(maskedPhone),
+          previewText: (code: string) =>
+            t.authForm.employeeLocalOtpPreviewBusinessEmail(code, maskedPhone),
+        }
+      : isEmployeeRegister
+        ? {
+            sentToText: t.authForm.employeeCodeSentToBusinessPhone(maskedPhone),
+            newCodeSentText: t.authForm.employeeNewCodeSentToBusinessPhone(maskedPhone),
+            previewText: (code: string) =>
+              t.authForm.employeeLocalOtpPreviewBusinessPhone(code, maskedPhone),
+          }
+        : {};
+
   if (phone) {
     return (
       <div className="space-y-4">
@@ -80,6 +102,7 @@ export function VerifyOtpForm() {
           purpose={purpose}
           role={role || undefined}
           roleSelectId="verify-role"
+          {...businessOtpText}
           onVerified={(response) => void onVerified(response)}
         />
         <button

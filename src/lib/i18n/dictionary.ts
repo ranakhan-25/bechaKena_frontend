@@ -118,7 +118,19 @@ const bn = {
     email: "ইমেইল",
     employeeInfoTitle: "কর্মচারীর তথ্য",
     employeeInfoDescription:
-      "কোন ব্যবসায় কাজ করবেন তা চেনাতে ব্যবসার নাম, ব্যবসার ইমেইল বা ব্যবসার ফোন নম্বরের যেকোনো একটি দিন। OTP আপনার নিজের মোবাইল/ইমেইলে পাঠানো হবে।",
+      "ব্যবসার ইমেইল অথবা ফোন নম্বর — যেকোনো একটি দিন। যাচাইয়ের OTP ওই ব্যবসার ফোন/ইমেইলেই পাঠানো হবে।",
+    employeeCodeSentToBusinessPhone: (phone: string) =>
+      `ব্যবসার ফোন নম্বরে (${phone}) পাঠানো ৬ সংখ্যার OTP কোডটি দিন।`,
+    employeeCodeSentToBusinessEmail: (email: string) =>
+      `ব্যবসার ইমেইলে (${email}) পাঠানো ৬ সংখ্যার OTP কোডটি দিন।`,
+    employeeNewCodeSentToBusinessPhone: (phone: string) =>
+      `ব্যবসার ফোন নম্বরে (${phone}) নতুন OTP কোড পাঠানো হয়েছে।`,
+    employeeNewCodeSentToBusinessEmail: (email: string) =>
+      `ব্যবসার ইমেইলে (${email}) নতুন OTP কোড পাঠানো হয়েছে।`,
+    employeeLocalOtpPreviewBusinessPhone: (code: string, phone: string) =>
+      `চেক করার জন্য OTP: ${code} — ব্যবসার ফোন নম্বরে (${phone}) পাঠানো হয়েছে।`,
+    employeeLocalOtpPreviewBusinessEmail: (code: string, email: string) =>
+      `চেক করার জন্য OTP: ${code} — ব্যবসার ইমেইলে (${email}) পাঠানো হয়েছে।`,
     employeeBusinessEmail: "ব্যবসার ইমেইল",
     employeeBusinessEmailPlaceholder: "ব্যবসার ইমেইল লিখুন",
     employeeOtpRequired: "আগে OTP দিয়ে অ্যাকাউন্ট যাচাই করুন।",
@@ -181,7 +193,7 @@ const bn = {
     confirmPasswordRequired: "পাসওয়ার্ডটি আবার দিন",
     confirmNewPasswordRequired: "নতুন পাসওয়ার্ডটি আবার দিন",
     role: "আপনি ক্রেতা, ব্যবসায়ী না কর্মচারী, তা নির্বাচন করুন",
-    employeeBusinessRequired: "ব্যবসার নাম, ব্যবসার ইমেইল বা ব্যবসার ফোন নম্বরের যেকোনো একটি দিন",
+    employeeBusinessRequired: "ব্যবসার ইমেইল অথবা ফোন নম্বর — যেকোনো একটি দিন",
     passwordMismatch: "দুটি পাসওয়ার্ড মিলছে না",
     imageType: "শুধু JPG, PNG বা WebP ছবি দেওয়া যাবে",
     imageSize: "ছবির আকার সর্বোচ্চ ৫ MB হতে পারবে",
@@ -447,7 +459,19 @@ const en: Dictionary = {
     email: "Email",
     employeeInfoTitle: "Employee information",
     employeeInfoDescription:
-      "Give the business name, business email or business phone number (any one) so we can link you to that business. An OTP will be sent to your own mobile/email.",
+      "Give the business email or phone number — any one is enough. The verification OTP will be sent to that business phone/email.",
+    employeeCodeSentToBusinessPhone: (phone) =>
+      `Enter the 6-digit OTP code sent to the business phone number (${phone}).`,
+    employeeCodeSentToBusinessEmail: (email) =>
+      `Enter the 6-digit OTP code sent to the business email (${email}).`,
+    employeeNewCodeSentToBusinessPhone: (phone) =>
+      `A new OTP code has been sent to the business phone number (${phone}).`,
+    employeeNewCodeSentToBusinessEmail: (email) =>
+      `A new OTP code has been sent to the business email (${email}).`,
+    employeeLocalOtpPreviewBusinessPhone: (code, phone) =>
+      `OTP for checking: ${code} — sent to the business phone number (${phone}).`,
+    employeeLocalOtpPreviewBusinessEmail: (code, email) =>
+      `OTP for checking: ${code} — sent to the business email (${email}).`,
     employeeBusinessEmail: "Business email",
     employeeBusinessEmailPlaceholder: "Enter the business email",
     employeeOtpRequired: "Please verify your account with the OTP first.",
@@ -514,7 +538,7 @@ const en: Dictionary = {
     confirmPasswordRequired: "Enter the password again",
     confirmNewPasswordRequired: "Enter the new password again",
     role: "Choose whether you are a customer, a business owner or an employee",
-    employeeBusinessRequired: "Give the business name, business email or business phone number (any one)",
+    employeeBusinessRequired: "Give the business email or phone number — any one is enough",
     passwordMismatch: "The two passwords do not match",
     imageType: "Only JPG, PNG or WebP images are allowed",
     imageSize: "The image can be at most 5 MB",
