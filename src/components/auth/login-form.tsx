@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 
 import { AuthAlert } from "@/components/auth/auth-shell";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { OtpVerify } from "@/components/auth/otp-verify";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
@@ -115,9 +116,9 @@ export function LoginForm() {
         ))}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4">
         {formError ? (
-          <div className="mb-4">
+          <div className="mb-3">
             <AuthAlert kind="error" message={formError} />
           </div>
         ) : null}
@@ -138,7 +139,10 @@ export function LoginForm() {
                 autoComplete="username"
                 placeholder={t.authForm.identifierPlaceholder}
                 className="py-2.5"
-                {...fieldErrorProps("identifier", passwordForm.formState.errors.identifier?.message)}
+                {...fieldErrorProps(
+                  "identifier",
+                  passwordForm.formState.errors.identifier?.message,
+                )}
                 {...passwordForm.register("identifier")}
               />
             </FormField>
@@ -216,6 +220,10 @@ export function LoginForm() {
             </Button>
           </form>
         )}
+      </div>
+
+      <div className="mt-4">
+        <GoogleAuthButton />
       </div>
     </div>
   );

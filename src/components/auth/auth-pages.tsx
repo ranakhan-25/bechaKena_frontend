@@ -35,15 +35,23 @@ function PageShell({
   title,
   description,
   footer,
+  wide,
   children,
 }: {
   title: string;
   description: string;
   footer: ReactNode;
+  /** Wider card (registration's two-column form); others stay narrow. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <AuthCard title={title} description={description} footer={footer}>
+    <AuthCard
+      title={title}
+      description={description}
+      footer={footer}
+      className={wide ? "max-w-xl" : undefined}
+    >
       {children}
     </AuthCard>
   );
@@ -72,6 +80,7 @@ export function RegisterPageContent() {
   const { t } = useLanguage();
   return (
     <PageShell
+      wide
       title={t.authPages.registerTitle}
       description={t.authPages.registerDescription}
       footer={

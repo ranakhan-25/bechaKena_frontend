@@ -16,6 +16,10 @@ import type { Role } from "@/lib/constants/roles";
  *   GET  /auth/me               —                     -> SessionUser
  *   POST /auth/refresh          —                     -> AuthResponse
  *   POST /auth/logout           —                     -> { message: string }
+ *   GET  /auth/google[?role=]   —                     -> 302 to Google consent
+ *        (sign-in + registration in one; role only from the register page,
+ *         CUSTOMER|SHOPKEEPER; callback sets the session cookie and
+ *         redirects back to the frontend)
  *
  * Errors use the standard envelope { success:false, error:{code,message} }
  * with a Bangla message the UI can show as-is.

@@ -1,5 +1,6 @@
 import { ApiError, api } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
+import { env } from "@/lib/config/env";
 import type { SessionUser } from "@/lib/auth/session";
 import { dictionaries } from "@/lib/i18n/dictionary";
 import type { Language } from "@/types/i18n";
@@ -9,6 +10,7 @@ import type {
   LoginRequest,
   MessageResponse,
   OtpSentResponse,
+  RegisterableRole,
   RegisterRequest,
   RegisterResponse,
   ResetPasswordRequest,
@@ -32,12 +34,19 @@ export const authApi = {
     api.post<OtpSentResponse>(endpoints.auth.forgotPassword, body),
   resetPassword: (body: ResetPasswordRequest) =>
     api.post<MessageResponse>(endpoints.auth.resetPassword, body),
+  /**
+   * Browser-redirect URL that starts Google sign-in/registration.
+   * The role is only sent from the registration page.
+   */
+  googleAuthUrl: (role?: RegisterableRole) =>
+    `${env.NEXT_PUBLIC_API_URL}${endpoints.auth.google}${
+      role ? `?role=${encodeURIComponent(role)}` : ""
+    }`,
   me: () => api.get<SessionUser>(endpoints.auth.me),
   logout: () => api.post<MessageResponse>(endpoints.auth.logout),
 };
 
-export const SERVER_UNREACHABLE_MESSAGE =
-  dictionaries.bn.common.serverUnreachable;
+export const SERVER_UNREACHABLE_MESSAGE = dictionaries.bn.common.serverUnreachable;
 
 /**
  * Turn any auth failure into a message safe to show the user, in the

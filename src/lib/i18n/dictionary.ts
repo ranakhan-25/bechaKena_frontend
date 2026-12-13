@@ -24,8 +24,7 @@ const bn = {
     profileMenu: "প্রোফাইল মেনু",
     notifications: "নোটিফিকেশন",
     language: "ভাষা",
-    serverUnreachable:
-      "সার্ভারের সাথে সংযোগ হচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+    serverUnreachable: "সার্ভারের সাথে সংযোগ হচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
   },
   nav: {
     main: "প্রধান নেভিগেশন",
@@ -40,8 +39,7 @@ const bn = {
     select: "স্লাইড নির্বাচন",
     previous: "আগের স্লাইড",
     next: "পরের স্লাইড",
-    slideOf: (current: string, total: string, title: string) =>
-      `${current} / ${total}: ${title}`,
+    slideOf: (current: string, total: string, title: string) => `${current} / ${total}: ${title}`,
     goToSlide: (number: string, title: string) => `${number} নম্বর স্লাইড: ${title}`,
   },
   heroPanelNote:
@@ -101,17 +99,17 @@ const bn = {
     sending: "পাঠানো হচ্ছে…",
     joiningAs: "আপনি কে হিসেবে যোগ দিচ্ছেন?",
     customer: "ক্রেতা",
-    customerDescription: "ব্যবসা থেকে কেনাকাটা ও নিজের হিসাব দেখব",
     businessOwner: "ব্যবসায়ী",
-    businessOwnerDescription: "নিজের ব্যবসা খুলে বিক্রি ও হিসাব রাখব",
+    orDivider: "অথবা",
+    googleSignIn: "Google দিয়ে সাইন ইন করুন",
+    connectingGoogle: "Google-এ নেওয়া হচ্ছে…",
     yourName: "আপনার নাম",
     fullNamePlaceholder: "পুরো নাম",
     email: "ইমেইল",
     creatingAccount: "অ্যাকাউন্ট তৈরি হচ্ছে…",
     forgotIdentifierHint: "আপনার অ্যাকাউন্টের নম্বর/ইমেইলে OTP কোড পাঠানো হবে।",
     passwordChanged: "পাসওয়ার্ড বদলানো হয়েছে। এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।",
-    resetCodeFor: (identifier: string) =>
-      `${identifier}-এ পাঠানো কোড ও নতুন পাসওয়ার্ড দিন।`,
+    resetCodeFor: (identifier: string) => `${identifier}-এ পাঠানো কোড ও নতুন পাসওয়ার্ড দিন।`,
     changePassword: "পাসওয়ার্ড বদলান",
     changingPassword: "পাসওয়ার্ড বদলানো হচ্ছে…",
     verifyPhoneHint:
@@ -250,17 +248,17 @@ const en: Dictionary = {
     sending: "Sending…",
     joiningAs: "Who are you joining as?",
     customer: "Customer",
-    customerDescription: "I will buy from businesses and see my own accounts",
     businessOwner: "Business owner",
-    businessOwnerDescription: "I will open my business and keep sales and accounts",
+    orDivider: "or",
+    googleSignIn: "Sign in with Google",
+    connectingGoogle: "Redirecting to Google…",
     yourName: "Your name",
     fullNamePlaceholder: "Full name",
     email: "Email",
     creatingAccount: "Creating account…",
     forgotIdentifierHint: "An OTP code will be sent to your account number/email.",
     passwordChanged: "Your password has been changed. Now log in with the new password.",
-    resetCodeFor: (identifier) =>
-      `Enter the code sent to ${identifier} and your new password.`,
+    resetCodeFor: (identifier) => `Enter the code sent to ${identifier} and your new password.`,
     changePassword: "Change password",
     changingPassword: "Changing password…",
     verifyPhoneHint:
@@ -298,7 +296,8 @@ const en: Dictionary = {
     customerTitle: "Customer Dashboard",
     customerDescription: "Your orders, my ledger and payments will be here.",
     businessOwnerTitle: "Business owner Dashboard",
-    businessOwnerDescription: "Your business's products, stock, sales and credit ledger will be here.",
+    businessOwnerDescription:
+      "Your business's products, stock, sales and credit ledger will be here.",
     adminTitle: "Admin Dashboard",
     adminDescription: "Business approval and platform management will be here.",
   },

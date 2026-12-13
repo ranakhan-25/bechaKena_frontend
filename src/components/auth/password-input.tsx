@@ -19,7 +19,7 @@ export const PasswordInput = forwardRef<
       <Input
         ref={ref}
         type={visible ? "text" : "password"}
-        className={cn("py-2.5 pr-20", className)}
+        className={cn("py-2 pr-20", className)}
         {...props}
       />
       <button

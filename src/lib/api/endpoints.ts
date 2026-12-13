@@ -11,6 +11,7 @@ export const endpoints = {
     verifyOtp: "/auth/otp/verify",
     forgotPassword: "/auth/forgot-password",
     resetPassword: "/auth/reset-password",
+    google: "/auth/google",
     refresh: "/auth/refresh",
     logout: "/auth/logout",
     me: "/auth/me",
