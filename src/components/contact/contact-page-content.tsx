@@ -84,26 +84,25 @@ export function ContactPageContent() {
 
   return (
     <>
-      {/* Banner is FULL WIDTH, edge to edge (user rule, 2026-12-13:
-          no side space at the top of the contact page). It breaks
-          out of the main layout's max-w-7xl wrapper via
-          .bk-full-bleed (globals.css); everything below (form,
-          cards) stays inside the container, and other pages keep
-          the main-layout width. Edge-to-edge, so no rounded corners
-          or shadow at the screen edges. Title must NOT use
-          .bk-title: that class paints dark gradient text
-          (background-clip:text + transparent colour), which
+      {/* Banner stays INSIDE the main layout's max-w-7xl width
+          (user correction, 2026-12-13: never wider than 7xl), but
+          with no extra inner side padding/margin — it fills the
+          full container width edge to edge within 7xl. On screens
+          wider than 7xl the page side space outside the container
+          is expected. Rounded-lg corners per project rule. Title
+          must NOT use .bk-title: that class paints dark gradient
+          text (background-clip:text + transparent colour), which
           overrode text-white and was unreadable on the photo.
           font-display + solid white over a deep-blue overlay. */}
-      <section className="bk-full-bleed">
-          <div className="relative overflow-hidden">
+      <section>
+          <div className="relative overflow-hidden rounded-lg shadow-sm">
             <div className="relative h-44 sm:h-64">
               <Image
                 src={contactConfig.bannerImage}
                 alt={c.bannerAlt}
                 fill
                 priority
-                sizes="100vw"
+                sizes="(max-width: 1280px) 100vw, 1280px"
                 className="object-cover"
               />
               <div

@@ -15,22 +15,13 @@
   --font-display: var(--bk-font-stack);
 }
 
-/* Full-bleed helper (user rule, 2026-12-13): an element inside the
-   main layout's max-w-7xl wrapper breaks out to the full viewport
-   width, edge to edge (contact page top banner). overflow-x: clip
-   on html/body absorbs the scrollbar-width difference of 100vw so
-   no horizontal scrollbar appears; clip (unlike hidden) keeps the
-   sticky navbar working. */
+/* No horizontal scrollbar from any wide decorative element;
+   clip (unlike hidden) keeps the sticky navbar working. Nothing
+   breaks out of the main layout's max-w-7xl width (user rule,
+   2026-12-13). */
 html,
 body {
   overflow-x: clip;
-}
-
-.bk-full-bleed {
-  position: relative;
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
 }
 
 body {
