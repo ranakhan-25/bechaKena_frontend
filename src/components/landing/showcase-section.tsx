@@ -42,10 +42,10 @@ export function ShowcaseSection() {
 
   const centre = (
     <>
-      <h2 className="bk-title text-5xl font-extrabold tracking-wide sm:text-6xl">
+      <h2 className="bk-title text-4xl font-extrabold tracking-wide sm:text-6xl">
         {showcase.title}
       </h2>
-      <p className="mt-3 text-lg font-semibold text-stone-600">{showcase.hashtag}</p>
+      <p className="mt-2 text-base font-semibold text-stone-600 sm:mt-3 sm:text-lg">{showcase.hashtag}</p>
     </>
   );
 
@@ -54,11 +54,11 @@ export function ShowcaseSection() {
       className="relative overflow-hidden"
       style={{ background: sectionBackground("showcase") }}
     >
-      <div className={cn(landingContainerClass, "relative py-16 sm:py-20")}>
+      <div className={cn(landingContainerClass, "relative py-10 sm:py-20")}>
         {/* Mobile/tablet: centre text, images in a grid below. */}
         <div className="animate-fade-up text-center lg:hidden">
           {centre}
-          <div className="mx-auto mt-10 grid max-w-lg grid-cols-3 gap-3 sm:gap-4">
+          <div className="mx-auto mt-7 grid max-w-lg grid-cols-3 gap-2.5 sm:mt-10 sm:gap-4">
             {showcase.images.map((image) => (
               <Image
                 key={image.src}

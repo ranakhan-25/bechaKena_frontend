@@ -140,7 +140,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </aside>
           </div>
 
-          <main className="min-w-0 flex-1 py-6 lg:py-8 lg:pl-6">
+          <main className="min-w-0 flex-1 py-4 sm:py-6 lg:py-8 lg:pl-6">
             <button
               ref={drawerButtonRef}
               type="button"

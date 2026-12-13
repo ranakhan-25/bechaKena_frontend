@@ -24,7 +24,7 @@ export function LandingSection({
   return (
     <section
       id={id}
-      className={cn("scroll-mt-20 py-14 sm:py-20", className)}
+      className={cn("scroll-mt-20 py-10 sm:py-20", className)}
       style={
         sectionKey ? { background: sectionBackground(sectionKey, backgroundColor) } : undefined
       }
@@ -49,11 +49,11 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
-      <h2 className="bk-title pb-1 text-3xl font-extrabold leading-snug sm:text-4xl">
+      <h2 className="bk-title pb-1 text-2xl font-extrabold leading-snug sm:text-4xl">
         {title}
       </h2>
       {description ? (
-        <p className="mt-3 text-base leading-relaxed text-stone-600 sm:text-lg">{description}</p>
+        <p className="mt-2.5 text-[15px] leading-relaxed text-stone-600 sm:mt-3 sm:text-lg">{description}</p>
       ) : null}
     </div>
   );

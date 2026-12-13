@@ -16,14 +16,14 @@ export function AboutSection() {
   return (
     <LandingSection id="about" sectionKey="about">
       <SectionHeading {...about.heading} />
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
+      <div className="mt-7 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-3">
         {about.points.map((point) => (
           <Card
             key={point.title}
             className="flex h-full flex-col border-emerald-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-md"
           >
-            <h3 className="text-lg font-semibold text-emerald-900">{point.title}</h3>
-            <p className="mt-2 flex-1 leading-relaxed text-stone-600">{point.description}</p>
+            <h3 className="text-base font-semibold text-emerald-900 sm:text-lg">{point.title}</h3>
+            <p className="mt-1.5 flex-1 text-sm leading-relaxed text-stone-600 sm:mt-2 sm:text-base">{point.description}</p>
             <Link
               href={user ? point.hrefLoggedIn : point.href}
               aria-hidden={isLoading || undefined}

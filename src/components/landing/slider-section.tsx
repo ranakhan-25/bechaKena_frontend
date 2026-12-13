@@ -24,7 +24,7 @@ export function SliderSection() {
   const track = [...slider.images, ...slider.images];
 
   return (
-    <LandingSection sectionKey="slider" className="overflow-hidden py-8 sm:py-10">
+    <LandingSection sectionKey="slider" className="overflow-hidden py-6 sm:py-10">
       <div
         role="region"
         aria-label={slider.ariaLabel}
@@ -47,7 +47,7 @@ export function SliderSection() {
                   width={320}
                   height={240}
                   unoptimized
-                  className="h-28 w-40 object-cover transition duration-500 group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100 sm:h-36 sm:w-52"
+                  className="h-24 w-36 object-cover transition duration-500 group-hover/card:scale-105 motion-reduce:transition-none motion-reduce:group-hover/card:scale-100 sm:h-36 sm:w-52"
                 />
                 <span
                   aria-hidden="true"

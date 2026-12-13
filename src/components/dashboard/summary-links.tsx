@@ -10,7 +10,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
 export function SummaryLinks({ items }: { items: DashboardMenuItem[] }) {
   const { t } = useLanguage();
   return (
-    <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-sm sm:p-6">
       <h2 className="text-lg font-bold text-stone-900">{t.dashboards.summaryTitle}</h2>
       <ul className="mt-4 divide-y divide-stone-100">
         {items.map((item) => (

@@ -118,39 +118,39 @@ export function HeroSection() {
       <div
         className={cn(
           landingContainerClass,
-          "relative z-10 pb-14 pt-14 text-center sm:pb-20 sm:pt-20",
+          "relative z-10 pb-10 pt-10 text-center sm:pb-20 sm:pt-20",
         )}
       >
         <div className="animate-fade-up mx-auto max-w-3xl">
-          <h1 className="bk-display text-4xl font-extrabold leading-snug sm:text-5xl">
+          <h1 className="bk-display text-[1.75rem] font-extrabold leading-snug sm:text-5xl">
             {hero.titleParts.map((part) => (
               <span key={part.text} style={{ color: part.color }}>
                 {part.text}
               </span>
             ))}
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-stone-600">
+          <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-stone-600 sm:mt-5 sm:text-lg">
             {hero.subtitle}
           </p>
-          <ProductSearchBar className="mx-auto mt-8 w-full max-w-3xl text-left" />
+          <ProductSearchBar className="mx-auto mt-6 w-full max-w-3xl text-left sm:mt-8" />
           {/* Category tag pills under the search (example hero). */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 sm:mt-5 sm:gap-2">
             {hero.categories.map((category) => (
               <Link
                 key={category.query}
                 href={routes.searchQuery(category.query)}
-                className="rounded-full border border-emerald-900/10 bg-white/90 px-4 py-1.5 text-sm font-medium text-stone-700 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-600/40 hover:text-emerald-800 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="rounded-full border border-emerald-900/10 bg-white/90 px-3 py-1 text-[13px] sm:px-4 sm:py-1.5 sm:text-sm font-medium text-stone-700 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-600/40 hover:text-emerald-800 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 {category.label}
               </Link>
             ))}
           </div>
-          <div className="mt-7 flex justify-center">
+          <div className="mt-5 flex justify-center sm:mt-7">
             <JoinCta cta={hero.cta} ctaLoggedIn={hero.ctaLoggedIn} />
           </div>
         </div>
 
-        <div className="animate-fade-up mt-12 text-left [animation-delay:200ms]">
+        <div className="animate-fade-up mt-8 text-left sm:mt-12 [animation-delay:200ms]">
           <HeroStats />
         </div>
       </div>

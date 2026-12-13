@@ -66,7 +66,7 @@ export function HeroStats() {
             <Link
               href={stat.href}
               className={cn(
-                "group relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-emerald-900/10 bg-white/90 px-4 py-4 shadow-sm shadow-emerald-900/5 backdrop-blur",
+                "group relative flex h-full items-center gap-2.5 overflow-hidden rounded-2xl border border-emerald-900/10 bg-white/90 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4 shadow-sm shadow-emerald-900/5 backdrop-blur",
                 "transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/15",
                 "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40",
                 "active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
@@ -81,13 +81,13 @@ export function HeroStats() {
               <span
                 aria-hidden="true"
                 className={cn(
-                  "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm transition duration-300 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:rotate-0 motion-reduce:group-hover:scale-100",
+                  "relative flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm transition duration-300 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:rotate-0 motion-reduce:group-hover:scale-100",
                   statGradients[stat.icon],
                 )}
               >
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-6 w-6"
+                  className="h-5 w-5 sm:h-6 sm:w-6"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.8"
@@ -100,7 +100,7 @@ export function HeroStats() {
                 </svg>
               </span>
               <span className="relative min-w-0">
-                <span className="flex items-center gap-1 text-xl font-bold leading-tight text-stone-900 sm:text-2xl">
+                <span className="flex items-center gap-1 text-lg font-bold leading-tight text-stone-900 sm:text-2xl">
                   {typeof count === "number" ? formatNumber(count) : "—"}
                   <svg
                     aria-hidden="true"
@@ -116,7 +116,7 @@ export function HeroStats() {
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </span>
-                <span className="mt-0.5 block truncate text-sm font-medium text-stone-600">
+                <span className="mt-0.5 block truncate text-[13px] font-medium text-stone-600 sm:text-sm">
                   {stat.label}
                 </span>
               </span>

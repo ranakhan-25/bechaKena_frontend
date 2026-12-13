@@ -26,7 +26,7 @@ export function JoinCta({
   const active = user ? ctaLoggedIn : cta;
   const classes = buttonClassName(
     "primary",
-    cn("min-w-40 px-6 py-3 text-base shadow-sm", className),
+    cn("min-w-36 px-5 py-2.5 text-[15px] shadow-sm sm:min-w-40 sm:px-6 sm:py-3 sm:text-base", className),
   );
   if (isLoading) {
     return (

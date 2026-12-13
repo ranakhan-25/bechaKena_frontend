@@ -34,7 +34,7 @@ export function BusinessDashboard({ user }: { user: SessionUser }) {
           <StatCard key={card.key} card={card} />
         ))}
       </div>
-      <div className="grid items-start gap-6 xl:grid-cols-3">
+      <div className="grid items-start gap-4 sm:gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <ChartCard title={t.dashboards.chart[config.chartTitleKey]} />
         </div>

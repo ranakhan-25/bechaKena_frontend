@@ -14,7 +14,7 @@ export function ChartCard({ title }: { title: string }) {
   const gradientId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const gridLines = [30, 70, 110, 150, 190];
   return (
-    <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-sm sm:p-6">
       <h2 className="text-lg font-bold text-stone-900">{title}</h2>
       <div className="relative mt-4">
         <svg

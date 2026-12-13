@@ -20,15 +20,15 @@ export function CustomerBenefitsSection() {
   return (
     <LandingSection id="customer-benefits" sectionKey="customerBenefits">
       <SectionHeading {...customerBenefits.heading} />
-      <ul className="mx-auto mt-10 grid max-w-5xl gap-x-10 gap-y-7 text-left sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mx-auto mt-7 grid max-w-5xl gap-x-10 gap-y-5 text-left sm:mt-10 sm:grid-cols-2 sm:gap-y-7 lg:grid-cols-3">
         {customerBenefits.items.map((item) => (
           <li key={item.title}>
-            <h3 className="font-semibold text-stone-900">{item.title}</h3>
+            <h3 className="text-[15px] font-semibold text-stone-900 sm:text-base">{item.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-stone-600">{item.description}</p>
           </li>
         ))}
       </ul>
-      <div className="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="mx-auto mt-7 grid max-w-5xl grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-4 sm:gap-4">
         {customerBenefits.images.map((image) => (
           <Image
             key={image.src}
@@ -37,7 +37,7 @@ export function CustomerBenefitsSection() {
             width={320}
             height={240}
             unoptimized
-            className="h-28 w-full rounded-2xl border border-emerald-900/10 object-cover shadow-sm shadow-emerald-900/5 sm:h-32"
+            className="h-24 w-full rounded-2xl sm:h-32 border border-emerald-900/10 object-cover shadow-sm shadow-emerald-900/5"
           />
         ))}
       </div>

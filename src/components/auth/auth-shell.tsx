@@ -30,7 +30,7 @@ export function AuthCard({
   return (
     <Card
       className={cn(
-        "mx-auto w-full border-emerald-900/10 p-5 shadow-lg shadow-emerald-900/5 sm:p-6",
+        "mx-auto w-full border-emerald-900/10 p-4 shadow-lg shadow-emerald-900/5 sm:p-6",
         className ?? "max-w-md",
       )}
     >

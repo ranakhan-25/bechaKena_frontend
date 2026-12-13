@@ -11,8 +11,8 @@ export function NotificationsPageContent() {
   return (
     <main className="bg-stone-50">
       <AuthGuard>
-        <div className={cn(landingContainerClass, "max-w-3xl py-12 sm:py-16")}>
-          <h1 className="text-3xl font-bold text-stone-900">{t.notificationsPage.title}</h1>
+        <div className={cn(landingContainerClass, "max-w-3xl py-8 sm:py-16")}>
+          <h1 className="text-2xl font-bold text-stone-900 sm:text-3xl">{t.notificationsPage.title}</h1>
           <p className="mt-2 leading-relaxed text-stone-600">{t.notificationsPage.description}</p>
           <div className="mt-8">
             <NotificationsList />

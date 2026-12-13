@@ -23,7 +23,7 @@ export function CollectionsSection() {
   return (
     <LandingSection id="collections" sectionKey="collections">
       <SectionHeading {...collections.heading} />
-      <div className="mt-10 grid gap-5 md:grid-cols-2">
+      <div className="mt-7 grid gap-4 sm:mt-10 sm:gap-5 md:grid-cols-2">
         {collections.items.map((item) => (
           <article
             key={item.title}
@@ -41,8 +41,8 @@ export function CollectionsSection() {
               aria-hidden
               className="absolute inset-0 bg-gradient-to-t from-emerald-950/65 via-emerald-950/15 to-transparent"
             />
-            <div className="absolute inset-x-0 bottom-0 p-6 text-left sm:p-8">
-              <h3 className="text-2xl font-bold leading-snug text-white sm:text-3xl">
+            <div className="absolute inset-x-0 bottom-0 p-4 text-left sm:p-8">
+              <h3 className="text-xl font-bold leading-snug text-white sm:text-3xl">
                 {item.title}
               </h3>
               <p className="mt-1.5 max-w-md text-sm leading-relaxed text-white/90 sm:text-base">
@@ -50,7 +50,7 @@ export function CollectionsSection() {
               </p>
               <Link
                 href={item.href}
-                className="mt-4 inline-block bg-white px-6 py-2.5 text-xs font-bold uppercase tracking-widest text-stone-900 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                className="mt-3 inline-block bg-white px-5 py-2 sm:mt-4 sm:px-6 sm:py-2.5 text-xs font-bold uppercase tracking-widest text-stone-900 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
               >
                 {item.ctaLabel}
               </Link>

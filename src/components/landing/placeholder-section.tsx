@@ -37,7 +37,7 @@ export function PlaceholderSection({
       className={className}
     >
       <SectionHeading {...heading} />
-      <div className="mx-auto mt-10 max-w-2xl rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-6 py-12 text-center">
+      <div className="mx-auto mt-7 max-w-2xl rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-8 text-center sm:mt-10 sm:px-6 sm:py-12">
         <span
           aria-hidden="true"
           className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-emerald-700 shadow-sm"
@@ -55,11 +55,11 @@ export function PlaceholderSection({
             <path d="M12 7v5l3 3" />
           </svg>
         </span>
-        <h3 className="mt-4 text-xl font-semibold text-emerald-900">{placeholderTitle}</h3>
-        <p className="mx-auto mt-2 max-w-md leading-relaxed text-stone-600">
+        <h3 className="mt-3 text-lg font-semibold text-emerald-900 sm:mt-4 sm:text-xl">{placeholderTitle}</h3>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-600 sm:text-base">
           {placeholderDescription}
         </p>
-        <div className="mt-6">
+        <div className="mt-5 sm:mt-6">
           <JoinCta cta={cta} ctaLoggedIn={ctaLoggedIn} className="px-6 py-2.5" />
         </div>
       </div>

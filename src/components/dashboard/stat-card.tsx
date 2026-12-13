@@ -15,7 +15,7 @@ export function StatCard({ card }: { card: DashboardStatCard }) {
   return (
     <Link
       href={card.href}
-      className="group relative overflow-hidden rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-sm transition hover:shadow-md"
+      className="group relative overflow-hidden rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-sm sm:p-5 transition hover:shadow-md"
     >
       <span
         aria-hidden="true"
@@ -23,12 +23,12 @@ export function StatCard({ card }: { card: DashboardStatCard }) {
       />
       <span
         aria-hidden="true"
-        className={`bk-arch flex h-11 w-11 items-center justify-center bg-gradient-to-br ${card.gradient} shadow-sm`}
+        className={`bk-arch flex h-9 w-9 items-center justify-center sm:h-11 sm:w-11 bg-gradient-to-br ${card.gradient} shadow-sm`}
       >
         <MenuIcon name={card.icon} className="h-5 w-5 [&_*]:stroke-white" />
       </span>
-      <p className="mt-4 text-sm font-semibold text-stone-600">{t.dashboards.menu[card.key]}</p>
-      <p className="mt-1 text-3xl font-bold text-stone-900">—</p>
+      <p className="mt-3 text-[13px] font-semibold text-stone-600 sm:mt-4 sm:text-sm">{t.dashboards.menu[card.key]}</p>
+      <p className="mt-0.5 text-2xl font-bold text-stone-900 sm:mt-1 sm:text-3xl">—</p>
       <p className="mt-1 text-xs font-medium text-emerald-700">
         {t.dashboards.cardEmpty} · {t.dashboards.cardEmptyHint}
       </p>

@@ -22,7 +22,7 @@ export function DashboardHero({
   return (
     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-700 to-amber-700 px-6 py-7 text-white shadow-sm sm:px-8">
       <p className="text-sm font-semibold uppercase tracking-wide text-white">{title}</p>
-      <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
+      <h1 className="mt-1 text-xl font-bold text-white sm:text-3xl">
         {t.dashboards.welcome(user.name)}
       </h1>
       <p className="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-white">
