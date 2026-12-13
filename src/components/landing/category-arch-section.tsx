@@ -37,7 +37,7 @@ export function CategoryArchSection() {
       className="relative overflow-hidden"
       style={{ background: sectionBackground("categoryArch") }}
     >
-      <div className={cn(landingContainerClass, "relative py-6 sm:py-10")}>
+      <div className={cn(landingContainerClass, "relative py-5 sm:py-8")}>
         <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-5 lg:grid-cols-6">
           {categoryArch.items.map((item) => (
             <li key={item.query}>
@@ -79,8 +79,8 @@ export function CategoryArchSection() {
         </ul>
 
         {/* Wide new-collection banner strip. */}
-        <div className="bg-bk-dots relative mt-8 overflow-hidden rounded-lg border border-emerald-900/10 bg-[#fbf8f1] shadow-sm shadow-emerald-900/5 sm:mt-10">
-          <div className="relative flex flex-col items-center gap-4 px-5 py-6 text-center sm:px-8 md:flex-row md:gap-6 md:py-5 md:text-left">
+        <div className="bg-bk-dots relative mt-6 overflow-hidden rounded-lg border border-emerald-900/10 bg-[#fbf8f1] shadow-sm shadow-emerald-900/5 sm:mt-5">
+          <div className="relative flex flex-col items-center gap-4 px-5 py-5 text-center sm:px-8 md:flex-row md:gap-6 md:py-4 md:text-left">
             <p className="bk-display shrink-0 text-2xl font-extrabold leading-tight text-stone-800 sm:text-3xl">
               {banner.title}
             </p>

@@ -37,7 +37,7 @@ export function PlaceholderSection({
       className={className}
     >
       <SectionHeading {...heading} />
-      <div className="mx-auto mt-7 max-w-2xl rounded-lg border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-8 text-center sm:mt-10 sm:px-6 sm:py-10">
+      <div className="mx-auto mt-5 max-w-2xl rounded-lg border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-6 text-center sm:mt-5 sm:px-6 sm:py-8">
         <span
           aria-hidden="true"
           className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm"
@@ -59,7 +59,7 @@ export function PlaceholderSection({
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-600 sm:text-base">
           {placeholderDescription}
         </p>
-        <div className="mt-5 sm:mt-6">
+        <div className="mt-4 sm:mt-5">
           <JoinCta cta={cta} ctaLoggedIn={ctaLoggedIn} className="px-6 py-2.5" />
         </div>
       </div>

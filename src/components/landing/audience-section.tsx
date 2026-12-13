@@ -28,7 +28,7 @@ export function AudienceSection({
 }) {
   return (
     <LandingSection id={id} sectionKey={sectionKey}>
-      <div className="grid items-stretch gap-6 sm:gap-10 lg:grid-cols-2 lg:gap-14">
+      <div className="grid items-stretch gap-5 sm:gap-7 lg:grid-cols-2 lg:gap-10">
         <div className={cn("animate-fade-up", reverse && "lg:order-2")}>
           <div className="group relative h-48 overflow-hidden rounded-lg sm:h-80 border border-emerald-900/10 shadow-lg shadow-emerald-900/10 transition duration-500 hover:shadow-xl hover:shadow-emerald-900/15 motion-reduce:transition-none sm:h-80 lg:h-full lg:min-h-[28rem]">
             <Image
@@ -53,7 +53,7 @@ export function AudienceSection({
           )}
         >
           <SectionHeading {...content.heading} align="left" />
-          <ul className="mt-6 grid gap-x-8 gap-y-4 sm:mt-8 sm:grid-cols-2 sm:gap-y-6">
+          <ul className="mt-4 grid gap-x-8 gap-y-3 sm:mt-5 sm:grid-cols-2 sm:gap-y-4">
             {content.items.map((item) => (
               <li key={item.title}>
                 <h3 className="text-[15px] font-semibold text-stone-900 sm:text-base">{item.title}</h3>

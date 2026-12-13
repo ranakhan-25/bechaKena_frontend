@@ -23,7 +23,7 @@ export function SiteFooter() {
       className="border-t border-emerald-900/10 text-stone-800"
       style={{ background: sectionBackground("footer") }}
     >
-      <div className={cn(landingContainerClass, "grid gap-7 py-8 sm:grid-cols-2 sm:gap-10 sm:py-10 lg:grid-cols-4")}>
+      <div className={cn(landingContainerClass, "grid gap-6 py-7 sm:grid-cols-2 sm:gap-8 sm:py-8 lg:grid-cols-4")}>
         <div className="lg:col-span-2">
           <Link href={routes.home} className="flex items-center gap-2.5" aria-label={`${brand} — ${t.common.home}`}>
             <span
@@ -37,7 +37,7 @@ export function SiteFooter() {
               <span className="block text-xs text-stone-500">{brandTagline}</span>
             </span>
           </Link>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-stone-600 sm:mt-4 sm:text-base">{footer.description}</p>
+          <p className="mt-2 max-w-md text-sm leading-[1.55] text-stone-600 sm:mt-3 sm:text-base">{footer.description}</p>
         </div>
 
         <nav aria-label={t.nav.footerLinks}>
@@ -77,7 +77,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-emerald-900/10">
-        <div className={cn(landingContainerClass, "py-5 text-center text-sm text-stone-500")}>
+        <div className={cn(landingContainerClass, "py-4 text-center text-sm text-stone-500")}>
           {footer.note}
         </div>
       </div>

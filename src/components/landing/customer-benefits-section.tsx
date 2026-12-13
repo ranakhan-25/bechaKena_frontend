@@ -20,7 +20,7 @@ export function CustomerBenefitsSection() {
   return (
     <LandingSection id="customer-benefits" sectionKey="customerBenefits">
       <SectionHeading {...customerBenefits.heading} />
-      <ul className="mx-auto mt-7 grid max-w-5xl gap-x-10 gap-y-5 text-left sm:mt-10 sm:grid-cols-2 sm:gap-y-7 lg:grid-cols-3">
+      <ul className="mx-auto mt-5 grid max-w-5xl gap-x-10 gap-y-3.5 text-left sm:mt-5 sm:grid-cols-2 sm:gap-y-5 lg:grid-cols-3">
         {customerBenefits.items.map((item) => (
           <li key={item.title}>
             <h3 className="text-[15px] font-semibold text-stone-900 sm:text-base">{item.title}</h3>
@@ -28,7 +28,7 @@ export function CustomerBenefitsSection() {
           </li>
         ))}
       </ul>
-      <div className="mx-auto mt-7 grid max-w-5xl grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-4 sm:gap-4">
+      <div className="mx-auto mt-5 grid max-w-5xl grid-cols-2 gap-3 sm:mt-5 sm:grid-cols-4 sm:gap-4">
         {customerBenefits.images.map((image) => (
           <Image
             key={image.src}

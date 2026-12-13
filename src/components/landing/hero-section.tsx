@@ -151,7 +151,7 @@ export function HeroSection() {
       <div
         className={cn(
           landingContainerClass,
-          "relative z-10 pb-8 pt-8 text-center sm:pb-10 sm:pt-10",
+          "relative z-10 pb-6 pt-6 text-center sm:pb-8 sm:pt-8",
         )}
       >
         <div className="animate-fade-up mx-auto max-w-3xl">
@@ -183,7 +183,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="animate-fade-up mt-6 text-left sm:mt-8 [animation-delay:200ms]">
+        <div className="animate-fade-up mt-5 text-left sm:mt-7 [animation-delay:200ms]">
           <HeroStats />
         </div>
       </div>

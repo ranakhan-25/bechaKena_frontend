@@ -23,7 +23,7 @@ export function CollectionsSection() {
   return (
     <LandingSection id="collections" sectionKey="collections">
       <SectionHeading {...collections.heading} />
-      <div className="mt-7 grid gap-4 sm:mt-10 sm:gap-5 md:grid-cols-2">
+      <div className="mt-5 grid gap-4 sm:mt-5 sm:gap-5 md:grid-cols-2">
         {collections.items.map((item) => (
           <article
             key={item.title}
@@ -41,7 +41,7 @@ export function CollectionsSection() {
               aria-hidden
               className="absolute inset-0 bg-gradient-to-t from-emerald-950/65 via-emerald-950/15 to-transparent"
             />
-            <div className="absolute inset-x-0 bottom-0 p-4 text-left sm:p-8">
+            <div className="absolute inset-x-0 bottom-0 p-4 text-left sm:p-6">
               <h3 className="text-xl font-bold leading-snug text-white sm:text-3xl">
                 {item.title}
               </h3>

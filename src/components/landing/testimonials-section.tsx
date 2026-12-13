@@ -84,7 +84,7 @@ export function TestimonialsSection() {
       ) : null}
 
       <div
-        className="relative mx-auto mt-6 max-w-3xl sm:mt-9"
+        className="relative mx-auto mt-5 max-w-3xl sm:mt-7"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
@@ -101,13 +101,13 @@ export function TestimonialsSection() {
               <figure
                 key={`${item.roleLabel}-${itemIndex}`}
                 aria-hidden={itemIndex !== index}
-                className="flex w-full shrink-0 flex-col items-center px-6 py-8 text-center sm:px-12 sm:py-10"
+                className="flex w-full shrink-0 flex-col items-center px-6 py-6 text-center sm:px-12 sm:py-8"
               >
                 <QuoteMark />
-                <blockquote className="mt-4 max-w-xl text-base font-medium leading-relaxed text-stone-800 sm:mt-5 sm:text-xl">
+                <blockquote className="mt-3 max-w-xl text-base font-medium leading-[1.55] text-stone-800 sm:mt-4 sm:text-xl">
                   {item.quote}
                 </blockquote>
-                <figcaption className="mt-5 flex items-center gap-3 sm:mt-6">
+                <figcaption className="mt-4 flex items-center gap-3 sm:mt-5">
                   <AvatarPlaceholder roleLabel={item.roleLabel} />
                   <span className="text-left">
                     <span className="block text-sm font-bold text-stone-900 sm:text-base">

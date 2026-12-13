@@ -24,7 +24,7 @@ export function SliderSection() {
   const track = [...slider.images, ...slider.images];
 
   return (
-    <LandingSection sectionKey="slider" className="overflow-hidden py-6 sm:py-10">
+    <LandingSection sectionKey="slider" className="overflow-hidden py-5 sm:py-8">
       <div
         role="region"
         aria-label={slider.ariaLabel}

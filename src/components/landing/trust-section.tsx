@@ -46,19 +46,25 @@ function TrustGroup({
   title,
   items,
   accentClass,
+  panelClass,
 }: {
   title: string;
   items: Array<{ title: string; description: string }>;
   accentClass: string;
+  /** Light gradient panel background (user, 2026-12-13: the two
+      trust panels get two different brand gradients). */
+  panelClass: string;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-lg border border-emerald-900/10 bg-white/85 px-5 pb-6 pt-7 shadow-sm shadow-emerald-900/5 sm:px-8 sm:pb-8 sm:pt-8">
+    <div
+      className={`relative overflow-hidden rounded-lg border border-emerald-900/10 px-5 pb-5 pt-6 shadow-sm shadow-emerald-900/5 sm:px-8 sm:pb-6 sm:pt-7 ${panelClass}`}
+    >
       <div
         aria-hidden="true"
         className={`absolute inset-x-0 top-0 h-2.5 bg-gradient-to-r ${accentClass}`}
       />
       <h3 className="bk-title text-center text-xl font-extrabold sm:text-2xl">{title}</h3>
-      <ul className="mt-5 space-y-4 text-left sm:mt-6 sm:space-y-5">
+      <ul className="mt-4 space-y-3 text-left sm:mt-5 sm:space-y-4">
         {items.map((item) => (
           <li key={item.title} className="flex gap-3">
             <ShieldCheckIcon className="mt-0.5 h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
@@ -84,11 +90,19 @@ export function TrustSection() {
   return (
     <LandingSection id="trust" sectionKey="trust">
       <SectionHeading {...trust.heading} />
-      <div className="mx-auto mt-7 grid max-w-5xl gap-4 sm:mt-10 sm:gap-6 md:grid-cols-2">
-        <TrustGroup {...trust.buyerGroup} accentClass="from-emerald-600 via-teal-500 to-amber-500" />
-        <TrustGroup {...trust.sellerGroup} accentClass="from-amber-500 via-orange-400 to-emerald-600" />
+      <div className="mx-auto mt-5 grid max-w-5xl gap-4 sm:mt-5 sm:gap-6 md:grid-cols-2">
+        <TrustGroup
+          {...trust.buyerGroup}
+          accentClass="from-emerald-600 via-teal-500 to-amber-500"
+          panelClass="bg-gradient-to-br from-emerald-100 via-teal-50 to-cyan-100"
+        />
+        <TrustGroup
+          {...trust.sellerGroup}
+          accentClass="from-amber-500 via-orange-400 to-emerald-600"
+          panelClass="bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100"
+        />
       </div>
-      <p className="mx-auto mt-6 max-w-2xl text-center text-sm font-medium leading-relaxed text-stone-700 sm:mt-8 sm:text-base">
+      <p className="mx-auto mt-4 max-w-2xl text-center text-sm font-medium leading-[1.55] text-stone-700 sm:mt-6 sm:text-base">
         {trust.closing}
       </p>
     </LandingSection>

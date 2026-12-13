@@ -16,7 +16,7 @@ export function AboutSection() {
   return (
     <LandingSection id="about" sectionKey="about">
       <SectionHeading {...about.heading} />
-      <div className="mt-7 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-3">
+      <div className="mt-5 grid gap-3 sm:mt-5 sm:gap-4 md:grid-cols-3">
         {about.points.map((point) => (
           <Card
             key={point.title}

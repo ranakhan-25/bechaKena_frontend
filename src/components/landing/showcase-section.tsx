@@ -76,7 +76,7 @@ export function ShowcaseSection() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/25 to-white/45" />
       </div>
-      <div className={cn(landingContainerClass, "relative z-10 py-6 sm:py-10")}>
+      <div className={cn(landingContainerClass, "relative z-10 py-5 sm:py-8")}>
         {/* Mobile/tablet: centre text, images in a grid below. */}
         <div className="animate-fade-up text-center lg:hidden">
           {centre}
