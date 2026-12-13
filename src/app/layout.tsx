@@ -49,7 +49,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="bn">
       <body className="min-h-screen bg-stone-50 text-stone-900 antialiased">
         <StructuredData />
-        <AppProviders>{children}</AppProviders>
+        {/* Main layout width (user rule, 2026-12-13): the whole site
+            lives inside max-w-7xl with margin-x auto, so banner/hero/
+            section backgrounds never bleed past the content width.
+            No horizontal padding here — inner containers
+            (landingContainerClass: max-w-7xl px-4 sm:px-6 lg:px-8)
+            already provide it, so content is not double-shrunk. */}
+        <div className="mx-auto w-full max-w-7xl">
+          <AppProviders>{children}</AppProviders>
+        </div>
       </body>
     </html>
   );
