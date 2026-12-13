@@ -6,6 +6,7 @@ import Link from "next/link";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { landingContentByLanguage } from "@/components/landing/landing-content";
 import { buttonClassName } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth/auth-context";
 import { sectionBackground } from "@/lib/config/section-theme";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
@@ -16,10 +17,21 @@ import { cn } from "@/lib/utils/cn";
  * behind the whole section. Title/subtitle/button/image/background all
  * come from landing-content.ts (bn/en) so admin CMS can replace the
  * text and images later without rewriting this component.
+ *
+ * Button (user rule, 2026-12-13): logged out -> "আজই যোগ দিন / Join
+ * today" to the login page; already logged in -> "ড্যাশবোর্ড /
+ * Dashboard" to /dashboard. Session state comes from the same shared
+ * useAuth() the navbar profile uses (local check mode + api mode).
+ * While the session is still loading, an invisible same-size button
+ * placeholder holds the space so neither label flashes wrongly and
+ * the layout does not jump.
  */
 export function HeroSection() {
   const { language } = useLanguage();
+  const { user, isLoading } = useAuth();
   const { hero } = landingContentByLanguage[language];
+  const cta = user ? hero.ctaLoggedIn : hero.cta;
+  const ctaClassName = buttonClassName("primary", "min-w-40 px-6 py-3 text-base shadow-sm");
 
   return (
     <section
@@ -43,16 +55,17 @@ export function HeroSection() {
               </span>
             ))}
           </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600">
-            {hero.subtitle}
-          </p>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600">{hero.subtitle}</p>
           <div className="mt-8">
-            <Link
-              href={hero.cta.href}
-              className={buttonClassName("primary", "px-6 py-3 text-base shadow-sm")}
-            >
-              {hero.cta.label}
-            </Link>
+            {isLoading ? (
+              <span aria-hidden="true" className={cn(ctaClassName, "opacity-0")}>
+                {hero.cta.label}
+              </span>
+            ) : (
+              <Link href={cta.href} className={ctaClassName}>
+                {cta.label}
+              </Link>
+            )}
           </div>
         </div>
 

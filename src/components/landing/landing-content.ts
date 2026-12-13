@@ -19,14 +19,7 @@ import type { Language } from "@/types/i18n";
  */
 
 export type LandingFeatureIcon =
-  | "cart"
-  | "box"
-  | "book"
-  | "calendar"
-  | "chart"
-  | "wallet"
-  | "tag"
-  | "users";
+  "cart" | "box" | "book" | "calendar" | "chart" | "wallet" | "tag" | "users";
 
 interface SectionHeadingCopy {
   eyebrow: string;
@@ -56,7 +49,13 @@ export interface LandingContent {
      */
     titleParts: Array<{ text: string; color: string }>;
     subtitle: string;
+    /**
+     * Hero button (user rule, 2026-12-13): logged out it says
+     * "আজই যোগ দিন / Join today" and goes to the LOGIN page; already
+     * logged in it says "ড্যাশবোর্ড / Dashboard" and goes to /dashboard.
+     */
     cta: { label: string; href: string };
+    ctaLoggedIn: { label: string; href: string };
     /** Right-side hero image (admin-changeable later via CMS). */
     image: string;
     imageAlt: string;
@@ -105,10 +104,7 @@ export interface LandingContent {
  * menu item). Hrefs are root-anchored (/#market) so the same shared
  * navbar works from the dashboard too, not only on the landing page.
  */
-export const landingNavLinksByLanguage: Record<
-  Language,
-  Array<{ label: string; href: string }>
-> = {
+export const landingNavLinksByLanguage: Record<Language, Array<{ label: string; href: string }>> = {
   bn: [
     { label: "হোম", href: routes.home },
     { label: "শপ", href: "/#market" },
@@ -139,7 +135,8 @@ const bnContent: LandingContent = {
     ],
     subtitle:
       "ক্রেতা পাবেন কাছের ব্যবসা আর নিজের বাকির পরিষ্কার হিসাব; ব্যবসায়ী পাবেন অনলাইন বিক্রি, স্টক আর প্রতিদিনের হিসাব — খাতার ঝামেলা ছাড়াই।",
-    cta: { label: "আজই যোগ দিন", href: routes.auth.register },
+    cta: { label: "আজই যোগ দিন", href: routes.auth.login },
+    ctaLoggedIn: { label: "ড্যাশবোর্ড", href: routes.dashboard },
     image: "/images/hero-business.svg",
     imageAlt: "বেচাকেনায় ক্রেতা ও ব্যবসায়ীর কেনাবেচার ছবি",
     backgroundImage: "/images/hero-background.svg",
@@ -186,7 +183,8 @@ const bnContent: LandingContent = {
       {
         icon: "cart",
         title: "ঘরে বসে অর্ডার",
-        description: "ক্রেতা পছন্দের ব্যবসা থেকে অর্ডার করবেন, ব্যবসায়ী সঙ্গে সঙ্গে খবর পেয়ে অর্ডার সামলাবেন।",
+        description:
+          "ক্রেতা পছন্দের ব্যবসা থেকে অর্ডার করবেন, ব্যবসায়ী সঙ্গে সঙ্গে খবর পেয়ে অর্ডার সামলাবেন।",
       },
       {
         icon: "book",
@@ -201,7 +199,8 @@ const bnContent: LandingContent = {
       {
         icon: "wallet",
         title: "বিকাশ / নগদে সহজ পেমেন্ট",
-        description: "ক্রেতা পরিচিত মাধ্যমেই পেমেন্ট করবেন, ব্যবসায়ী সহজে যাচাই করে বাকি মেলাতে পারবেন।",
+        description:
+          "ক্রেতা পরিচিত মাধ্যমেই পেমেন্ট করবেন, ব্যবসায়ী সহজে যাচাই করে বাকি মেলাতে পারবেন।",
       },
       {
         icon: "tag",
@@ -247,19 +246,22 @@ const bnContent: LandingContent = {
     points: [
       {
         title: "ক্রেতার জন্য",
-        description: "কাছের ব্যবসা থেকে কেনাকাটা, অর্ডারের খবর, বিকাশ/নগদ পেমেন্ট আর নিজের বাকির হিসাব — সব এক জায়গায়।",
+        description:
+          "কাছের ব্যবসা থেকে কেনাকাটা, অর্ডারের খবর, বিকাশ/নগদ পেমেন্ট আর নিজের বাকির হিসাব — সব এক জায়গায়।",
         href: routes.auth.register,
         linkLabel: "ক্রেতা হিসেবে শুরু করুন",
       },
       {
         title: "ব্যবসায়ীর জন্য",
-        description: "অনলাইন বিক্রি, স্টক, বাকি, পাওনাদার আর কর্মচারী — পুরো ব্যবসা এক ড্যাশবোর্ডে, খাতা হারানোর ভয় ছাড়াই।",
+        description:
+          "অনলাইন বিক্রি, স্টক, বাকি, পাওনাদার আর কর্মচারী — পুরো ব্যবসা এক ড্যাশবোর্ডে, খাতা হারানোর ভয় ছাড়াই।",
         href: routes.auth.register,
         linkLabel: "ব্যবসায়ী হিসেবে শুরু করুন",
       },
       {
         title: "কর্মচারীর জন্য",
-        description: "মালিকের দেওয়া পারমিশন অনুযায়ী বিক্রি, অর্ডার আর স্টকের কাজ — নিজের অ্যাকাউন্ট থেকে, নিজের হিসাবসহ।",
+        description:
+          "মালিকের দেওয়া পারমিশন অনুযায়ী বিক্রি, অর্ডার আর স্টকের কাজ — নিজের অ্যাকাউন্ট থেকে, নিজের হিসাবসহ।",
         href: routes.auth.login,
         linkLabel: "লগইন করুন",
       },
@@ -269,7 +271,8 @@ const bnContent: LandingContent = {
     heading: {
       eyebrow: "প্যাকেজ",
       title: "ছোট ব্যবসার জন্যও মানানসই প্যাকেজ",
-      description: "পাড়ার ছোট ব্যবসা থেকে বড় মার্কেট — যার যেমন দরকার, তেমন প্যাকেজই আসছে, লুকানো খরচ ছাড়া।",
+      description:
+        "পাড়ার ছোট ব্যবসা থেকে বড় মার্কেট — যার যেমন দরকার, তেমন প্যাকেজই আসছে, লুকানো খরচ ছাড়া।",
     },
     placeholderTitle: "প্যাকেজের বিস্তারিত শীঘ্রই জানানো হবে",
     placeholderDescription:
@@ -311,7 +314,8 @@ const enContent: LandingContent = {
     ],
     subtitle:
       "Buyers get nearby businesses and a clear view of their credit; business owners get online sales, stock and daily accounts — without the ledger hassle.",
-    cta: { label: "Join today", href: routes.auth.register },
+    cta: { label: "Join today", href: routes.auth.login },
+    ctaLoggedIn: { label: "Dashboard", href: routes.dashboard },
     image: "/images/hero-business.svg",
     imageAlt: "Buyers and businesses trading on BechaKena",
     backgroundImage: "/images/hero-background.svg",
@@ -328,14 +332,22 @@ const enContent: LandingContent = {
         title: "For buyers: nearby businesses, from home",
         description:
           "From your familiar neighbourhood business to favourite market finds — order from home, pay by bKash or Nagad, and see your own credit ledger yourself.",
-        points: ["Nearby businesses and markets", "Order from home", "Your own credit, in your view"],
+        points: [
+          "Nearby businesses and markets",
+          "Order from home",
+          "Your own credit, in your view",
+        ],
         gradient: "from-emerald-700 via-emerald-600 to-teal-500",
       },
       {
         title: "For businesses: more sales, tidy accounts",
         description:
           "List products with size and colour variants and sell at both retail and wholesale prices. Stock, credit and creditor accounts stay within reach.",
-        points: ["Size / colour variants", "Wholesale and retail prices", "Stock and credit tracking"],
+        points: [
+          "Size / colour variants",
+          "Wholesale and retail prices",
+          "Stock and credit tracking",
+        ],
         gradient: "from-teal-700 via-emerald-600 to-lime-500",
       },
       {
@@ -358,27 +370,32 @@ const enContent: LandingContent = {
       {
         icon: "cart",
         title: "Order from home",
-        description: "Buyers order from their favourite business; owners get notified at once and manage the order.",
+        description:
+          "Buyers order from their favourite business; owners get notified at once and manage the order.",
       },
       {
         icon: "book",
         title: "Your credit, in your own view",
-        description: "How much credit where, and how much repaid — buyers see it themselves, and the ledger stays accurate.",
+        description:
+          "How much credit where, and how much repaid — buyers see it themselves, and the ledger stays accurate.",
       },
       {
         icon: "box",
         title: "Stock never runs out by surprise",
-        description: "What is left and what is running low — owners know early and can act in time.",
+        description:
+          "What is left and what is running low — owners know early and can act in time.",
       },
       {
         icon: "wallet",
         title: "Easy bKash / Nagad payments",
-        description: "Buyers pay the familiar way; owners verify easily and settle credit without confusion.",
+        description:
+          "Buyers pay the familiar way; owners verify easily and settle credit without confusion.",
       },
       {
         icon: "tag",
         title: "Retail and wholesale prices",
-        description: "Products by size and colour, with separate prices for regular and wholesale buyers.",
+        description:
+          "Products by size and colour, with separate prices for regular and wholesale buyers.",
       },
       {
         icon: "calendar",
@@ -388,12 +405,14 @@ const enContent: LandingContent = {
       {
         icon: "chart",
         title: "Daily sales and expenses",
-        description: "Today's sales, expenses and profit at a glance, so owners always know where the business stands.",
+        description:
+          "Today's sales, expenses and profit at a glance, so owners always know where the business stands.",
       },
       {
         icon: "users",
         title: "Staff work, owner sees everything",
-        description: "Each staff member does only their permitted work, while the owner keeps an eye on the whole business.",
+        description:
+          "Each staff member does only their permitted work, while the owner keeps an eye on the whole business.",
       },
     ],
   },
@@ -419,19 +438,22 @@ const enContent: LandingContent = {
     points: [
       {
         title: "For buyers",
-        description: "Shopping from nearby businesses, order updates, bKash/Nagad payments and your own credit ledger — all in one place.",
+        description:
+          "Shopping from nearby businesses, order updates, bKash/Nagad payments and your own credit ledger — all in one place.",
         href: routes.auth.register,
         linkLabel: "Start as a buyer",
       },
       {
         title: "For business owners",
-        description: "Online sales, stock, credit, creditors and staff — the whole business in one dashboard, no fear of a lost ledger.",
+        description:
+          "Online sales, stock, credit, creditors and staff — the whole business in one dashboard, no fear of a lost ledger.",
         href: routes.auth.register,
         linkLabel: "Start as a business owner",
       },
       {
         title: "For staff",
-        description: "Sales, order and stock work within the owner's permissions — from your own account, with your own records.",
+        description:
+          "Sales, order and stock work within the owner's permissions — from your own account, with your own records.",
         href: routes.auth.login,
         linkLabel: "Log in",
       },
@@ -441,7 +463,8 @@ const enContent: LandingContent = {
     heading: {
       eyebrow: "Packages",
       title: "Packages that fit small businesses too",
-      description: "From a small neighbourhood business to a big market — packages shaped to your needs, with no hidden costs.",
+      description:
+        "From a small neighbourhood business to a big market — packages shaped to your needs, with no hidden costs.",
     },
     placeholderTitle: "Package details coming soon",
     placeholderDescription:
@@ -452,7 +475,8 @@ const enContent: LandingContent = {
     heading: {
       eyebrow: "Contact",
       title: "Talk to us, we are listening",
-      description: "A buyer's question or advice on starting your business — our team is here for both sides.",
+      description:
+        "A buyer's question or advice on starting your business — our team is here for both sides.",
     },
     placeholderTitle: "Contact details will be added soon",
     placeholderDescription:
