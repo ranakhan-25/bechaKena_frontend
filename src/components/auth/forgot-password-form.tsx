@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { OtpInput } from "@/components/auth/otp-input";
 import { PasswordInput } from "@/components/auth/password-input";
+import { RoleSelect } from "@/components/auth/role-select";
 import { Button } from "@/components/ui/button";
 import { buttonClassName } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,7 @@ import {
   type ResetPasswordFormValues,
 } from "@/lib/auth/validation";
 import { routes } from "@/lib/constants/routes";
+import type { RegisterableRole } from "@/types/auth";
 
 /**
  * Forgot password, one page, two steps:
@@ -34,17 +36,18 @@ export function ForgotPasswordForm() {
   const { language, t, formatNumber } = useLanguage();
   const toast = useToast();
   const [identifier, setIdentifier] = useState<string>();
+  const [role, setRole] = useState<RegisterableRole | "">("");
   const [done, setDone] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [resending, setResending] = useState(false);
 
   const requestForm = useForm<ForgotPasswordFormInput, unknown, ForgotPasswordFormValues>({
     resolver: zodResolver(useMemo(() => createForgotPasswordSchema(language), [language])),
-    defaultValues: { identifier: "" },
+    defaultValues: { identifier: "", role: "" },
   });
   const resetForm = useForm<ResetPasswordFormInput, unknown, ResetPasswordFormValues>({
     resolver: zodResolver(useMemo(() => createResetPasswordSchema(language), [language])),
-    defaultValues: { otp: "", newPassword: "", confirmPassword: "" },
+    defaultValues: { otp: "", newPassword: "", confirmPassword: "", role: "" },
   });
 
   useEffect(() => {
@@ -64,6 +67,8 @@ export function ForgotPasswordForm() {
       const response = await authApi.forgotPassword(values);
       setCountdown(response.resendAfterSeconds || 60);
       setIdentifier(values.identifier);
+      setRole(values.role);
+      resetForm.setValue("role", values.role);
       toast.success(t.authForm.otpSent);
     } catch (error) {
       toast.error(authErrorMessage(error, language));
@@ -74,7 +79,7 @@ export function ForgotPasswordForm() {
     if (!identifier) return;
     setResending(true);
     try {
-      const response = await authApi.forgotPassword({ identifier });
+      const response = await authApi.forgotPassword({ identifier, role: role as RegisterableRole });
       setCountdown(response.resendAfterSeconds || 60);
       toast.success(t.authForm.newCodeSent);
     } catch (error) {
@@ -91,6 +96,7 @@ export function ForgotPasswordForm() {
         identifier,
         otp: values.otp,
         newPassword: values.newPassword,
+        role: values.role,
       });
       setDone(true);
       toast.success(t.authForm.passwordChanged);
@@ -116,7 +122,24 @@ export function ForgotPasswordForm() {
   if (!identifier) {
     const errors = requestForm.formState.errors;
     return (
-      <form noValidate onSubmit={requestForm.handleSubmit(requestOtp)} className="space-y-4">
+      <form
+        noValidate
+        onSubmit={requestForm.handleSubmit(requestOtp, (formErrors) => {
+          if (formErrors.role) document.getElementById("forgot-role")?.focus();
+        })}
+        className="space-y-4"
+      >
+        <RoleSelect
+          id="forgot-role"
+          label={t.authForm.accountRole}
+          value={role}
+          className="py-2.5"
+          error={errors.role?.message}
+          onChange={(next) => {
+            setRole(next);
+            requestForm.setValue("role", next, { shouldValidate: true });
+          }}
+        />
         <FormField
           id="identifier"
           label={t.authForm.identifier}

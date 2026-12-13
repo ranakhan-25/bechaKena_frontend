@@ -27,14 +27,19 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, headers, ...rest } = options;
+  // FormData bodies (file uploads) go as multipart: the browser sets the
+  // Content-Type with its boundary, so we must not force JSON there.
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const response = await fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
     ...rest,
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...headers,
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: isFormData
+      ? { ...headers }
+      : {
+          "Content-Type": "application/json",
+          ...headers,
+        },
+    body: body === undefined ? undefined : isFormData ? (body as FormData) : JSON.stringify(body),
   });
 
   const payload = (await response.json().catch(() => null)) as

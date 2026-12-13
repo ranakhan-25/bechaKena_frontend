@@ -47,12 +47,32 @@ function GoogleMark() {
  * missing) shows the server-unreachable popup instead of stranding
  * the user on a browser error page. No fake success, ever.
  */
-export function GoogleAuthButton({ role }: { role?: RegisterableRole }) {
+export function GoogleAuthButton({
+  role,
+  roleSelectId,
+  onMissingRole,
+}: {
+  /** ""/undefined = not selected yet; Google must not proceed then. */
+  role?: RegisterableRole | "";
+  /** DOM id of the role select to focus/highlight when role is missing. */
+  roleSelectId?: string;
+  /** Lets the form show its inline role error too. */
+  onMissingRole?: () => void;
+}) {
   const { t } = useLanguage();
   const toast = useToast();
   const [connecting, setConnecting] = useState(false);
 
   const startGoogle = async () => {
+    if (!role) {
+      // User rule: select ক্রেতা/ব্যবসায়ী BEFORE Google sign-in proceeds.
+      toast.error(t.authForm.selectRoleFirst);
+      onMissingRole?.();
+      const select = roleSelectId ? document.getElementById(roleSelectId) : null;
+      select?.scrollIntoView({ behavior: "smooth", block: "center" });
+      select?.focus();
+      return;
+    }
     setConnecting(true);
     const url = authApi.googleAuthUrl(role);
     const controller = new AbortController();

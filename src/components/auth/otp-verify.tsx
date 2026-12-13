@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
-import type { AuthResponse, OtpPurpose } from "@/types/auth";
+import type { AuthResponse, OtpPurpose, RegisterableRole } from "@/types/auth";
 
 const DEFAULT_RESEND_SECONDS = 60;
 
@@ -19,12 +19,18 @@ const DEFAULT_RESEND_SECONDS = 60;
 export function OtpVerify({
   phone,
   purpose,
+  role,
+  roleSelectId,
   onVerified,
   initialCountdown = 0,
   submitLabel,
 }: {
   phone: string;
   purpose: OtpPurpose;
+  /** Login role (ক্রেতা/ব্যবসায়ী); OTP is scoped by phone+role+purpose. */
+  role?: RegisterableRole;
+  /** DOM id of the role select to focus when role is missing (LOGIN). */
+  roleSelectId?: string;
   onVerified: (response: AuthResponse) => void;
   /** Set when a code was just sent, so resend waits. */
   initialCountdown?: number;
@@ -44,7 +50,19 @@ export function OtpVerify({
     return () => window.clearInterval(timer);
   }, [countdown]);
 
+  const requireRole = (): boolean => {
+    if (purpose === "LOGIN" && !role) {
+      toast.error(t.authForm.selectRoleFirst);
+      const select = roleSelectId ? document.getElementById(roleSelectId) : null;
+      select?.scrollIntoView({ behavior: "smooth", block: "center" });
+      select?.focus();
+      return false;
+    }
+    return true;
+  };
+
   const verify = async () => {
+    if (!requireRole()) return;
     if (!/^\d{6}$/.test(otp)) {
       setOtpError(t.authForm.enterOtpCode);
       return;
@@ -52,7 +70,7 @@ export function OtpVerify({
     setOtpError(undefined);
     setSubmitting(true);
     try {
-      const response = await authApi.verifyOtp({ phone, otp, purpose });
+      const response = await authApi.verifyOtp({ phone, otp, purpose, role });
       onVerified(response);
     } catch (error) {
       toast.error(authErrorMessage(error, language));
@@ -62,9 +80,10 @@ export function OtpVerify({
   };
 
   const resend = async () => {
+    if (!requireRole()) return;
     setResending(true);
     try {
-      const response = await authApi.sendOtp({ phone, purpose });
+      const response = await authApi.sendOtp({ phone, purpose, role });
       setCountdown(response.resendAfterSeconds || DEFAULT_RESEND_SECONDS);
       toast.success(t.authForm.newCodeSentTo(phone));
     } catch (error) {

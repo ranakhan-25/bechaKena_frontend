@@ -7,9 +7,11 @@ import { useForm } from "react-hook-form";
 
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { OtpVerify } from "@/components/auth/otp-verify";
+import { RoleSelect } from "@/components/auth/role-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { homeRouteForRole } from "@/lib/auth/session";
+import { ROLES } from "@/lib/constants/roles";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
 import {
@@ -17,7 +19,7 @@ import {
   type OtpLoginPhoneFormInput,
   type OtpLoginPhoneFormValues,
 } from "@/lib/auth/validation";
-import type { AuthResponse, OtpPurpose } from "@/types/auth";
+import type { AuthResponse, OtpPurpose, RegisterableRole } from "@/types/auth";
 
 /**
  * Standalone OTP page: /verify-otp?purpose=login|register&phone=01…
@@ -34,10 +36,18 @@ export function VerifyOtpForm() {
   const [phone, setPhone] = useState<string | undefined>(
     () => searchParams.get("phone") ?? undefined,
   );
+  // Same phone may hold both accounts; role scopes the OTP lookup.
+  const [role, setRole] = useState<RegisterableRole | "">(() =>
+    searchParams.get("role") === ROLES.SHOPKEEPER
+      ? ROLES.SHOPKEEPER
+      : searchParams.get("role") === ROLES.CUSTOMER
+        ? ROLES.CUSTOMER
+        : "",
+  );
 
   const phoneForm = useForm<OtpLoginPhoneFormInput, unknown, OtpLoginPhoneFormValues>({
     resolver: zodResolver(useMemo(() => createOtpLoginPhoneSchema(language), [language])),
-    defaultValues: { phone: "" },
+    defaultValues: { phone: "", role: "" },
   });
 
   useEffect(() => {
@@ -54,7 +64,16 @@ export function VerifyOtpForm() {
   if (phone) {
     return (
       <div className="space-y-4">
-        <OtpVerify phone={phone} purpose={purpose} onVerified={onVerified} />
+        {purpose === "LOGIN" ? (
+          <RoleSelect
+            id="verify-role"
+            label={t.authForm.loggingInAs}
+            value={role}
+            className="py-2.5"
+            onChange={setRole}
+          />
+        ) : null}
+        <OtpVerify phone={phone} purpose={purpose} role={role || undefined} roleSelectId="verify-role" onVerified={onVerified} />
         <button
           type="button"
           onClick={() => setPhone(undefined)}
@@ -70,9 +89,30 @@ export function VerifyOtpForm() {
   return (
     <form
       noValidate
-      onSubmit={phoneForm.handleSubmit((values) => setPhone(values.phone))}
+      onSubmit={phoneForm.handleSubmit(
+        (values) => {
+          setRole(values.role);
+          setPhone(values.phone);
+        },
+        (formErrors) => {
+          if (formErrors.role) document.getElementById("verify-role")?.focus();
+        },
+      )}
       className="space-y-4"
     >
+      {purpose === "LOGIN" ? (
+        <RoleSelect
+          id="verify-role"
+          label={t.authForm.loggingInAs}
+          value={role}
+          className="py-2.5"
+          error={errors.role?.message}
+          onChange={(next) => {
+            setRole(next);
+            phoneForm.setValue("role", next, { shouldValidate: true });
+          }}
+        />
+      ) : null}
       <FormField
         id="phone"
         label={t.authForm.phone}

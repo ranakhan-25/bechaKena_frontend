@@ -7,6 +7,8 @@ export interface SessionUser {
   name: string;
   phone: string;
   role: Role;
+  /** Profile photo URL if the user gave one at registration, else null/absent. */
+  imageUrl?: string | null;
   /** Set for business owners and their staff. */
   shopId?: string;
   /** Only for staff accounts; owners have full access to their business. */

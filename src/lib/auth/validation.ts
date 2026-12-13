@@ -1,7 +1,12 @@
 import { z } from "zod";
 
+import {
+  isAcceptedImageType,
+  isWithinImageSizeLimit,
+} from "@/lib/constants/image-upload";
 import { ROLES } from "@/lib/constants/roles";
 import { dictionaries, type Dictionary } from "@/lib/i18n/dictionary";
+import type { RegisterableRole } from "@/types/auth";
 import type { Language } from "@/types/i18n";
 
 /**
@@ -56,8 +61,27 @@ function createPasswordSchema(m: ValidationMessages) {
   return z.string().min(8, m.passwordMin).max(72, m.passwordMax);
 }
 
+function createOptionalImageSchema(m: ValidationMessages) {
+  /** Optional profile image: absent is always valid; if given, type+size checked. */
+  return z
+    .custom<File>((value) => value instanceof File)
+    .refine(isAcceptedImageType, m.imageType)
+    .refine(isWithinImageSizeLimit, m.imageSize)
+    .optional();
+}
+
 function createOtpSchema(m: ValidationMessages) {
   return z.string().regex(/^\d{6}$/, m.otp);
+}
+
+function createRoleSchema(m: ValidationMessages) {
+  // ক্রেতা / ব্যবসায়ী only — ADMIN can never register or pick a login role.
+  // The select starts unselected ("") so the choice is explicit (user
+  // rule: pick a role before Google sign-in / submit); "" fails here.
+  return z
+    .union([z.enum([ROLES.CUSTOMER, ROLES.SHOPKEEPER]), z.literal("")])
+    .refine((value) => value !== "", { message: m.role })
+    .transform((value) => value as RegisterableRole);
 }
 
 export function createLoginSchema(language: Language) {
@@ -65,12 +89,13 @@ export function createLoginSchema(language: Language) {
   return z.object({
     identifier: createIdentifierSchema(m),
     password: createPasswordSchema(m),
+    role: createRoleSchema(m),
   });
 }
 
 export function createOtpLoginPhoneSchema(language: Language) {
   const m = dictionaries[language].validation;
-  return z.object({ phone: createBdPhoneSchema(m) });
+  return z.object({ phone: createBdPhoneSchema(m), role: createRoleSchema(m) });
 }
 
 export function createRegisterSchema(language: Language) {
@@ -82,8 +107,9 @@ export function createRegisterSchema(language: Language) {
       email: createEmailSchema(m),
       password: createPasswordSchema(m),
       confirmPassword: z.string().min(1, m.confirmPasswordRequired),
-      // ADMIN is never offered — self-registration is customer/business owner only.
-      role: z.enum([ROLES.CUSTOMER, ROLES.SHOPKEEPER], { message: m.role }),
+      role: createRoleSchema(m),
+      // Profile image is optional (user rule) — never required to register.
+      image: createOptionalImageSchema(m),
     })
     .refine((values) => values.password === values.confirmPassword, {
       message: m.passwordMismatch,
@@ -93,7 +119,7 @@ export function createRegisterSchema(language: Language) {
 
 export function createForgotPasswordSchema(language: Language) {
   const m = dictionaries[language].validation;
-  return z.object({ identifier: createIdentifierSchema(m) });
+  return z.object({ identifier: createIdentifierSchema(m), role: createRoleSchema(m) });
 }
 
 export function createResetPasswordSchema(language: Language) {
@@ -101,6 +127,7 @@ export function createResetPasswordSchema(language: Language) {
   return z
     .object({
       otp: createOtpSchema(m),
+      role: createRoleSchema(m),
       newPassword: createPasswordSchema(m),
       confirmPassword: z.string().min(1, m.confirmNewPasswordRequired),
     })

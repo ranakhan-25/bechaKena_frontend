@@ -27,7 +27,20 @@ import type {
  */
 export const authApi = {
   login: (body: LoginRequest) => api.post<AuthResponse>(endpoints.auth.login, body),
-  register: (body: RegisterRequest) => api.post<RegisterResponse>(endpoints.auth.register, body),
+  /**
+   * Registration is multipart/form-data so the optional profile image
+   * can ride along as the `image` file part; omitted when not chosen.
+   */
+  register: (body: RegisterRequest) => {
+    const formData = new FormData();
+    formData.append("name", body.name);
+    formData.append("phone", body.phone);
+    formData.append("email", body.email);
+    formData.append("password", body.password);
+    formData.append("role", body.role);
+    if (body.image) formData.append("image", body.image);
+    return api.post<RegisterResponse>(endpoints.auth.register, formData);
+  },
   sendOtp: (body: SendOtpRequest) => api.post<OtpSentResponse>(endpoints.auth.sendOtp, body),
   verifyOtp: (body: VerifyOtpRequest) => api.post<AuthResponse>(endpoints.auth.verifyOtp, body),
   forgotPassword: (body: ForgotPasswordRequest) =>

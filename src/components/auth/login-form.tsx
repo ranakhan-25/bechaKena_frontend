@@ -10,6 +10,7 @@ import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { OtpVerify } from "@/components/auth/otp-verify";
 import { PasswordInput } from "@/components/auth/password-input";
+import { RoleSelect } from "@/components/auth/role-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
@@ -26,7 +27,7 @@ import {
 } from "@/lib/auth/validation";
 import { routes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
-import type { AuthResponse } from "@/types/auth";
+import type { AuthResponse, RegisterableRole } from "@/types/auth";
 
 type LoginMethod = "password" | "otp";
 
@@ -35,16 +36,19 @@ export function LoginForm() {
   const { language, t } = useLanguage();
   const toast = useToast();
   const [method, setMethod] = useState<LoginMethod>("password");
+  // Same email/phone may hold both a ক্রেতা and a ব্যবসায়ী account, so the
+  // user picks which one they are logging into (shared by both tabs).
+  const [role, setRole] = useState<RegisterableRole | "">("");
   const [otpPhone, setOtpPhone] = useState<string>();
   const [otpCountdown, setOtpCountdown] = useState(0);
 
   const passwordForm = useForm<LoginFormInput, unknown, LoginFormValues>({
     resolver: zodResolver(useMemo(() => createLoginSchema(language), [language])),
-    defaultValues: { identifier: "", password: "" },
+    defaultValues: { identifier: "", password: "", role: "" },
   });
   const phoneForm = useForm<OtpLoginPhoneFormInput, unknown, OtpLoginPhoneFormValues>({
     resolver: zodResolver(useMemo(() => createOtpLoginPhoneSchema(language), [language])),
-    defaultValues: { phone: "" },
+    defaultValues: { phone: "", role: "" },
   });
 
   // Validation messages follow the language toggle.
@@ -70,13 +74,23 @@ export function LoginForm() {
 
   const submitPhone = async (values: OtpLoginPhoneFormValues) => {
     try {
-      const response = await authApi.sendOtp({ phone: values.phone, purpose: "LOGIN" });
+      const response = await authApi.sendOtp({
+        phone: values.phone,
+        purpose: "LOGIN",
+        role: values.role,
+      });
       setOtpCountdown(response.resendAfterSeconds || 60);
       setOtpPhone(values.phone);
       toast.success(t.authForm.otpSent);
     } catch (error) {
       toast.error(authErrorMessage(error, language));
     }
+  };
+
+  const changeRole = (next: RegisterableRole) => {
+    setRole(next);
+    passwordForm.setValue("role", next, { shouldValidate: true });
+    phoneForm.setValue("role", next, { shouldValidate: true });
   };
 
   const switchMethod = (next: LoginMethod) => {
@@ -86,6 +100,19 @@ export function LoginForm() {
 
   return (
     <div>
+      <div className="mb-3.5">
+        <RoleSelect
+          id="login-role"
+          label={t.authForm.loggingInAs}
+          value={role}
+          className="py-2.5"
+          error={
+            passwordForm.formState.errors.role?.message ??
+            phoneForm.formState.errors.role?.message
+          }
+          onChange={changeRole}
+        />
+      </div>
       <div
         role="tablist"
         aria-label={t.authForm.loginMethod}
@@ -119,7 +146,9 @@ export function LoginForm() {
         {method === "password" ? (
           <form
             noValidate
-            onSubmit={passwordForm.handleSubmit(submitPassword)}
+            onSubmit={passwordForm.handleSubmit(submitPassword, (formErrors) => {
+              if (formErrors.role) document.getElementById("login-role")?.focus();
+            })}
             className="space-y-4"
           >
             <FormField
@@ -173,6 +202,7 @@ export function LoginForm() {
             <OtpVerify
               phone={otpPhone}
               purpose="LOGIN"
+              role={role || undefined}
               initialCountdown={otpCountdown}
               submitLabel={t.authForm.verifyAndLogin}
               onVerified={onLoggedIn}
@@ -186,7 +216,13 @@ export function LoginForm() {
             </button>
           </div>
         ) : (
-          <form noValidate onSubmit={phoneForm.handleSubmit(submitPhone)} className="space-y-4">
+          <form
+            noValidate
+            onSubmit={phoneForm.handleSubmit(submitPhone, (formErrors) => {
+              if (formErrors.role) document.getElementById("login-role")?.focus();
+            })}
+            className="space-y-4"
+          >
             <FormField
               id="phone"
               label={t.authForm.phone}
@@ -216,7 +252,14 @@ export function LoginForm() {
       </div>
 
       <div className="mt-4">
-        <GoogleAuthButton />
+        <GoogleAuthButton
+          role={role}
+          roleSelectId="login-role"
+          onMissingRole={() => {
+            passwordForm.setError("role", { message: t.validation.role });
+            phoneForm.setError("role", { message: t.validation.role });
+          }}
+        />
       </div>
     </div>
   );

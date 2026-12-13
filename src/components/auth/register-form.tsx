@@ -7,10 +7,11 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
+import { RoleSelect } from "@/components/auth/role-select";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
+import { ImageUpload } from "@/components/ui/image-upload";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { authApi, authErrorMessage } from "@/lib/api/auth";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -20,14 +21,15 @@ import {
   type RegisterFormInput,
   type RegisterFormValues,
 } from "@/lib/auth/validation";
-import { ROLES } from "@/lib/constants/roles";
 import { routes } from "@/lib/constants/routes";
+import type { RegisterableRole } from "@/types/auth";
 
 /**
  * Self-registration: customer or business owner only, chosen from a
  * single select (user rule, 2026-12-13 — no role cards). ADMIN can
  * never register (project-owner rule) and is not offered here.
  * Compact two-column layout on desktop, one column on mobile.
+ * Profile image is OPTIONAL (user rule) — registration works without it.
  */
 
 export function RegisterForm() {
@@ -42,10 +44,15 @@ export function RegisterForm() {
       email: "",
       password: "",
       confirmPassword: "",
-      role: ROLES.CUSTOMER,
+      role: "",
+      image: undefined,
     },
   });
-  const selectedRole = useWatch({ control: form.control, name: "role" });
+  const selectedRole = useWatch({ control: form.control, name: "role" }) as
+    | RegisterableRole
+    | "";
+  const selectedImage = useWatch({ control: form.control, name: "image" });
+  const enteredName = useWatch({ control: form.control, name: "name" });
 
   useEffect(() => {
     form.clearErrors();
@@ -61,11 +68,12 @@ export function RegisterForm() {
         email: values.email,
         password: values.password,
         role: values.role,
+        image: values.image,
       });
       if ("otpRequired" in response) {
         toast.info(t.authForm.codeSentTo(response.phone));
         router.push(
-          `${routes.auth.verifyOtp}?purpose=register&phone=${encodeURIComponent(response.phone)}`,
+          `${routes.auth.verifyOtp}?purpose=register&role=${values.role}&phone=${encodeURIComponent(response.phone)}`,
         );
         return;
       }
@@ -79,19 +87,40 @@ export function RegisterForm() {
 
   return (
     <div className="space-y-3.5">
-      <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-3.5">
+      <form
+        noValidate
+        onSubmit={form.handleSubmit(submit, (formErrors) => {
+          if (formErrors.role) document.getElementById("role")?.focus();
+        })}
+        className="space-y-3.5"
+      >
+        <ImageUpload
+          id="image"
+          label={t.authForm.profilePhoto}
+          hint={t.authForm.profilePhotoHint}
+          chooseLabel={t.authForm.choosePhoto}
+          changeLabel={t.authForm.changePhoto}
+          removeLabel={t.authForm.removePhoto}
+          value={selectedImage ?? null}
+          fallbackText={enteredName}
+          error={errors.image?.message}
+          onChange={(file) =>
+            form.setValue("image", file ?? undefined, {
+              shouldValidate: true,
+              shouldDirty: true,
+            })
+          }
+        />
         <div className="grid gap-3 sm:grid-cols-2">
-          <FormField id="role" label={t.authForm.joiningAs} error={errors.role?.message}>
-            <Select
-              id="role"
-              className="py-2"
-              {...fieldErrorProps("role", errors.role?.message)}
-              {...form.register("role")}
-            >
-              <option value={ROLES.CUSTOMER}>{t.authForm.customer}</option>
-              <option value={ROLES.SHOPKEEPER}>{t.authForm.businessOwner}</option>
-            </Select>
-          </FormField>
+          <RoleSelect
+            id="role"
+            label={t.authForm.joiningAs}
+            value={selectedRole}
+            error={errors.role?.message}
+            onChange={(role) =>
+              form.setValue("role", role, { shouldValidate: true, shouldDirty: true })
+            }
+          />
           <FormField id="name" label={t.authForm.yourName} error={errors.name?.message}>
             <Input
               id="name"
@@ -163,7 +192,13 @@ export function RegisterForm() {
         </Button>
       </form>
 
-      <GoogleAuthButton role={selectedRole} />
+      <GoogleAuthButton
+        role={selectedRole}
+        roleSelectId="role"
+        onMissingRole={() =>
+          form.setError("role", { message: t.validation.role })
+        }
+      />
     </div>
   );
 }

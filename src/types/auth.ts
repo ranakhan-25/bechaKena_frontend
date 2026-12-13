@@ -8,7 +8,8 @@ import type { Role } from "@/lib/constants/roles";
  * stored in browser storage (see lib/api/client.ts).
  *
  *   POST /auth/login            LoginRequest          -> AuthResponse
- *   POST /auth/register         RegisterRequest       -> RegisterResponse
+ *   POST /auth/register         RegisterRequest (multipart/form-data,
+ *                               optional `image` file) -> RegisterResponse
  *   POST /auth/otp/send         SendOtpRequest        -> OtpSentResponse
  *   POST /auth/otp/verify       VerifyOtpRequest      -> AuthResponse
  *   POST /auth/forgot-password  ForgotPasswordRequest -> OtpSentResponse
@@ -23,6 +24,26 @@ import type { Role } from "@/lib/constants/roles";
  *
  * Errors use the standard envelope { success:false, error:{code,message} }
  * with a Bangla message the UI can show as-is.
+ *
+ * Registration is multipart/form-data: text fields name, phone, email,
+ * password, role, plus an OPTIONAL `image` file part (profile photo,
+ * JPG/PNG/WebP, max 5 MB — backend must enforce the same limits, store
+ * the image and return its URL as user.imageUrl). No image part means
+ * the user skipped it; registration must succeed without one.
+ *
+ * Login/OTP requests carry the role the user picked (ক্রেতা/ব্যবসায়ী)
+ * for UX/routing only — the backend MUST verify the account's real
+ * role server-side and never trust the client-sent role for
+ * authorization or data access.
+ *
+ * Identity uniqueness is PER ROLE (user rule, 2026-12-13): the same
+ * email or the same phone number may hold BOTH a ক্রেতা account and a
+ * ব্যবসায়ী account — separate account per role. Backend must use DB
+ * unique constraints on (email, role) and (phone, role), never global
+ * uniqueness; login lookup is by identifier+role; OTP codes are
+ * scoped by phone+role+purpose; Google account linking is per role.
+ * "Already registered" errors must be role-aware (same email/phone in
+ * the OTHER role is not a conflict).
  */
 
 /** Roles a visitor may self-register as. ADMIN can never register. */
@@ -35,6 +56,8 @@ export interface LoginRequest {
   /** Bangladeshi mobile (01XXXXXXXXX) or email. */
   identifier: string;
   password: string;
+  /** Role picked on the login page; backend verifies the real role. */
+  role: RegisterableRole;
 }
 
 export interface RegisterRequest {
@@ -44,28 +67,38 @@ export interface RegisterRequest {
   email: string;
   password: string;
   role: RegisterableRole;
+  /** Optional profile photo; sent as the multipart `image` file part. */
+  image?: File;
 }
 
 export interface SendOtpRequest {
   phone: string;
   purpose: OtpPurpose;
+  /** Role picked on the login page (purpose LOGIN); backend verifies. */
+  role?: RegisterableRole;
 }
 
 export interface VerifyOtpRequest {
   phone: string;
   otp: string;
   purpose: OtpPurpose;
+  /** Role picked on the login page (purpose LOGIN); backend verifies. */
+  role?: RegisterableRole;
 }
 
 export interface ForgotPasswordRequest {
   /** Bangladeshi mobile (01XXXXXXXXX) or email. */
   identifier: string;
+  /** Which account (ক্রেতা/ব্যবসায়ী) — same identifier may hold both. */
+  role: RegisterableRole;
 }
 
 export interface ResetPasswordRequest {
   identifier: string;
   otp: string;
   newPassword: string;
+  /** Which account (ক্রেতা/ব্যবসায়ী) — OTP scoped by identifier+role. */
+  role: RegisterableRole;
 }
 
 export interface AuthResponse {

@@ -119,49 +119,50 @@ export const landingNavLinksByLanguage: Record<
 
 const bnContent: LandingContent = {
   brand: "বেচাকেনা",
-  brandTagline: "ব্যবসা ও হিসাব, একসাথে",
+  brandTagline: "ক্রেতা ও ব্যবসায়ীর এক ঠিকানা",
   auth: {
     login: { label: "লগইন", href: routes.auth.login },
     register: { label: "রেজিস্টার", href: routes.auth.register },
   },
   hero: {
     titleParts: [
-      { text: "অনলাইনে বেচাকেনা, ", color: "#047857" },
-      { text: "ব্যবসার হিসাব এক জায়গায়", color: "#d97706" },
+      { text: "ঘরে বসে কেনাকাটা, ", color: "#047857" },
+      { text: "ব্যবসার বিক্রি আর হিসাব এক জায়গায়", color: "#d97706" },
     ],
     subtitle:
-      "পাড়ার ব্যবসা থেকে বড় মার্কেট — বিক্রি, স্টক আর বাকির খাতা এখন একই প্ল্যাটফর্মে।",
-    cta: { label: "ব্যবসা শুরু করুন", href: routes.auth.register },
+      "ক্রেতা পাবেন কাছের ব্যবসা আর নিজের বাকির পরিষ্কার হিসাব; ব্যবসায়ী পাবেন অনলাইন বিক্রি, স্টক আর প্রতিদিনের হিসাব — খাতার ঝামেলা ছাড়াই।",
+    cta: { label: "আজই যোগ দিন", href: routes.auth.register },
     image: "/images/hero-business.svg",
-    imageAlt: "বেচাকেনা অনলাইন ব্যবসার ছবি",
+    imageAlt: "বেচাকেনায় ক্রেতা ও ব্যবসায়ীর কেনাবেচার ছবি",
     backgroundImage: "/images/hero-background.svg",
   },
   slider: {
     heading: {
       eyebrow: "কেন বেচাকেনা",
-      title: "ব্যবসার প্রতিদিনের কাজ, সহজ করে",
-      description: "বিক্রি থেকে হিসাব পর্যন্ত — প্রতিটি ধাপ সাজানো ব্যবসায়ীর সুবিধা ভেবে।",
+      title: "ক্রেতার সুবিধা, ব্যবসায়ীর নিশ্চিন্তি",
+      description:
+        "একই প্ল্যাটফর্মে দুই পক্ষেরই লাভ — ক্রেতা সহজে কিনবেন, ব্যবসায়ী সহজে বিক্রি আর হিসাব সামলাবেন।",
     },
     slides: [
       {
-        title: "নিজের অনলাইন ব্যবসা",
+        title: "ক্রেতার জন্য: কাছের ব্যবসা, ঘরে বসেই",
         description:
-          "পণ্য সাইজ ও রঙের ভ্যারিয়েন্টসহ তুলুন, খুচরা ও পাইকারি — দুই দামই রাখুন। ক্রেতা অর্ডার করলেই সঙ্গে সঙ্গে জানতে পারবেন।",
-        points: ["সাইজ / রঙ ভ্যারিয়েন্ট", "পাইকারি ও খুচরা দাম", "অর্ডারের লাইভ আপডেট"],
+          "পাড়ার পরিচিত ব্যবসা থেকে মার্কেটের পছন্দের পণ্য — ঘরে বসে অর্ডার করুন, বিকাশ বা নগদে পেমেন্ট করুন, আর নিজের বাকির হিসাব নিজেই দেখুন।",
+        points: ["কাছের ব্যবসা ও মার্কেট", "ঘরে বসে অর্ডার", "নিজের বাকির হিসাব নিজেই"],
         gradient: "from-emerald-700 via-emerald-600 to-teal-500",
       },
       {
-        title: "বাকির খাতা, ঝামেলা ছাড়া",
+        title: "ব্যবসায়ীর জন্য: বিক্রি বাড়ুক, হিসাব থাকুক গোছানো",
         description:
-          "কে কত বাকি নিলেন, কে কত শোধ করলেন — সব হিসাব পরিষ্কার। ক্রেতা নিজের হিসাব নিজেই দেখতে পারবেন, ভুল থাকলে জানাতেও পারবেন।",
-        points: ["ক্রেতার নিজের হিসাব", "পাওনাদারের তারিখ মনে করিয়ে দেওয়া", "দৈনিক বিক্রি ও খরচ"],
+          "পণ্য তুলুন সাইজ-রঙের ভ্যারিয়েন্টসহ, খুচরা ও পাইকারি দুই দামেই বিক্রি করুন। স্টক, বাকি আর পাওনাদারের হিসাব থাকবে সবসময় হাতের কাছে।",
+        points: ["সাইজ / রঙ ভ্যারিয়েন্ট", "পাইকারি ও খুচরা দাম", "স্টক ও বাকির হিসাব"],
         gradient: "from-teal-700 via-emerald-600 to-lime-500",
       },
       {
-        title: "নেট না থাকলেও ব্যবসা চলবে",
+        title: "দুজনের আস্থা: পরিষ্কার হিসাব, নেট ছাড়াও চলবে",
         description:
-          "ইন্টারনেট ছাড়াই বিক্রি ও হিসাবের এন্ট্রি দিন — নেট ফিরলেই সব নিজে নিজে সিঙ্ক হয়ে যাবে। কর্মচারীরা নিজের পারমিশন অনুযায়ী কাজ করবেন।",
-        points: ["অফলাইন এন্ট্রি ও অটো সিঙ্ক", "কর্মচারী পারমিশন", "বিকাশ / নগদ পেমেন্ট"],
+          "বাকির হিসাব দুই পক্ষের কাছেই স্বচ্ছ, ভুল থাকলে ক্রেতা জানাতে পারবেন। আর ইন্টারনেট না থাকলেও বিক্রির এন্ট্রি চলবে — নেট ফিরলেই নিজে নিজে সিঙ্ক।",
+        points: ["স্বচ্ছ বাকির খাতা", "বিকাশ / নগদ পেমেন্ট", "অফলাইন এন্ট্রি ও অটো সিঙ্ক"],
         gradient: "from-amber-600 via-orange-500 to-emerald-600",
       },
     ],
@@ -169,86 +170,88 @@ const bnContent: LandingContent = {
   features: {
     heading: {
       eyebrow: "সুবিধা",
-      title: "এক প্ল্যাটফর্মে ব্যবসার সব কাজ",
-      description: "আলাদা আলাদা খাতা আর অ্যাপ নয় — বিক্রি, স্টক আর হিসাব একসাথে মিলিয়ে রাখা।",
+      title: "কেনাকাটা থেকে হিসাব — সব এক জায়গায়",
+      description:
+        "ক্রেতার জন্য সহজ কেনাকাটা, ব্যবসায়ীর জন্য পুরো ব্যবসার নিয়ন্ত্রণ — আলাদা খাতা আর অ্যাপের ঝামেলা শেষ।",
     },
     items: [
       {
         icon: "cart",
-        title: "অনলাইন বিক্রি ও অর্ডার",
-        description: "ক্রেতা অনলাইনে অর্ডার করবেন, ব্যবসায়ী অর্ডার নিশ্চিত করে ডেলিভারি পর্যন্ত সামলাবেন।",
-      },
-      {
-        icon: "box",
-        title: "স্টক ও স্টক-আউট",
-        description: "কোন পণ্য কত আছে, কোনটা শেষের পথে — স্টক-আউট তালিকা দেখে আগেই ব্যবস্থা নিন।",
+        title: "ঘরে বসে অর্ডার",
+        description: "ক্রেতা পছন্দের ব্যবসা থেকে অর্ডার করবেন, ব্যবসায়ী সঙ্গে সঙ্গে খবর পেয়ে অর্ডার সামলাবেন।",
       },
       {
         icon: "book",
-        title: "বাকির খাতা",
-        description: "ক্রেতার বাকি ও শোধের হিসাব স্বচ্ছভাবে; ক্রেতা নিজের হিসাব নিজেই দেখতে পারবেন।",
+        title: "নিজের বাকির হিসাব নিজেই",
+        description: "কোন ব্যবসায় কত বাকি, কত শোধ — ক্রেতা নিজেই দেখবেন, ব্যবসায়ীর খাতাও থাকবে নির্ভুল।",
       },
       {
-        icon: "calendar",
-        title: "পাওনাদারের হিসাব",
-        description: "কাকে কবে টাকা দিতে হবে, তারিখের আগেই মনে করিয়ে দেওয়া হবে।",
-      },
-      {
-        icon: "chart",
-        title: "দৈনিক বিক্রি ও খরচ",
-        description: "প্রতিদিনের বিক্রি, খরচ আর লাভের হিসাব এক নজরে।",
+        icon: "box",
+        title: "স্টক কখনো হঠাৎ শেষ নয়",
+        description: "কোন পণ্য কত আছে, কোনটা শেষের পথে — ব্যবসায়ী আগেই জেনে ব্যবস্থা নিতে পারবেন।",
       },
       {
         icon: "wallet",
-        title: "বিকাশ / নগদ পেমেন্ট",
-        description: "ক্রেতা বিকাশ বা নগদে পেমেন্ট করবেন, ব্যবসায়ী সহজে যাচাই করতে পারবেন।",
+        title: "বিকাশ / নগদে সহজ পেমেন্ট",
+        description: "ক্রেতা পরিচিত মাধ্যমেই পেমেন্ট করবেন, ব্যবসায়ী সহজে যাচাই করে বাকি মেলাতে পারবেন।",
       },
       {
         icon: "tag",
-        title: "ভ্যারিয়েন্ট ও পাইকারি দাম",
-        description: "সাইজ-রঙ অনুযায়ী পণ্য, আর খুচরা ও পাইকারি ক্রেতার জন্য আলাদা দাম।",
+        title: "খুচরা ও পাইকারি — দুই দামই",
+        description: "সাইজ-রঙ অনুযায়ী পণ্য, আর সাধারণ ক্রেতা ও পাইকারি ক্রেতার জন্য আলাদা দাম।",
+      },
+      {
+        icon: "calendar",
+        title: "পাওনাদারের তারিখ মনে থাকবে",
+        description: "কাকে কবে টাকা দিতে হবে — তারিখের আগেই ব্যবসায়ীকে মনে করিয়ে দেওয়া হবে।",
+      },
+      {
+        icon: "chart",
+        title: "প্রতিদিনের বিক্রি ও খরচ",
+        description: "আজ কত বিক্রি, কত খরচ, কত লাভ — ব্যবসায়ী এক নজরেই বুঝে যাবেন ব্যবসার অবস্থা।",
       },
       {
         icon: "users",
-        title: "কর্মচারী ও পারমিশন",
-        description: "প্রতিটি কর্মচারী শুধু নিজের অনুমতির কাজই করতে পারবেন; মালিক সব দেখতে পারবেন।",
+        title: "কর্মচারী কাজ করবেন, মালিক দেখবেন সব",
+        description: "প্রতিটি কর্মচারী শুধু নিজের অনুমতির কাজই করবেন; মালিকের চোখে থাকবে পুরো ব্যবসা।",
       },
     ],
   },
   market: {
     heading: {
       eyebrow: "মার্কেট",
-      title: "সব ব্যবসা এক মার্কেটে",
-      description: "পাড়ার মুদি ব্যবসা থেকে পোশাকের মার্কেট — এলাকা অনুযায়ী ব্যবসা খুঁজে কেনাকাটা করুন।",
+      title: "আপনার এলাকার সব ব্যবসা, এক মার্কেটে",
+      description:
+        "পাড়ার মুদি ব্যবসা থেকে পোশাকের বড় মার্কেট — ক্রেতা খুঁজে পাবেন পছন্দের ব্যবসা, ব্যবসায়ী পাবেন নতুন ক্রেতা।",
     },
-    placeholderTitle: "ব্যবসাগুলো শীঘ্রই এখানে দেখা যাবে",
+    placeholderTitle: "ব্যবসাগুলো শীঘ্রই এখানে সাজিয়ে উঠবে",
     placeholderDescription:
-      "মার্কেট চালু হলেই এখানে আসল ব্যবসা ও পণ্য দেখা যাবে। আপনি ব্যবসায়ী হলে এখনই রেজিস্টার করে নিজের ব্যবসা শুরু করুন।",
-    cta: { label: "ব্যবসা শুরু করুন", href: routes.auth.register },
+      "মার্কেট চালু হলেই এখানে আসল ব্যবসা ও পণ্য দেখা যাবে। ক্রেতা হিসেবে চোখ রাখুন, আর ব্যবসায়ী হলে এখনই রেজিস্টার করে নিজের জায়গা করে নিন।",
+    cta: { label: "আজই যোগ দিন", href: routes.auth.register },
   },
   about: {
     heading: {
       eyebrow: "আমাদের সম্পর্কে",
-      title: "বাংলাদেশের ব্যবসায়ীর জন্য তৈরি",
+      title: "পাড়ার ব্যবসা থেকে বড় মার্কেট — সবার জন্য",
       description:
-        "বেচাকেনা তৈরি হচ্ছে পাড়ার ব্যবসা থেকে বড় শপিং মার্কেট পর্যন্ত সবার কথা ভেবে — যাতে ছোট ব্যবসাও অনলাইনে বিক্রি করতে পারে, আর হিসাবের খাতা হারিয়ে যাওয়ার ভয় না থাকে।",
+        "বেচাকেনা তৈরি হচ্ছে বাংলাদেশের প্রতিদিনের কেনাবেচার কথা ভেবে — যাতে ক্রেতা আস্থা নিয়ে কিনতে পারেন, আর ছোট ব্যবসাও অনলাইনে বিক্রি করে হিসাব রাখতে পারে নিশ্চিন্তে।",
     },
     points: [
       {
         title: "ক্রেতার জন্য",
-        description: "কাছের ব্যবসা থেকে কেনাকাটা, অর্ডারের খবর আর নিজের বাকির হিসাব — সব এক জায়গায়।",
+        description: "কাছের ব্যবসা থেকে কেনাকাটা, অর্ডারের খবর, বিকাশ/নগদ পেমেন্ট আর নিজের বাকির হিসাব — সব এক জায়গায়।",
         href: routes.customer.home,
         linkLabel: "ক্রেতা হিসেবে শুরু করুন",
       },
       {
         title: "ব্যবসায়ীর জন্য",
-        description: "পণ্য, স্টক, বিক্রি, বাকি আর পাওনাদার — ব্যবসার পুরো ব্যবস্থাপনা এক ড্যাশবোর্ডে।",
+        description: "অনলাইন বিক্রি, স্টক, বাকি, পাওনাদার আর কর্মচারী — পুরো ব্যবসা এক ড্যাশবোর্ডে, খাতা হারানোর ভয় ছাড়াই।",
         href: routes.shopkeeper.home,
         linkLabel: "ব্যবসায়ী হিসেবে শুরু করুন",
       },
       {
         title: "কর্মচারীর জন্য",
-        description: "মালিকের দেওয়া পারমিশন অনুযায়ী বিক্রি, অর্ডার আর স্টকের কাজ নিজের অ্যাকাউন্ট থেকে।",
+        description: "মালিকের দেওয়া পারমিশন অনুযায়ী বিক্রি, অর্ডার আর স্টকের কাজ — নিজের অ্যাকাউন্ট থেকে, নিজের হিসাবসহ।",
         href: routes.auth.login,
         linkLabel: "লগইন করুন",
       },
@@ -257,28 +260,28 @@ const bnContent: LandingContent = {
   pricing: {
     heading: {
       eyebrow: "প্যাকেজ",
-      title: "সহজ ও স্বচ্ছ প্যাকেজ",
-      description: "ছোট ব্যবসা থেকে বড় মার্কেট — সবার জন্য মানানসই প্যাকেজ আসছে।",
+      title: "ছোট ব্যবসার জন্যও মানানসই প্যাকেজ",
+      description: "পাড়ার ছোট ব্যবসা থেকে বড় মার্কেট — যার যেমন দরকার, তেমন প্যাকেজই আসছে, লুকানো খরচ ছাড়া।",
     },
-    placeholderTitle: "প্যাকেজের তথ্য শীঘ্রই প্রকাশ করা হবে",
+    placeholderTitle: "প্যাকেজের বিস্তারিত শীঘ্রই জানানো হবে",
     placeholderDescription:
-      "প্যাকেজ ও মূল্য চূড়ান্ত হলেই এখানে বিস্তারিত জানানো হবে। ততদিন রেজিস্টার করে রাখুন, চালু হলেই খবর পাবেন।",
+      "প্যাকেজ ও মূল্য চূড়ান্ত হলেই এখানে পরিষ্কার করে জানানো হবে। ততদিন রেজিস্টার করে রাখুন — চালু হলেই সবার আগে খবর পাবেন।",
     cta: { label: "রেজিস্টার করুন", href: routes.auth.register },
   },
   contact: {
     heading: {
       eyebrow: "যোগাযোগ",
-      title: "আমাদের সঙ্গে যোগাযোগ করুন",
-      description: "ব্যবসা শুরু করা, প্যাকেজ বা যেকোনো প্রশ্নে আমাদের টিম পাশে আছে।",
+      title: "কথা বলুন, আমরা শুনছি",
+      description: "ক্রেতা হিসেবে প্রশ্ন হোক বা ব্যবসা শুরু করার পরামর্শ — আমাদের টিম দুই পক্ষের পাশেই আছে।",
     },
     placeholderTitle: "যোগাযোগের তথ্য শীঘ্রই যুক্ত হবে",
     placeholderDescription:
-      "ফোন, ইমেইল ও ঠিকানা এখানে প্রকাশ করা হবে। আপাতত রেজিস্টার করে রাখলে চালুর খবর সবার আগে পাবেন।",
+      "ফোন, ইমেইল ও ঠিকানা এখানে প্রকাশ করা হবে। আপাতত রেজিস্টার করে রাখলে চালুর খবর সবার আগে আপনার কাছেই পৌঁছাবে।",
     cta: { label: "রেজিস্টার করুন", href: routes.auth.register },
   },
   footer: {
     description:
-      "পাড়ার ব্যবসা থেকে বড় মার্কেট — অনলাইনে কেনাবেচা আর ব্যবসার পুরো হিসাব এক জায়গায়।",
+      "ক্রেতার সহজ কেনাকাটা আর ব্যবসায়ীর গোছানো হিসাব — পাড়ার ব্যবসা থেকে বড় মার্কেট, সব এক ঠিকানায়।",
     quickLinksTitle: "দ্রুত লিংক",
     dashboardTitle: "ড্যাশবোর্ড",
     dashboardLinks: [
@@ -286,55 +289,56 @@ const bnContent: LandingContent = {
       { label: "ব্যবসায়ী", href: routes.shopkeeper.home },
       { label: "অ্যাডমিন", href: routes.admin.home },
     ],
-    note: "বেচাকেনা — ব্যবসা ও হিসাব, একসাথে।",
+    note: "বেচাকেনা — ক্রেতা ও ব্যবসায়ীর এক ঠিকানা।",
   },
 };
 
 const enContent: LandingContent = {
   brand: "BechaKena",
-  brandTagline: "Business and accounts, together",
+  brandTagline: "One home for buyers and businesses",
   auth: {
     login: { label: "Login", href: routes.auth.login },
     register: { label: "Register", href: routes.auth.register },
   },
   hero: {
     titleParts: [
-      { text: "Sell online, ", color: "#047857" },
-      { text: "keep your business accounts in one place", color: "#d97706" },
+      { text: "Shop from home, ", color: "#047857" },
+      { text: "sell and keep accounts in one place", color: "#d97706" },
     ],
     subtitle:
-      "From neighbourhood stores to big markets — sales, stock and the credit ledger on one platform.",
-    cta: { label: "Start your business", href: routes.auth.register },
+      "Buyers get nearby businesses and a clear view of their credit; business owners get online sales, stock and daily accounts — without the ledger hassle.",
+    cta: { label: "Join today", href: routes.auth.register },
     image: "/images/hero-business.svg",
-    imageAlt: "BechaKena online business illustration",
+    imageAlt: "Buyers and businesses trading on BechaKena",
     backgroundImage: "/images/hero-background.svg",
   },
   slider: {
     heading: {
       eyebrow: "Why BechaKena",
-      title: "Everyday business work, made simple",
-      description: "From selling to accounting — every step is designed around the business owner.",
+      title: "Easy for buyers, reassuring for businesses",
+      description:
+        "Both sides win on one platform — buyers shop with ease, business owners sell and keep accounts with ease.",
     },
     slides: [
       {
-        title: "Your own online business",
+        title: "For buyers: nearby businesses, from home",
         description:
-          "List products with size and colour variants, and keep both retail and wholesale prices. Get notified the moment a customer orders.",
-        points: ["Size / colour variants", "Wholesale and retail prices", "Live order updates"],
+          "From your familiar neighbourhood business to favourite market finds — order from home, pay by bKash or Nagad, and see your own credit ledger yourself.",
+        points: ["Nearby businesses and markets", "Order from home", "Your own credit, in your view"],
         gradient: "from-emerald-700 via-emerald-600 to-teal-500",
       },
       {
-        title: "Credit ledger, without the hassle",
+        title: "For businesses: more sales, tidy accounts",
         description:
-          "Who took how much credit and who paid it back — every account stays clear. Customers can see their own ledger and flag mistakes.",
-        points: ["Customer's own ledger", "Creditor due-date reminders", "Daily sales and expenses"],
+          "List products with size and colour variants and sell at both retail and wholesale prices. Stock, credit and creditor accounts stay within reach.",
+        points: ["Size / colour variants", "Wholesale and retail prices", "Stock and credit tracking"],
         gradient: "from-teal-700 via-emerald-600 to-lime-500",
       },
       {
-        title: "The business runs even without internet",
+        title: "Trust for both: clear accounts, even offline",
         description:
-          "Enter sales and accounts offline — everything syncs automatically when the connection returns. Staff work within their own permissions.",
-        points: ["Offline entry and auto sync", "Staff permissions", "bKash / Nagad payments"],
+          "Credit accounts stay transparent to both sides, and buyers can flag mistakes. No internet? Sales entry still works and syncs when you are back online.",
+        points: ["Transparent credit ledger", "bKash / Nagad payments", "Offline entry, auto sync"],
         gradient: "from-amber-600 via-orange-500 to-emerald-600",
       },
     ],
@@ -342,86 +346,88 @@ const enContent: LandingContent = {
   features: {
     heading: {
       eyebrow: "Features",
-      title: "All your business work on one platform",
-      description: "No separate ledgers and apps — sales, stock and accounts kept together.",
+      title: "From shopping to accounts — all in one place",
+      description:
+        "Easy shopping for buyers, full control for business owners — no more separate ledgers and apps.",
     },
     items: [
       {
         icon: "cart",
-        title: "Online sales and orders",
-        description: "Customers order online; business owners confirm orders and manage them through delivery.",
-      },
-      {
-        icon: "box",
-        title: "Stock and stock-outs",
-        description: "See how much of each product is left and what is running out, so you can act early.",
+        title: "Order from home",
+        description: "Buyers order from their favourite business; owners get notified at once and manage the order.",
       },
       {
         icon: "book",
-        title: "Credit ledger",
-        description: "Customer credit and repayments, kept transparent; customers can view their own ledger.",
+        title: "Your credit, in your own view",
+        description: "How much credit where, and how much repaid — buyers see it themselves, and the ledger stays accurate.",
+      },
+      {
+        icon: "box",
+        title: "Stock never runs out by surprise",
+        description: "What is left and what is running low — owners know early and can act in time.",
+      },
+      {
+        icon: "wallet",
+        title: "Easy bKash / Nagad payments",
+        description: "Buyers pay the familiar way; owners verify easily and settle credit without confusion.",
+      },
+      {
+        icon: "tag",
+        title: "Retail and wholesale prices",
+        description: "Products by size and colour, with separate prices for regular and wholesale buyers.",
       },
       {
         icon: "calendar",
-        title: "Creditor accounts",
-        description: "Get reminded before the date you need to pay each creditor.",
+        title: "Creditor dates, remembered for you",
+        description: "Who needs paying and by when — owners get reminded before the date arrives.",
       },
       {
         icon: "chart",
         title: "Daily sales and expenses",
-        description: "Each day's sales, expenses and profit at a glance.",
-      },
-      {
-        icon: "wallet",
-        title: "bKash / Nagad payments",
-        description: "Customers pay by bKash or Nagad, and business owners can verify easily.",
-      },
-      {
-        icon: "tag",
-        title: "Variants and wholesale prices",
-        description: "Products by size and colour, with separate prices for retail and wholesale buyers.",
+        description: "Today's sales, expenses and profit at a glance, so owners always know where the business stands.",
       },
       {
         icon: "users",
-        title: "Staff and permissions",
-        description: "Each staff member can only do the work they are permitted; the owner sees everything.",
+        title: "Staff work, owner sees everything",
+        description: "Each staff member does only their permitted work, while the owner keeps an eye on the whole business.",
       },
     ],
   },
   market: {
     heading: {
       eyebrow: "Market",
-      title: "All businesses in one market",
-      description: "From neighbourhood grocery stores to clothing markets — find businesses by area and start businessping.",
+      title: "Every business in your area, one market",
+      description:
+        "From neighbourhood grocery businesses to big clothing markets — buyers find businesses they love, businesses find new buyers.",
     },
-    placeholderTitle: "Businesses will appear here soon",
+    placeholderTitle: "Businesses will line up here soon",
     placeholderDescription:
-      "Real businesses and products will appear here once the market launches. If you are a business owner, register now and open your business.",
-    cta: { label: "Start your business", href: routes.auth.register },
+      "Real businesses and products will appear here once the market launches. Buyers, keep an eye out; business owners, register now and claim your spot.",
+    cta: { label: "Join today", href: routes.auth.register },
   },
   about: {
     heading: {
       eyebrow: "About us",
-      title: "Built for business owners in Bangladesh",
+      title: "From neighbourhood businesses to big markets",
       description:
-        "BechaKena is being built for everyone from neighbourhood stores to large businessping markets — so even a small business can sell online, without fear of losing the accounts ledger.",
+        "BechaKena is being built around everyday buying and selling in Bangladesh — so buyers can shop with confidence, and even a small business can sell online and keep accounts without worry.",
     },
     points: [
       {
-        title: "For customers",
-        description: "Businessping from nearby stores, order updates and your own credit ledger — all in one place.",
+        title: "For buyers",
+        description: "Shopping from nearby businesses, order updates, bKash/Nagad payments and your own credit ledger — all in one place.",
         href: routes.customer.home,
-        linkLabel: "Start as a customer",
+        linkLabel: "Start as a buyer",
       },
       {
         title: "For business owners",
-        description: "Products, stock, sales, credit and creditors — complete business management in one dashboard.",
+        description: "Online sales, stock, credit, creditors and staff — the whole business in one dashboard, no fear of a lost ledger.",
         href: routes.shopkeeper.home,
         linkLabel: "Start as a business owner",
       },
       {
         title: "For staff",
-        description: "Sales, order and stock work from your own account, within the owner's permissions.",
+        description: "Sales, order and stock work within the owner's permissions — from your own account, with your own records.",
         href: routes.auth.login,
         linkLabel: "Log in",
       },
@@ -430,36 +436,36 @@ const enContent: LandingContent = {
   pricing: {
     heading: {
       eyebrow: "Packages",
-      title: "Simple, transparent packages",
-      description: "From small businesss to big markets — fitting packages are on the way.",
+      title: "Packages that fit small businesses too",
+      description: "From a small neighbourhood business to a big market — packages shaped to your needs, with no hidden costs.",
     },
-    placeholderTitle: "Package details will be published soon",
+    placeholderTitle: "Package details coming soon",
     placeholderDescription:
-      "Details will be shared here once packages and prices are final. Register in the meantime and be the first to hear at launch.",
+      "Packages and prices will be shared here clearly once final. Register in the meantime and be the first to hear at launch.",
     cta: { label: "Register", href: routes.auth.register },
   },
   contact: {
     heading: {
       eyebrow: "Contact",
-      title: "Get in touch with us",
-      description: "Our team is here for business setup, packages, or any question.",
+      title: "Talk to us, we are listening",
+      description: "A buyer's question or advice on starting your business — our team is here for both sides.",
     },
     placeholderTitle: "Contact details will be added soon",
     placeholderDescription:
-      "Phone, email and address will be published here. Register now to hear the launch news first.",
+      "Phone, email and address will be published here. Register now and the launch news will reach you first.",
     cta: { label: "Register", href: routes.auth.register },
   },
   footer: {
     description:
-      "From neighbourhood stores to big markets — online buying and selling with complete business accounts in one place.",
+      "Easy shopping for buyers and tidy accounts for businesses — from neighbourhood businesses to big markets, one address for all.",
     quickLinksTitle: "Quick links",
     dashboardTitle: "Dashboards",
     dashboardLinks: [
-      { label: "Customer", href: routes.customer.home },
+      { label: "Buyer", href: routes.customer.home },
       { label: "Business owner", href: routes.shopkeeper.home },
       { label: "Admin", href: routes.admin.home },
     ],
-    note: "BechaKena — business and accounts, together.",
+    note: "BechaKena — one home for buyers and businesses.",
   },
 };
 
