@@ -1,0 +1,163 @@
+import { ROLES, type Role } from "@/lib/constants/roles";
+import { routes } from "@/lib/constants/routes";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+
+/**
+ * Central dashboard definition per role — the ONE place that decides
+ * each role's own sidebar menus, stat cards and chart.
+ *
+ * User rules (2026-12-13): every role has its OWN separate dashboard
+ * and its OWN separate sidebar with its own menus; a role never sees
+ * another role's menus/data. Later the admin will create roles and
+ * tick sidebar menus dynamically from the admin dashboard (backend
+ * CMS) — that admin-chosen config will replace this default shape, so
+ * components must read menus/cards from here, never hard-code them.
+ *
+ * Labels live in the bn/en dictionary (dashboards.menu.*); this file
+ * only holds structure: keys, icons, links and gradient styling.
+ */
+
+export type DashboardMenuKey = keyof Dictionary["dashboards"]["menu"];
+export type DashboardSectionKey = keyof Dictionary["dashboards"]["sections"];
+
+export type DashboardIconName =
+  | "dashboard"
+  | "products"
+  | "stock"
+  | "orders"
+  | "sales"
+  | "expenses"
+  | "ledger"
+  | "creditors"
+  | "employees"
+  | "account"
+  | "businesses"
+  | "users"
+  | "roles"
+  | "categories"
+  | "markets"
+  | "disputes"
+  | "notifications"
+  | "settings";
+
+export interface DashboardMenuItem {
+  key: DashboardMenuKey;
+  icon: DashboardIconName;
+  href: string;
+  /** Section slug under /dashboard, when this item opens a section page. */
+  section?: DashboardSectionKey;
+}
+
+export interface DashboardStatCard {
+  key: DashboardMenuKey;
+  icon: DashboardIconName;
+  href: string;
+  /** Tailwind gradient classes for the card accent. */
+  gradient: string;
+}
+
+export interface RoleDashboardConfig {
+  /** Dictionary key for this role dashboard's chart title. */
+  chartTitleKey: "businessTitle" | "customerTitle" | "adminTitle";
+  menus: DashboardMenuItem[];
+  cards: DashboardStatCard[];
+}
+
+const section = (key: DashboardSectionKey): string => routes.dashboardSection(key);
+
+const gradients = {
+  emerald: "from-emerald-700 via-teal-600 to-teal-500",
+  teal: "from-teal-700 via-emerald-600 to-lime-500",
+  amber: "from-amber-600 via-amber-500 to-yellow-400",
+  orange: "from-orange-600 via-amber-500 to-yellow-400",
+} as const;
+
+/** Business owner (ব্যবসায়ী) dashboard — products, stock, sales, baki, creditors, staff. */
+const businessOwner: RoleDashboardConfig = {
+  chartTitleKey: "businessTitle",
+  menus: [
+    { key: "dashboard", icon: "dashboard", href: routes.dashboard },
+    { key: "products", icon: "products", href: section("products"), section: "products" },
+    { key: "stock", icon: "stock", href: section("stock"), section: "stock" },
+    { key: "orders", icon: "orders", href: section("orders"), section: "orders" },
+    { key: "sales", icon: "sales", href: section("sales"), section: "sales" },
+    { key: "expenses", icon: "expenses", href: section("expenses"), section: "expenses" },
+    {
+      key: "customerLedger",
+      icon: "ledger",
+      href: section("customerLedger"),
+      section: "customerLedger",
+    },
+    { key: "creditors", icon: "creditors", href: section("creditors"), section: "creditors" },
+    { key: "employees", icon: "employees", href: section("employees"), section: "employees" },
+    { key: "notifications", icon: "notifications", href: routes.notifications },
+    { key: "settings", icon: "settings", href: routes.settings },
+  ],
+  cards: [
+    { key: "sales", icon: "sales", href: section("sales"), gradient: gradients.emerald },
+    { key: "orders", icon: "orders", href: section("orders"), gradient: gradients.teal },
+    { key: "stock", icon: "stock", href: section("stock"), gradient: gradients.amber },
+    {
+      key: "customerLedger",
+      icon: "ledger",
+      href: section("customerLedger"),
+      gradient: gradients.orange,
+    },
+  ],
+};
+
+/** Customer (ক্রেতা) dashboard — orders and আমার হিসাব (own ledger). */
+const customer: RoleDashboardConfig = {
+  chartTitleKey: "customerTitle",
+  menus: [
+    { key: "dashboard", icon: "dashboard", href: routes.dashboard },
+    { key: "orders", icon: "orders", href: section("orders"), section: "orders" },
+    { key: "myAccount", icon: "account", href: section("myAccount"), section: "myAccount" },
+    { key: "notifications", icon: "notifications", href: routes.notifications },
+    { key: "settings", icon: "settings", href: routes.settings },
+  ],
+  cards: [
+    { key: "orders", icon: "orders", href: section("orders"), gradient: gradients.emerald },
+    { key: "myAccount", icon: "account", href: section("myAccount"), gradient: gradients.amber },
+    {
+      key: "notifications",
+      icon: "notifications",
+      href: routes.notifications,
+      gradient: gradients.teal,
+    },
+  ],
+};
+
+/** Admin dashboard — platform management, dynamic roles/permissions/menus later. */
+const admin: RoleDashboardConfig = {
+  chartTitleKey: "adminTitle",
+  menus: [
+    { key: "dashboard", icon: "dashboard", href: routes.dashboard },
+    { key: "businesses", icon: "businesses", href: section("businesses"), section: "businesses" },
+    { key: "users", icon: "users", href: section("users"), section: "users" },
+    {
+      key: "rolesPermissions",
+      icon: "roles",
+      href: section("rolesPermissions"),
+      section: "rolesPermissions",
+    },
+    { key: "categories", icon: "categories", href: section("categories"), section: "categories" },
+    { key: "markets", icon: "markets", href: section("markets"), section: "markets" },
+    { key: "disputes", icon: "disputes", href: section("disputes"), section: "disputes" },
+    { key: "notifications", icon: "notifications", href: routes.notifications },
+    { key: "settings", icon: "settings", href: routes.settings },
+  ],
+  cards: [
+    { key: "businesses", icon: "businesses", href: section("businesses"), gradient: gradients.emerald },
+    { key: "users", icon: "users", href: section("users"), gradient: gradients.teal },
+    { key: "markets", icon: "markets", href: section("markets"), gradient: gradients.amber },
+    { key: "disputes", icon: "disputes", href: section("disputes"), gradient: gradients.orange },
+  ],
+};
+
+/** Each role's own dashboard definition. Future dynamic roles plug in here. */
+export const dashboardConfigByRole: Record<Role, RoleDashboardConfig> = {
+  [ROLES.SHOPKEEPER]: businessOwner,
+  [ROLES.CUSTOMER]: customer,
+  [ROLES.ADMIN]: admin,
+};

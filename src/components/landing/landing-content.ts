@@ -240,13 +240,13 @@ const bnContent: LandingContent = {
       {
         title: "ক্রেতার জন্য",
         description: "কাছের ব্যবসা থেকে কেনাকাটা, অর্ডারের খবর, বিকাশ/নগদ পেমেন্ট আর নিজের বাকির হিসাব — সব এক জায়গায়।",
-        href: routes.customer.home,
+        href: routes.auth.register,
         linkLabel: "ক্রেতা হিসেবে শুরু করুন",
       },
       {
         title: "ব্যবসায়ীর জন্য",
         description: "অনলাইন বিক্রি, স্টক, বাকি, পাওনাদার আর কর্মচারী — পুরো ব্যবসা এক ড্যাশবোর্ডে, খাতা হারানোর ভয় ছাড়াই।",
-        href: routes.shopkeeper.home,
+        href: routes.auth.register,
         linkLabel: "ব্যবসায়ী হিসেবে শুরু করুন",
       },
       {
@@ -284,11 +284,7 @@ const bnContent: LandingContent = {
       "ক্রেতার সহজ কেনাকাটা আর ব্যবসায়ীর গোছানো হিসাব — পাড়ার ব্যবসা থেকে বড় মার্কেট, সব এক ঠিকানায়।",
     quickLinksTitle: "দ্রুত লিংক",
     dashboardTitle: "ড্যাশবোর্ড",
-    dashboardLinks: [
-      { label: "ক্রেতা", href: routes.customer.home },
-      { label: "ব্যবসায়ী", href: routes.shopkeeper.home },
-      { label: "অ্যাডমিন", href: routes.admin.home },
-    ],
+    dashboardLinks: [{ label: "ড্যাশবোর্ড", href: routes.dashboard }],
     note: "বেচাকেনা — ক্রেতা ও ব্যবসায়ীর এক ঠিকানা।",
   },
 };
@@ -416,13 +412,13 @@ const enContent: LandingContent = {
       {
         title: "For buyers",
         description: "Shopping from nearby businesses, order updates, bKash/Nagad payments and your own credit ledger — all in one place.",
-        href: routes.customer.home,
+        href: routes.auth.register,
         linkLabel: "Start as a buyer",
       },
       {
         title: "For business owners",
         description: "Online sales, stock, credit, creditors and staff — the whole business in one dashboard, no fear of a lost ledger.",
-        href: routes.shopkeeper.home,
+        href: routes.auth.register,
         linkLabel: "Start as a business owner",
       },
       {
@@ -460,11 +456,7 @@ const enContent: LandingContent = {
       "Easy shopping for buyers and tidy accounts for businesses — from neighbourhood businesses to big markets, one address for all.",
     quickLinksTitle: "Quick links",
     dashboardTitle: "Dashboards",
-    dashboardLinks: [
-      { label: "Buyer", href: routes.customer.home },
-      { label: "Business owner", href: routes.shopkeeper.home },
-      { label: "Admin", href: routes.admin.home },
-    ],
+    dashboardLinks: [{ label: "Dashboard", href: routes.dashboard }],
     note: "BechaKena — one home for buyers and businesses.",
   },
 };

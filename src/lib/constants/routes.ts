@@ -1,9 +1,17 @@
 /**
  * Every internal route in one place. Never hard-code path strings in
  * components — import from here so a route change is a one-file edit.
+ *
+ * User rule (2026-12-13): after login everyone lands on the page named
+ * Dashboard (`/dashboard`), which renders the logged-in role's OWN
+ * separate dashboard. The old /customer, /shopkeeper and /admin paths
+ * only redirect to /dashboard (backward compatibility).
  */
 export const routes = {
   home: "/",
+  dashboard: "/dashboard",
+  /** A dashboard section page, e.g. dashboardSection("products"). */
+  dashboardSection: (section: string) => `/dashboard/${section}`,
   notifications: "/notifications",
   settings: "/settings",
   auth: {
@@ -12,33 +20,10 @@ export const routes = {
     forgotPassword: "/forgot-password",
     verifyOtp: "/verify-otp",
   },
-  customer: {
-    home: "/customer",
-    orders: "/customer/orders",
-    myLedger: "/customer/my-ledger",
-    payments: "/customer/payments",
-    profile: "/customer/profile",
-  },
-  shopkeeper: {
-    home: "/shopkeeper",
-    products: "/shopkeeper/products",
-    stockOut: "/shopkeeper/stock-out",
-    orders: "/shopkeeper/orders",
-    ledger: "/shopkeeper/ledger",
-    creditors: "/shopkeeper/creditors",
-    payments: "/shopkeeper/payments",
-    reports: "/shopkeeper/reports",
-    staff: "/shopkeeper/staff",
-    settings: "/shopkeeper/settings",
-  },
-  admin: {
-    home: "/admin",
-    shops: "/admin/shops",
-    users: "/admin/users",
-    categories: "/admin/categories",
-    markets: "/admin/markets",
-    disputes: "/admin/disputes",
-    reports: "/admin/reports",
-    settings: "/admin/settings",
+  /** Legacy role paths — redirect stubs only, never link to these. */
+  legacy: {
+    customer: "/customer",
+    businessOwner: "/shopkeeper",
+    admin: "/admin",
   },
 } as const;

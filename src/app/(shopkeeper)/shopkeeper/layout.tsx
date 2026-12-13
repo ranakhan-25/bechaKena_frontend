@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { RoleShell } from "@/components/layout/role-shell";
-
+/** Legacy role path — the page only redirects to /dashboard. */
 export default function Layout({ children }: { children: ReactNode }) {
-  return <RoleShell kind="businessOwner">{children}</RoleShell>;
+  return <>{children}</>;
 }

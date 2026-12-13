@@ -48,7 +48,8 @@ when unset; see `.env.example`). Accounts are stored only in the
 browser's localStorage (password as a salted SHA-256 hash), OTP codes
 are shown in a popup instead of SMS, and Google sign-in stays off
 until the backend exists. Register or log in as ক্রেতা/ব্যবসায়ী and you
-are redirected to that role's dashboard; the same email/phone may
+are redirected to `/dashboard`, which renders that role's own
+separate dashboard (own sidebar, cards and chart); the same email/phone may
 hold both a customer and a business-owner account.
 
 When backend auth lands, set `NEXT_PUBLIC_AUTH_MODE=api` in
@@ -63,19 +64,21 @@ src/
   app/
     page.tsx                 # home
     manifest.ts              # PWA manifest
-    (customer)/customer/     # customer area (own layout)
-    (shopkeeper)/shopkeeper/ # business owner + staff area (own layout)
-    (admin)/admin/           # admin area (own layout)
+    dashboard/               # /dashboard — each role's own dashboard + sidebar
+    (customer)/customer/     # legacy path, redirects to /dashboard
+    (shopkeeper)/shopkeeper/ # legacy path, redirects to /dashboard
+    (admin)/admin/           # legacy path, redirects to /dashboard
   components/
     ui/                      # global UI primitives (button, card, input, ...)
-    layout/                  # role shell, headers
+    layout/                  # dashboard shell/sidebar, headers
+    dashboard/               # per-role dashboards, cards, chart, empty states
     providers/               # global providers (TanStack Query, ...)
   features/                  # one folder per feature (see src/features/README.md)
   hooks/                     # shared hooks
   lib/
     api/                     # single API client + endpoint map
     auth/                    # session types/helpers
-    config/                  # env validation, site config
+    config/                  # env, site, section theme, per-role dashboard menus
     constants/               # roles, routes (single source of truth)
     utils/                   # formatting, cn, ...
   types/                     # shared types (API envelope, pagination)

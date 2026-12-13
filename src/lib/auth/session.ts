@@ -1,5 +1,5 @@
 import { routes } from "@/lib/constants/routes";
-import { ROLES, type Role, type StaffPermission } from "@/lib/constants/roles";
+import type { Role, StaffPermission } from "@/lib/constants/roles";
 
 /** Shape of the logged-in user returned by the backend (GET /auth/me). */
 export interface SessionUser {
@@ -17,13 +17,13 @@ export interface SessionUser {
   staffPermissions?: StaffPermission[];
 }
 
+/**
+ * Where a logged-in user lands: the page named Dashboard
+ * (/dashboard), which renders that role's OWN separate dashboard
+ * (user rule, 2026-12-13). Role is kept in the signature so callers
+ * stay explicit about whose dashboard they are sending to.
+ */
 export function homeRouteForRole(role: Role): string {
-  switch (role) {
-    case ROLES.ADMIN:
-      return routes.admin.home;
-    case ROLES.SHOPKEEPER:
-      return routes.shopkeeper.home;
-    case ROLES.CUSTOMER:
-      return routes.customer.home;
-  }
+  void role; // every role lands on /dashboard; it renders that role's own dashboard
+  return routes.dashboard;
 }
