@@ -309,7 +309,7 @@ export function SidebarMenusAdmin() {
           <button
             type="button"
             onClick={() => void refresh()}
-            className="flex-1 whitespace-normal rounded-lg border border-emerald-900/15 bg-white px-3.5 py-2 text-center text-xs font-semibold leading-snug text-stone-800 shadow-sm transition hover:bg-emerald-50 sm:text-sm md:flex-none"
+            className="min-h-11 flex-1 whitespace-normal rounded-lg border border-emerald-900/15 md:min-h-10 bg-white px-3.5 py-2 text-center text-xs font-semibold leading-snug text-stone-800 shadow-sm transition hover:bg-emerald-50 sm:text-sm md:flex-none"
           >
             ↻ {m.refresh}
           </button>
@@ -317,7 +317,7 @@ export function SidebarMenusAdmin() {
             type="button"
             disabled={syncing}
             onClick={() => void sync()}
-            className="flex-1 whitespace-normal rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-center text-xs font-semibold leading-snug text-blue-900 shadow-sm transition hover:bg-blue-100 disabled:opacity-50 sm:text-sm md:flex-none"
+            className="min-h-11 flex-1 whitespace-normal rounded-lg border border-blue-200 md:min-h-10 bg-blue-50 px-3.5 py-2 text-center text-xs font-semibold leading-snug text-blue-900 shadow-sm transition hover:bg-blue-100 disabled:opacity-50 sm:text-sm md:flex-none"
           >
             ⇄ {syncing ? t.common.loading : m.syncFromModules}
           </button>
@@ -824,12 +824,12 @@ function MenuForm({
           </div>
         </fieldset>
 
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
           {initial ? (
             <button
               type="button"
               onClick={onCancelEdit}
-              className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition hover:bg-stone-50"
+              className="min-h-11 w-full whitespace-normal rounded-lg border border-stone-300 bg-white px-4 py-2 text-center text-sm font-semibold leading-snug text-stone-800 transition hover:bg-stone-50 sm:min-h-10 sm:w-auto"
             >
               {m.cancelEdit}
             </button>
@@ -838,7 +838,7 @@ function MenuForm({
             type="button"
             disabled={saving}
             onClick={() => void submit()}
-            className={adminGreenButtonClass}
+            className={`${adminGreenButtonClass} w-full sm:w-auto`}
           >
             {saving ? t.common.loading : initial ? m.updateMenuItem : m.saveMenuItem}
           </button>

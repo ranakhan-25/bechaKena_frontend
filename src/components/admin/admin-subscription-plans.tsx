@@ -553,7 +553,7 @@ function PlanForm({
           type="button"
           disabled={saving}
           onClick={() => void submit()}
-          className={adminGreenButtonClass}
+          className={`${adminGreenButtonClass} w-full sm:w-auto`}
         >
           {saving ? t.common.loading : initial ? t.adminManage.save : s.addPlan}
         </button>

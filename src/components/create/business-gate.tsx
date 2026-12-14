@@ -195,7 +195,7 @@ export function CreateEntryButton({
         type="button"
         onClick={onClick}
         className={cn(
-          "inline-flex max-w-full items-center justify-center gap-1.5 whitespace-normal rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-4 py-2 text-center text-sm font-semibold leading-snug text-white shadow-md transition duration-300 hover:scale-[1.03] hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 sm:px-5 sm:py-2.5 sm:text-base",
+          "inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 sm:min-h-10 whitespace-normal rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-4 py-2 text-center text-sm font-semibold leading-snug text-white shadow-md transition duration-300 hover:scale-[1.03] hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 sm:px-5 sm:py-2.5 sm:text-base",
           className,
         )}
       >

@@ -209,10 +209,10 @@ export const adminHeaderPanelClass =
   "relative overflow-hidden rounded-lg border border-emerald-900/10 bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 p-3 shadow-sm sm:p-4 before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-gradient-to-b before:from-emerald-600 before:via-teal-500 before:to-amber-500";
 
 export const adminGreenButtonClass =
-  "inline-flex max-w-full items-center justify-center gap-1 whitespace-normal rounded-lg bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 px-3.5 py-2 text-center text-xs font-semibold leading-snug text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
+  "inline-flex min-h-11 max-w-full items-center justify-center gap-1 whitespace-normal rounded-lg bg-gradient-to-r from-emerald-600 sm:min-h-10 via-teal-600 to-emerald-500 px-3.5 py-2 text-center text-xs font-semibold leading-snug text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
 
 export const adminBlueButtonClass =
-  "inline-flex max-w-full items-center justify-center gap-1 whitespace-normal rounded-lg bg-gradient-to-r from-blue-700 via-sky-600 to-teal-600 px-3.5 py-2 text-center text-xs font-semibold leading-snug text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
+  "inline-flex min-h-11 max-w-full items-center justify-center gap-1 whitespace-normal rounded-lg bg-gradient-to-r from-blue-700 sm:min-h-10 via-sky-600 to-teal-600 px-3.5 py-2 text-center text-xs font-semibold leading-snug text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
 
 /** Soft coloured square holding a gradient icon (header panels/rows). */
 export function AdminIconSquare({

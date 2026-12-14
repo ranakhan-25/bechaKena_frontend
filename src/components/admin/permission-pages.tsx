@@ -299,7 +299,7 @@ function UserPermissionsForm({ target, created }: { target: AdminUser; created?:
         type="button"
         disabled={saving}
         onClick={() => void save()}
-        className={adminGreenButtonClass}
+        className={`${adminGreenButtonClass} w-full sm:w-auto`}
       >
         {saving ? t.common.loading : a.save}
       </button>
@@ -412,7 +412,7 @@ function RolePermissionsForm({ role }: { role: AdminRole }) {
         type="button"
         disabled={saving}
         onClick={() => void save()}
-        className={adminGreenButtonClass}
+        className={`${adminGreenButtonClass} w-full sm:w-auto`}
       >
         {saving ? t.common.loading : a.save}
       </button>
