@@ -47,7 +47,7 @@ export function useMarketRequests(enabled: boolean) {
 
 const GRID = "md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto_auto]";
 
-export function MarketRequests() {
+export function MarketRequests({ embedded = false }: { embedded?: boolean }) {
   const { t, language, formatNumber } = useLanguage();
   const r = t.createForms.marketRequests;
   const queryClient = useQueryClient();
@@ -100,14 +100,16 @@ export function MarketRequests() {
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-base font-bold text-stone-900 sm:text-lg">{r.title}</h2>
-        {pendingCount > 0 ? (
-          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
-            {r.pendingBadge(formatNumber(pendingCount))}
-          </span>
-        ) : null}
-      </div>
+      {embedded ? null : (
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-base font-bold text-stone-900 sm:text-lg">{r.title}</h2>
+          {pendingCount > 0 ? (
+            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
+              {r.pendingBadge(formatNumber(pendingCount))}
+            </span>
+          ) : null}
+        </div>
+      )}
       <p className="text-xs leading-relaxed text-stone-600 sm:text-sm">{r.pendingDescription}</p>
 
       <div className="flex flex-wrap items-center gap-2">

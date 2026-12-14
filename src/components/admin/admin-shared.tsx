@@ -506,7 +506,9 @@ export function useAdminPagination<T>(
 export function AdminPagination<T>({ pagination }: { pagination: AdminPaginationState<T> }) {
   const { t, formatNumber } = useLanguage();
   const { page, pageCount, pageSize, total, from, to, setPage, setPageSize } = pagination;
-  const pages = Array.from({ length: pageCount }, (_, index) => index + 1).filter(
+  // No items -> no numbered page button at all (an active "1"
+  // next to ০–০/মোট ০ read as a bug, user feedback 2026-12-14).
+  const pages = (total === 0 ? [] : Array.from({ length: pageCount }, (_, index) => index + 1)).filter(
     (value) => value === 1 || value === pageCount || Math.abs(value - page) <= 2,
   );
   const pageButtonClass = (active: boolean) =>

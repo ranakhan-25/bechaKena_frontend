@@ -24,7 +24,7 @@ import {
   useAdminPagination,
 } from "@/components/admin/admin-shared";
 import { useRoleLabel } from "@/components/admin/admin-management-roles";
-import { MarketRequests } from "@/components/admin/market-requests";
+import { MarketRequests, useMarketRequests } from "@/components/admin/market-requests";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
@@ -43,10 +43,12 @@ import {
 import type { AdminManagedItem, ManagedItemStatus } from "@/types/admin";
 
 /**
- * Admin মার্কেট section (user rules, 2026-12-14): pending
- * ব্যবসায়ী requests with approve/reject at the top, then ALL
- * markets as desktop rows / mobile compact cards (never a card
- * grid), search + status filter, static pagination, ALL row
+ * Admin মার্কেট section (user rules, 2026-12-14): TWO tabs —
+ * pending ব্যবসায়ী requests (approve/reject) and ALL markets —
+ * so the two lists never read as one duplicated list (user
+ * feedback, 2026-12-14). Each tab keeps its own search + status
+ * filter + static pagination; desktop rows / mobile compact
+ * cards (never a card grid), ALL row
  * actions inside the three-dot menu (share included). Admin
  * creates a market directly here (approved immediately); the
  * ব্যবসায়ী request path stays pending until approval.
@@ -67,6 +69,7 @@ export function AdminMarkets() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [showCreate, setShowCreate] = useState(false);
+  const [tab, setTab] = useState<"requests" | "all">("requests");
   const [details, setDetails] = useState<AdminManagedItem | null>(null);
   const [editing, setEditing] = useState<AdminManagedItem | null>(null);
   const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
@@ -88,6 +91,11 @@ export function AdminMarkets() {
     });
   }, [query.data, search, statusFilter]);
   const pagination = useAdminPagination(items, [search, statusFilter]);
+  const requestsQuery = useMarketRequests(true);
+  const pendingRequestCount = (requestsQuery.data?.items ?? []).filter(
+    (item) => item.status === "pending",
+  ).length;
+  const allMarketCount = query.data?.items.length;
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["admin-managed", "markets"] });
@@ -243,7 +251,46 @@ export function AdminMarkets() {
           onError={showError}
         />
       ) : null}
-      <MarketRequests />
+      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={t.dashboards.menu.markets}>
+        {(
+          [
+            {
+              key: "requests" as const,
+              label: t.createForms.marketRequests.title,
+              count: requestsQuery.data ? pendingRequestCount : undefined,
+            },
+            { key: "all" as const, label: a.marketsTitle, count: allMarketCount },
+          ]
+        ).map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.key}
+            onClick={() => setTab(item.key)}
+            className={
+              tab === item.key
+                ? "min-h-11 rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm sm:text-sm"
+                : "min-h-11 rounded-lg border border-emerald-900/15 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition hover:bg-emerald-50 sm:text-sm"
+            }
+          >
+            {item.label}
+            {item.count !== undefined ? (
+              <span
+                className={
+                  tab === item.key
+                    ? "ml-1.5 rounded-full bg-white/25 px-1.5 py-0.5 text-[11px] font-bold"
+                    : "ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-900"
+                }
+              >
+                {formatNumber(item.count)}
+              </span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+      {tab === "requests" ? <MarketRequests embedded /> : null}
+      {tab === "all" ? (
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-0 flex-1">
@@ -352,6 +399,7 @@ export function AdminMarkets() {
         </AdminListState>
         <AdminPagination pagination={pagination} />
       </section>
+      ) : null}
 
       {details ? (
         <MarketDetailsModal
