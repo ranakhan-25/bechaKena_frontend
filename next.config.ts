@@ -53,6 +53,25 @@ const nextConfig: NextConfig = {
   // per device instead of shipping full-size JPGs (performance).
   images: {
     formats: ["image/avif", "image/webp"],
+    // Admin-uploaded images are served by the backend on
+    // http://localhost:5000/uploads/... in development. Next's image
+    // optimizer refuses hostnames resolving to a private IP
+    // ("hostname resolved to private IP"), so EVERY admin-changed
+    // image (logo, hero, slider, banners, footer, business/product
+    // photos) rendered broken while built-in public images worked.
+    // Allow local IPs outside production (or when explicitly opted
+    // in for a same-host production backend); production with a
+    // public backend/CDN URL keeps the SSRF protection.
+    dangerouslyAllowLocalIP:
+      process.env.NODE_ENV !== "production" ||
+      process.env.NEXT_IMAGE_ALLOW_LOCAL_IP === "true",
+    // Admin may paste an SVG image link in any Settings image field;
+    // the optimizer otherwise rejects it ("image type is not
+    // allowed") and the section shows a broken image. Serve SVG
+    // sandboxed (no scripts) as Next.js recommends.
+    dangerouslyAllowSVG: true,
+    contentDispositionType: "attachment",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     remotePatterns: [
       ...uploadRemotePatterns(),
       { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
