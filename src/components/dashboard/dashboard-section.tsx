@@ -13,6 +13,7 @@ import { SidebarMenusAdmin } from "@/components/admin/sidebar-menus-admin";
 import { CreateEntryButton } from "@/components/create/business-gate";
 import { DashboardEmptyState } from "@/components/dashboard/empty-state";
 import { EmployeeJoinRequests } from "@/components/dashboard/employee-join-requests";
+import { SettingsPageContent } from "@/components/settings/settings-page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAuth } from "@/lib/auth/auth-context";
 import { dashboardConfigByRole, type DashboardSectionKey } from "@/lib/config/dashboard-menus";
@@ -51,6 +52,7 @@ export function DashboardSection({ section }: { section: string }) {
   // own coloured header panel (example-page design) — showing the
   // generic PageHeader too would duplicate the heading.
   const ownHeader =
+    sectionKey === "adminSettings" ||
     sectionKey === "users" ||
     sectionKey === "rolesPermissions" ||
     sectionKey === "sidebarMenus" ||
@@ -90,6 +92,9 @@ export function DashboardSection({ section }: { section: string }) {
         <SidebarMenusAdmin />
       ) : (user.role === "ADMIN" || dynamicAllowed) && sectionKey === "subscriptionPlans" ? (
         <AdminSubscriptionPlans />
+      ) : sectionKey === "adminSettings" &&
+        (user.role === "ADMIN" || (user.permissions ?? []).includes("settings.update")) ? (
+        <SettingsPageContent variant="admin" />
       ) : (
         <DashboardEmptyState description={t.dashboards.emptyDescription} />
       )}

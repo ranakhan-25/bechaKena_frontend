@@ -46,7 +46,11 @@ export const routes = {
   about: "/about",
   packages: "/packages",
   contact: "/contact",
+  /** Account settings for ক্রেতা/ব্যবসায়ী/কর্মচারী. */
   settings: "/settings",
+  /** Admin settings (site CMS dropdown) — its OWN route so it never
+   *  reads as plain "settings" (user rule, 2026-12-14). */
+  adminSettings: "/dashboard/adminSettings",
   profile: "/profile",
   auth: {
     login: "/login",

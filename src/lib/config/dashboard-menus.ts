@@ -214,7 +214,12 @@ const admin: RoleDashboardConfig = {
       section: "subscriptionPlans",
     },
     { key: "disputes", icon: "disputes", href: section("disputes"), section: "disputes" },
-    { key: "settings", icon: "settings", href: routes.settings },
+    {
+      key: "adminSettings",
+      icon: "settings",
+      href: section("adminSettings"),
+      section: "adminSettings",
+    },
   ],
   cards: [
     {

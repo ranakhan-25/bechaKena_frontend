@@ -918,6 +918,7 @@ const bn = {
       disputes: "অভিযোগ ও বিরোধ",
       notifications: "নোটিফিকেশন",
       settings: "সেটিংস",
+      adminSettings: "অ্যাডমিন সেটিংস",
     },
     employeeRequests: {
       title: "কর্মচারী যোগ দেওয়ার অনুরোধ",
@@ -966,6 +967,8 @@ const bn = {
       subscriptionPlans:
         "সাবস্ক্রিপশন প্ল্যান তৈরি করে প্যাকেজ ও ল্যান্ডিং পেজে দেখানো এখান থেকে ঠিক করুন।",
       disputes: "ক্রেতা ও ব্যবসায়ীর অভিযোগ এবং বাকির হিসাবের বিরোধ এখানে থাকবে।",
+      adminSettings:
+        "ল্যান্ডিং, শপ ও পেজের ছবি-লেখা, লোগো আর ফুটার অ্যাডমিন এখান থেকে বদলাতে পারবেন।",
     },
   },
 };
@@ -1896,6 +1899,7 @@ const en: Dictionary = {
       disputes: "Complaints & disputes",
       notifications: "Notifications",
       settings: "Settings",
+      adminSettings: "Admin Settings",
     },
     employeeRequests: {
       title: "Employee join requests",
@@ -1945,6 +1949,8 @@ const en: Dictionary = {
       subscriptionPlans:
         "Create subscription plans and choose where they show — Packages page and/or landing page.",
       disputes: "Customer and business complaints and ledger disputes will be here.",
+      adminSettings:
+        "Admin changes landing, shop and page images/text, logo and footer from here.",
     },
   },
 };

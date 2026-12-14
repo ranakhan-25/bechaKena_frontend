@@ -8,8 +8,7 @@ import { landingContainerClass } from "@/components/landing/landing-section";
 import { buttonClassName } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/auth-context";
 import { businessCategoryLabel } from "@/lib/config/business-categories";
-import { homeRouteForRole } from "@/lib/auth/session";
-import { routes } from "@/lib/constants/routes";
+import { homeRouteForRole, settingsRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -163,10 +162,10 @@ function ProfileDetails() {
               {t.common.dashboard}
             </Link>
             <Link
-              href={routes.settings}
+              href={settingsRouteForRole(user.role)}
               className={buttonClassName("secondary", "px-5 py-2.5 font-semibold")}
             >
-              {t.common.settings}
+              {user.role === "ADMIN" ? t.dashboards.menu.adminSettings : t.common.settings}
             </Link>
           </div>
         </div>

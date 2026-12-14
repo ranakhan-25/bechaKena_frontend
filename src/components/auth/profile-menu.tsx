@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { menuMotionClass } from "@/components/ui/motion";
 import { useAuth } from "@/lib/auth/auth-context";
-import { homeRouteForRole, type SessionUser } from "@/lib/auth/session";
+import { homeRouteForRole, settingsRouteForRole, type SessionUser } from "@/lib/auth/session";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
@@ -120,7 +120,11 @@ export function ProfileMenu({
   const items = [
     { label: t.common.profile, href: routes.profile, icon: "user" },
     { label: t.common.dashboard, href: homeRouteForRole(user.role), icon: "grid" },
-    { label: t.common.settings, href: routes.settings, icon: "gear" },
+    {
+      label: user.role === "ADMIN" ? t.dashboards.menu.adminSettings : t.common.settings,
+      href: settingsRouteForRole(user.role),
+      icon: "gear",
+    },
   ] as const;
 
   return (

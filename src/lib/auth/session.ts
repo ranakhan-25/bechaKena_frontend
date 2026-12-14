@@ -57,6 +57,16 @@ export function homeRouteForRole(role: Role): string {
  * /login for ক্রেতা/ব্যবসায়ী/কর্মচারী, /admin/login for admin (separate
  * admin auth pages). One shared helper so every logout button agrees.
  */
+/**
+ * Settings route per role (user rule, 2026-12-14): admin settings
+ * live at /dashboard/adminSettings; every other role keeps the
+ * account /settings page. One shared helper so sidebar, profile
+ * menu and header links never drift apart.
+ */
+export function settingsRouteForRole(role: Role): string {
+  return role === "ADMIN" ? routes.adminSettings : routes.settings;
+}
+
 export function loginRouteForRole(role: Role | undefined): string {
   return role === "ADMIN" ? routes.adminAuth.login : routes.auth.login;
 }

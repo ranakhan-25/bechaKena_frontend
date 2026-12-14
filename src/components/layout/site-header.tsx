@@ -18,7 +18,7 @@ import { buttonClassName } from "@/components/ui/button";
 import { GradientDefs } from "@/components/ui/gradient-defs";
 import { menuMotionClass } from "@/components/ui/motion";
 import { useAuth } from "@/lib/auth/auth-context";
-import { homeRouteForRole } from "@/lib/auth/session";
+import { homeRouteForRole, settingsRouteForRole } from "@/lib/auth/session";
 import { useLogoContactContent } from "@/lib/config/landing-settings";
 import { sectionBackground } from "@/lib/config/section-theme";
 import { routes } from "@/lib/constants/routes";
@@ -308,8 +308,12 @@ export function SiteHeader() {
                   >
                     {t.common.dashboard}
                   </Link>
-                  <Link href={routes.settings} onClick={closeMenu} className={mobileItemClass}>
-                    {t.common.settings}
+                  <Link
+                    href={settingsRouteForRole(user.role)}
+                    onClick={closeMenu}
+                    className={mobileItemClass}
+                  >
+                    {user.role === "ADMIN" ? t.dashboards.menu.adminSettings : t.common.settings}
                   </Link>
                   <button
                     type="button"

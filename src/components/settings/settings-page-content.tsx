@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ComponentType } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type ComponentType } from "react";
 
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { landingContainerClass } from "@/components/landing/landing-section";
@@ -30,6 +31,7 @@ import {
 } from "@/components/settings/landing-cms-forms";
 import { publicRolesService } from "@/lib/api/project-api";
 import { useAuth } from "@/lib/auth/auth-context";
+import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -179,9 +181,16 @@ const SETTINGS_ITEMS: SettingsItem[] = [
   },
 ];
 
-export function SettingsPageContent() {
+export function SettingsPageContent({ variant = "account" }: { variant?: "account" | "admin" }) {
   const { t, language } = useLanguage();
   const { user } = useAuth();
+  const router = useRouter();
+  // Admin settings have their own route (user rule, 2026-12-14):
+  // an admin landing on plain /settings goes to
+  // /dashboard/adminSettings; other roles stay on /settings.
+  useEffect(() => {
+    if (variant === "account" && user?.role === "ADMIN") router.replace(routes.adminSettings);
+  }, [router, user?.role, variant]);
   const canManageSite =
     user?.role === "ADMIN" || (user?.permissions ?? []).includes("settings.update");
   const items = SETTINGS_ITEMS.filter((item) => !item.adminOnly || canManageSite);
@@ -194,16 +203,39 @@ export function SettingsPageContent() {
     staleTime: 60_000,
     enabled: canManageSite,
   });
-  const builtInAudiences: SettingsAudience[] = [
-    GUEST_AUDIENCE,
+  // Audience tabs are DYNAMIC (user rule, 2026-12-14): অতিথি
+  // (guest) + EVERY role in the system from GET /roles (admin
+  // excluded by the API), so a role admin creates in রোল ও
+  // পারমিশন automatically gets its own tab here with its own
+  // saveable UI version, falling back to the guest version.
+  // Built-in roles keep their short audience keys (customer /
+  // business / employee — existing saved variants); a dynamic
+  // role's audience key is its role key. Labels come from the
+  // role data. The built-in list below is only the fallback
+  // while the roles API has not answered yet.
+  const audienceKeyByRole: Record<string, string> = {
+    CUSTOMER: "customer",
+    SHOPKEEPER: "business",
+    EMPLOYEE: "employee",
+  };
+  const roleAudiences: SettingsAudience[] = (rolesQuery.data?.items ?? [])
+    .filter((role) => role.key !== "ADMIN")
+    .map((role) => ({
+      key: audienceKeyByRole[role.key] ?? role.key,
+      labelBn: role.nameBn,
+      labelEn: role.nameEn,
+    }));
+  const fallbackAudiences: SettingsAudience[] = [
     { key: "customer", labelBn: "ক্রেতা", labelEn: "Customer" },
     { key: "business", labelBn: "ব্যবসায়ী", labelEn: "Business" },
     { key: "employee", labelBn: "কর্মচারী", labelEn: "Employee" },
   ];
-  const dynamicAudiences: SettingsAudience[] = (rolesQuery.data?.items ?? [])
-    .filter((role) => !role.isBuiltIn)
-    .map((role) => ({ key: role.key, labelBn: role.nameBn, labelEn: role.nameEn }));
-  const audiences = [...builtInAudiences, ...dynamicAudiences];
+  const audiences = [
+    GUEST_AUDIENCE,
+    ...(roleAudiences.length ? roleAudiences : fallbackAudiences),
+  ].filter(
+    (item, index, list) => list.findIndex((other) => other.key === item.key) === index,
+  );
   const audience = audiences.find((item) => item.key === audienceKey) ?? GUEST_AUDIENCE;
   const selected =
     items.find((item) => item.key === selectedKey) ??
@@ -215,7 +247,9 @@ export function SettingsPageContent() {
     <main className="bg-stone-50">
       <AuthGuard>
         <div className={cn(landingContainerClass, "max-w-4xl py-6 sm:py-10")}>
-          <h1 className="bk-title text-2xl font-extrabold sm:text-3xl">{t.settingsPage.title}</h1>
+          <h1 className="bk-title text-2xl font-extrabold sm:text-3xl">
+            {variant === "admin" ? t.dashboards.menu.adminSettings : t.settingsPage.title}
+          </h1>
           {canManageSite ? (
             <div className="mt-4 sm:mt-6">
               <span className="text-xs font-bold uppercase tracking-wide text-emerald-800 sm:text-sm">
