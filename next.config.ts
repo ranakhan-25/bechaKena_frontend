@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       ...uploadRemotePatterns(),
       { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
+      // Admin Settings CMS images may be pasted URLs (admin-only
+      // input, validated server-side as http/https) — allow them
+      // so a saved hero/slider/category image never crashes landing.
+      { protocol: "https", hostname: "**", pathname: "/**" },
+      { protocol: "http", hostname: "**", pathname: "/**" },
     ],
   },
   // Dev only: allow opening the dev server from a phone on the same

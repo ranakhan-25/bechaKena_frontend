@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 
-import {
-  pageBannerContentByLanguage,
-  type PageBannerContent,
-  type PageBannerKey,
+import type {
+  PageBannerContent,
+  PageBannerKey,
 } from "@/components/banners/banner-content";
 import { CreateEntryButton } from "@/components/create/business-gate";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { routes } from "@/lib/constants/routes";
+import { usePageBannerContent, useProductsBannerContent } from "@/lib/config/landing-settings";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -27,24 +27,30 @@ import { cn } from "@/lib/utils/cn";
  * CreateEntryButton. Packages banner has no create button.
  */
 export function PageBanner({ page }: { page: PageBannerKey }) {
-  const { language } = useLanguage();
-  const content = pageBannerContentByLanguage[language][page];
 
   switch (page) {
     case "products":
-      return <ProductsBanner content={content} />;
+      return <ProductsBanner />;
     case "businesses":
-      return <BusinessesBanner content={content} />;
+      return <BusinessesBanner />;
     case "markets":
-      return <MarketsBanner content={content} />;
+      return <MarketsBanner />;
     case "packages":
-      return <PackagesBanner content={content} />;
+      return <PackagesBanner />;
   }
 }
 
-function BannerShell({ className, children }: { className?: string; children: React.ReactNode }) {
+function BannerShell({
+  className,
+  style,
+  children,
+}: {
+  className?: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}) {
   return (
-    <section className={cn("py-5 sm:py-8", className)}>
+    <section className={cn("py-5 sm:py-8", className)} style={style}>
       <div className={landingContainerClass}>{children}</div>
     </section>
   );
@@ -82,14 +88,19 @@ function BannerTitle({
 }
 
 /** Products: split panel — text left, overlapping double-image collage right. */
-function ProductsBanner({ content }: { content: PageBannerContent }) {
+function ProductsBanner() {
+  const { language } = useLanguage();
+  const content = useProductsBannerContent(language);
   const [main, small] = content.images;
   return (
-    <BannerShell className="bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+    <BannerShell
+      className={content.backgroundColor ? undefined : "bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50"}
+      style={content.backgroundColor ? { background: content.backgroundColor } : undefined}
+    >
       <div className="grid items-center gap-4 sm:gap-6 md:grid-cols-2">
         <div className="max-w-xl">
           <BannerTitle content={content} />
-          <CreateEntryButton kind="product" href={routes.productCreate} className="mt-3 sm:mt-4" />
+          <CreateEntryButton kind="product" href={routes.productCreate} className="mt-3 sm:mt-4" labelOverride={content.buttonLabel} />
         </div>
         <div className="relative mx-auto w-full max-w-md md:max-w-none">
           <div className="relative aspect-[4/3] overflow-hidden rounded-lg shadow-md">
@@ -102,9 +113,11 @@ function ProductsBanner({ content }: { content: PageBannerContent }) {
               className="object-cover"
             />
           </div>
-          <div className="absolute -bottom-4 -left-2 aspect-square w-28 overflow-hidden rounded-lg border-4 border-white shadow-lg sm:-left-4 sm:w-36">
-            <Image src={small.src} alt={small.alt} fill sizes="144px" className="object-cover" />
-          </div>
+          {small ? (
+            <div className="absolute -bottom-4 -left-2 aspect-square w-28 overflow-hidden rounded-lg border-4 border-white shadow-lg sm:-left-4 sm:w-36">
+              <Image src={small.src} alt={small.alt} fill sizes="144px" className="object-cover" />
+            </div>
+          ) : null}
         </div>
       </div>
     </BannerShell>
@@ -112,10 +125,14 @@ function ProductsBanner({ content }: { content: PageBannerContent }) {
 }
 
 /** Businesses: full-width background image, text bottom-left over overlay. */
-function BusinessesBanner({ content }: { content: PageBannerContent }) {
+function BusinessesBanner() {
+  const { language } = useLanguage();
+  const content = usePageBannerContent("shopBusinessesBanner", "businesses", language);
   const [bg] = content.images;
   return (
-    <BannerShell>
+    <BannerShell
+      style={content.backgroundColor ? { background: content.backgroundColor } : undefined}
+    >
       <div className="relative overflow-hidden rounded-lg shadow-md">
         <div className="relative h-60 sm:h-72">
           <Image src={bg.src} alt={bg.alt} fill priority sizes="100vw" className="object-cover" />
@@ -135,6 +152,7 @@ function BusinessesBanner({ content }: { content: PageBannerContent }) {
                 kind="business"
                 href={routes.businessCreate}
                 className="mt-3 sm:mt-4"
+                labelOverride={content.buttonLabel}
               />
             </div>
           </div>
@@ -145,13 +163,18 @@ function BusinessesBanner({ content }: { content: PageBannerContent }) {
 }
 
 /** Markets: text left, three arch-shaped images right. */
-function MarketsBanner({ content }: { content: PageBannerContent }) {
+function MarketsBanner() {
+  const { language } = useLanguage();
+  const content = usePageBannerContent("shopMarketsBanner", "markets", language);
   return (
-    <BannerShell className="bg-gradient-to-br from-sky-50 via-cyan-50 to-emerald-50">
+    <BannerShell
+      className={content.backgroundColor ? undefined : "bg-gradient-to-br from-sky-50 via-cyan-50 to-emerald-50"}
+      style={content.backgroundColor ? { background: content.backgroundColor } : undefined}
+    >
       <div className="grid items-center gap-4 sm:gap-6 md:grid-cols-2">
         <div className="max-w-xl">
           <BannerTitle content={content} />
-          <CreateEntryButton kind="market" href={routes.marketCreate} className="mt-3 sm:mt-4" />
+          <CreateEntryButton kind="market" href={routes.marketCreate} className="mt-3 sm:mt-4" labelOverride={content.buttonLabel} />
         </div>
         <div className="mx-auto grid w-full max-w-md grid-cols-3 gap-2.5 sm:gap-3 md:max-w-none">
           {content.images.map((image, index) => (
@@ -179,11 +202,20 @@ function MarketsBanner({ content }: { content: PageBannerContent }) {
 }
 
 /** Packages: warm gradient panel, tilted framed image left, text right. */
-function PackagesBanner({ content }: { content: PageBannerContent }) {
+function PackagesBanner() {
+  const { language } = useLanguage();
+  const content = usePageBannerContent("packagesBanner", "packages", language);
   const [image] = content.images;
   return (
     <BannerShell>
-      <div className="overflow-hidden rounded-lg bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 px-4 py-5 shadow-sm sm:px-6 sm:py-8">
+      <div
+        className={
+          content.backgroundColor
+            ? "overflow-hidden rounded-lg px-4 py-5 shadow-sm sm:px-6 sm:py-8"
+            : "overflow-hidden rounded-lg bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 px-4 py-5 shadow-sm sm:px-6 sm:py-8"
+        }
+        style={content.backgroundColor ? { background: content.backgroundColor } : undefined}
+      >
         <div className="grid items-center gap-5 sm:gap-8 md:grid-cols-2">
           <div className="relative mx-auto w-full max-w-sm md:max-w-none">
             <div

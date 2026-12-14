@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 
 import { contactService } from "@/lib/api/project-api";
 import { contactConfig } from "@/lib/config/contact";
+import { useContactBannerContent, useLogoContactContent } from "@/lib/config/landing-settings";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useToast } from "@/lib/toast/toast-context";
@@ -42,7 +43,10 @@ export function ContactPageContent() {
   const toast = useToast();
   const c = t.contactPage;
   const [sending, setSending] = useState(false);
-  const socials = Object.entries(contactConfig.socials).filter(([, url]) => url);
+  const logoContact = useLogoContactContent();
+  const socials = Object.entries(logoContact.socials).filter(([, url]) => url);
+  const contactAddress = language === "bn" ? logoContact.addressBn : logoContact.addressEn;
+  const banner = useContactBannerContent(language);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -100,8 +104,8 @@ export function ContactPageContent() {
           <div className="relative overflow-hidden">
             <div className="relative h-44 sm:h-64">
               <Image
-                src={contactConfig.bannerImage}
-                alt={c.bannerAlt}
+                src={banner.image}
+                alt={banner.alt ?? c.bannerAlt}
                 fill
                 priority
                 sizes="(max-width: 1280px) 100vw, 1280px"
@@ -113,8 +117,13 @@ export function ContactPageContent() {
               />
               <div className="absolute inset-0 flex flex-col items-center justify-center px-4 pb-6 text-center sm:pb-8">
                 <h1 className="pb-1 font-display text-3xl font-extrabold leading-[1.25] text-white [text-shadow:0_2px_16px_rgba(8,47,73,0.85)] sm:text-5xl">
-                  {c.bannerTitle}
+                  {banner.title ?? c.bannerTitle}
                 </h1>
+                {banner.subtitle ? (
+                  <p className="mt-1.5 max-w-xl text-sm font-medium text-white [text-shadow:0_1px_10px_rgba(8,47,73,0.85)] sm:text-base">
+                    {banner.subtitle}
+                  </p>
+                ) : null}
                 {socials.length > 0 ? (
                   <div className="mt-3 flex items-center gap-3">
                     {socials.map(([name, url]) => (
@@ -156,6 +165,21 @@ export function ContactPageContent() {
           <h2 className="bk-title text-center text-2xl font-extrabold text-teal-950 sm:text-3xl">
             {c.sendMessage}
           </h2>
+          {logoContact.email || logoContact.phones.length || contactAddress ? (
+            <address className="mx-auto mt-3 flex max-w-4xl flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center text-sm not-italic text-stone-600">
+              {contactAddress ? <span>{contactAddress}</span> : null}
+              {logoContact.phones.map((phone) => (
+                <a key={phone} href={`tel:${phone}`} className="transition hover:text-emerald-800">
+                  {phone}
+                </a>
+              ))}
+              {logoContact.email ? (
+                <a href={`mailto:${logoContact.email}`} className="transition hover:text-emerald-800">
+                  {logoContact.email}
+                </a>
+              ) : null}
+            </address>
+          ) : null}
           <form id="contact-form" onSubmit={onSubmit} className="mx-auto mt-5 max-w-4xl space-y-3 sm:mt-6">
             <div className="grid gap-3 sm:grid-cols-3">
               <input name="name" placeholder={c.name} aria-label={c.name} className={inputClass} autoComplete="name" />

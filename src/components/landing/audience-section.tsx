@@ -19,15 +19,18 @@ export function AudienceSection({
   id,
   sectionKey,
   content,
+  backgroundColor,
   reverse = false,
 }: {
   id: string;
   sectionKey: LandingSectionKey;
   content: AudienceSectionCopy;
+  /** Admin-saved light background (Settings CMS); default theme otherwise. */
+  backgroundColor?: string;
   reverse?: boolean;
 }) {
   return (
-    <LandingSection id={id} sectionKey={sectionKey}>
+    <LandingSection id={id} sectionKey={sectionKey} backgroundColor={backgroundColor}>
       <div className="grid items-stretch gap-5 sm:gap-7 lg:grid-cols-2 lg:gap-10">
         <div className={cn("animate-fade-up", reverse && "lg:order-2")}>
           <div className="group relative h-48 overflow-hidden rounded-lg sm:h-80 border border-emerald-900/10 shadow-lg shadow-emerald-900/10 transition duration-500 hover:shadow-xl hover:shadow-emerald-900/15 motion-reduce:transition-none sm:h-80 lg:h-full lg:min-h-[28rem]">

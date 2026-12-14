@@ -3,7 +3,7 @@
 import Image from "next/image";
 
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
-import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useCustomerBenefitsContent } from "@/lib/config/landing-settings";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 /**
@@ -15,10 +15,10 @@ import { useLanguage } from "@/lib/i18n/language-context";
  */
 export function CustomerBenefitsSection() {
   const { language } = useLanguage();
-  const { customerBenefits } = landingContentByLanguage[language];
+  const { content: customerBenefits, backgroundColor } = useCustomerBenefitsContent(language);
 
   return (
-    <LandingSection id="customer-benefits" sectionKey="customerBenefits">
+    <LandingSection id="customer-benefits" sectionKey="customerBenefits" backgroundColor={backgroundColor}>
       <SectionHeading {...customerBenefits.heading} />
       <ul className="mx-auto mt-5 grid max-w-5xl gap-x-10 gap-y-3.5 text-left sm:mt-5 sm:grid-cols-2 sm:gap-y-5 lg:grid-cols-3">
         {customerBenefits.items.map((item) => (

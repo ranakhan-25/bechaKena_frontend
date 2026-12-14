@@ -1,23 +1,225 @@
 "use client";
 
+import { useState, type ComponentType } from "react";
+
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { landingContainerClass } from "@/components/landing/landing-section";
+import {
+  AboutPageSettingForm,
+  BusinessSettingForm,
+  BusinessesBannerSettingForm,
+  CategoryArchSettingForm,
+  CollectionsSettingForm,
+  ContactBannerSettingForm,
+  CustomerBenefitsSettingForm,
+  CustomerSettingForm,
+  FooterSettingForm,
+  GrowthSettingForm,
+  HeroSettingForm,
+  LogoContactSettingForm,
+  MarketsBannerSettingForm,
+  PackagesBannerSettingForm,
+  ProductsBannerSettingForm,
+  ShowcaseSettingForm,
+  SliderSettingForm,
+  TestimonialsSettingForm,
+} from "@/components/settings/landing-cms-forms";
+import { useAuth } from "@/lib/auth/auth-context";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
-/** Settings placeholder until account settings are built (no fake data). */
+/**
+ * Settings page (sidebar সেটিংস, user rule 2026-12-14): a dropdown
+ * list at the top; the selected item's form shows below. Items are
+ * added one by one in sequence — landing page items first, then
+ * shop pages. Admin (or settings.update permission) sees the site
+ * CMS items; everyone keeps the account settings item. No new
+ * sidebar menu — this lives inside the existing সেটিংস page.
+ */
+interface SettingsItem {
+  key: string;
+  labelBn: string;
+  labelEn: string;
+  adminOnly: boolean;
+  Form?: ComponentType;
+}
+
+const SETTINGS_ITEMS: SettingsItem[] = [
+  { key: "account", labelBn: "অ্যাকাউন্ট সেটিংস", labelEn: "Account settings", adminOnly: false },
+  {
+    key: "landingHero",
+    labelBn: "ল্যান্ডিং পেজ — হিরো সেকশন",
+    labelEn: "Landing Page — Hero Section",
+    adminOnly: true,
+    Form: HeroSettingForm,
+  },
+  {
+    key: "landingSlider",
+    labelBn: "ল্যান্ডিং পেজ — স্লাইডার সেকশন",
+    labelEn: "Landing Page — Slider Section",
+    adminOnly: true,
+    Form: SliderSettingForm,
+  },
+  {
+    key: "landingCategory",
+    labelBn: "ল্যান্ডিং পেজ — ক্যাটাগরি সেকশন",
+    labelEn: "Landing Page — Category Section",
+    adminOnly: true,
+    Form: CategoryArchSettingForm,
+  },
+  {
+    key: "landingCustomer",
+    labelBn: "ল্যান্ডিং পেজ — ক্রেতা সেকশন",
+    labelEn: "Landing Page — Customer Section",
+    adminOnly: true,
+    Form: CustomerSettingForm,
+  },
+  {
+    key: "landingBusiness",
+    labelBn: "ল্যান্ডিং পেজ — ব্যবসায়ী সেকশন",
+    labelEn: "Landing Page — Business Section",
+    adminOnly: true,
+    Form: BusinessSettingForm,
+  },
+  {
+    key: "landingGrowth",
+    labelBn: "ল্যান্ডিং পেজ — ব্যবসা বৃদ্ধি সেকশন",
+    labelEn: "Landing Page — Business Growth Section",
+    adminOnly: true,
+    Form: GrowthSettingForm,
+  },
+  {
+    key: "landingCustomerBenefits",
+    labelBn: "ল্যান্ডিং পেজ — ক্রেতা সুবিধা সেকশন",
+    labelEn: "Landing Page — Customer Benefits Section",
+    adminOnly: true,
+    Form: CustomerBenefitsSettingForm,
+  },
+  {
+    key: "landingCollections",
+    labelBn: "ল্যান্ডিং পেজ — কালেকশন সেকশন",
+    labelEn: "Landing Page — Collections Section",
+    adminOnly: true,
+    Form: CollectionsSettingForm,
+  },
+  {
+    key: "landingShowcase",
+    labelBn: "ল্যান্ডিং পেজ — শোকেস সেকশন",
+    labelEn: "Landing Page — Showcase Section",
+    adminOnly: true,
+    Form: ShowcaseSettingForm,
+  },
+  {
+    key: "landingTestimonials",
+    labelBn: "ল্যান্ডিং পেজ — মতামত সেকশন",
+    labelEn: "Landing Page — Testimonials Section",
+    adminOnly: true,
+    Form: TestimonialsSettingForm,
+  },
+  {
+    key: "shopProducts",
+    labelBn: "শপ পেজ — পণ্য পেজ",
+    labelEn: "Shop Page — Products Page",
+    adminOnly: true,
+    Form: ProductsBannerSettingForm,
+  },
+  {
+    key: "shopBusinesses",
+    labelBn: "শপ পেজ — ব্যবসা পেজ",
+    labelEn: "Shop Page — Businesses Page",
+    adminOnly: true,
+    Form: BusinessesBannerSettingForm,
+  },
+  {
+    key: "shopMarkets",
+    labelBn: "শপ পেজ — মার্কেট পেজ",
+    labelEn: "Shop Page — Markets Page",
+    adminOnly: true,
+    Form: MarketsBannerSettingForm,
+  },
+  {
+    key: "aboutPage",
+    labelBn: "আমাদের সম্পর্কে পেজ",
+    labelEn: "About Page",
+    adminOnly: true,
+    Form: AboutPageSettingForm,
+  },
+  {
+    key: "packagesPage",
+    labelBn: "প্যাকেজ পেজ",
+    labelEn: "Packages Page",
+    adminOnly: true,
+    Form: PackagesBannerSettingForm,
+  },
+  {
+    key: "contactPage",
+    labelBn: "যোগাযোগ পেজ",
+    labelEn: "Contact Page",
+    adminOnly: true,
+    Form: ContactBannerSettingForm,
+  },
+  {
+    key: "logoContact",
+    labelBn: "লোগো ও যোগাযোগের তথ্য",
+    labelEn: "Logo & Contact Info",
+    adminOnly: true,
+    Form: LogoContactSettingForm,
+  },
+  {
+    key: "footer",
+    labelBn: "ফুটার",
+    labelEn: "Footer",
+    adminOnly: true,
+    Form: FooterSettingForm,
+  },
+];
+
 export function SettingsPageContent() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const canManageSite =
+    user?.role === "ADMIN" || (user?.permissions ?? []).includes("settings.update");
+  const items = SETTINGS_ITEMS.filter((item) => !item.adminOnly || canManageSite);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const selected =
+    items.find((item) => item.key === selectedKey) ??
+    items.find((item) => item.key === "landingHero") ??
+    items[0];
+  const SelectedForm = selected?.Form;
+
   return (
     <main className="bg-stone-50">
       <AuthGuard>
-        <div className={cn(landingContainerClass, "max-w-3xl py-12 sm:py-16")}>
-          <h1 className="text-3xl font-bold text-stone-900">{t.settingsPage.title}</h1>
-          <div className="mt-8 rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-6 py-14 text-center">
-            <p className="text-lg font-semibold text-stone-800">{t.settingsPage.comingSoon}</p>
-            <p className="mt-2 text-sm leading-relaxed text-stone-500">
-              {t.settingsPage.description}
-            </p>
+        <div className={cn(landingContainerClass, "max-w-4xl py-6 sm:py-10")}>
+          <h1 className="bk-title text-2xl font-extrabold sm:text-3xl">{t.settingsPage.title}</h1>
+          <label className="mt-4 block space-y-1.5 sm:mt-6">
+            <span className="text-xs font-bold uppercase tracking-wide text-emerald-800 sm:text-sm">
+              {language === "bn" ? "কোন সেটিংস বদলাবেন?" : "Which settings to change?"}
+            </span>
+            <select
+              value={selected?.key ?? ""}
+              onChange={(event) => setSelectedKey(event.target.value)}
+              className="min-h-11 w-full rounded-lg border border-emerald-900/20 bg-gradient-to-r from-emerald-50 via-white to-amber-50 px-3 py-2.5 text-sm font-semibold text-stone-900 shadow-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/30 sm:text-base"
+            >
+              {items.map((item) => (
+                <option key={item.key} value={item.key}>
+                  {language === "bn" ? item.labelBn : item.labelEn}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="mt-4 sm:mt-6">
+            {SelectedForm ? (
+              <SelectedForm key={selected.key} />
+            ) : (
+              <div className="rounded-lg border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-6 py-14 text-center">
+                <p className="text-lg font-semibold text-stone-800">{t.settingsPage.comingSoon}</p>
+                <p className="mt-2 text-sm leading-relaxed text-stone-500">
+                  {t.settingsPage.description}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </AuthGuard>

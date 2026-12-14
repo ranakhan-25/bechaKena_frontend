@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
-import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useCategoryArchContent } from "@/lib/config/landing-settings";
 import { sectionBackground } from "@/lib/config/section-theme";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils/cn";
  */
 export function CategoryArchSection() {
   const { language } = useLanguage();
-  const { categoryArch } = landingContentByLanguage[language];
+  const categoryArch = useCategoryArchContent(language);
   const { banner } = categoryArch;
 
   return (
@@ -99,7 +99,7 @@ export function CategoryArchSection() {
               className="h-28 w-auto max-w-full rounded-lg object-cover shadow-sm sm:h-32 md:h-36"
             />
             <Link
-              href={routes.search}
+              href={categoryArch.bannerHref}
               className="shrink-0 rounded-lg bg-emerald-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:scale-[1.03] hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
               {banner.ctaLabel}

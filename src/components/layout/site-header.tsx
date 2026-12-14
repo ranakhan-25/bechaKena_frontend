@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
@@ -18,6 +19,7 @@ import { GradientDefs } from "@/components/ui/gradient-defs";
 import { menuMotionClass } from "@/components/ui/motion";
 import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
+import { useLogoContactContent } from "@/lib/config/landing-settings";
 import { sectionBackground } from "@/lib/config/section-theme";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -44,7 +46,8 @@ export function SiteHeader() {
   const hamburgerGradientId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const { user, logoutToLogin } = useAuth();
   const { language, t } = useLanguage();
-  const { auth, brand, brandTagline } = landingContentByLanguage[language];
+  const { auth, brand } = landingContentByLanguage[language];
+  const logoContact = useLogoContactContent();
   const landingNavLinks = landingNavLinksByLanguage[language];
   const pathname = usePathname();
   // Every navbar menu is its own route now, so the current menu can be
@@ -87,16 +90,15 @@ export function SiteHeader() {
           className="flex items-center gap-2.5"
           aria-label={`${brand} — ${t.common.home}`}
         >
-          <span
-            aria-hidden="true"
-            className="bk-arch flex h-8 w-8 items-center justify-center bg-gradient-to-br from-emerald-700 via-teal-600 to-amber-500 text-base font-bold text-white shadow-sm lg:h-10 lg:w-10 lg:text-lg"
-          >
-            {t.common.brandShort}
-          </span>
-          <span className="leading-tight">
-            <span className="block text-base font-bold text-emerald-900 lg:text-lg">{brand}</span>
-            <span className="hidden text-xs text-stone-500 lg:block">{brandTagline}</span>
-          </span>
+          <Image
+            src={logoContact.navbarLogo}
+            alt={brand}
+            width={190}
+            height={48}
+            priority
+            unoptimized={logoContact.navbarLogo.endsWith(".svg")}
+            className="h-9 w-auto max-w-[150px] object-contain lg:h-11 lg:max-w-[190px]"
+          />
         </Link>
 
         <nav aria-label={t.nav.main} className="hidden items-center gap-1 lg:flex">

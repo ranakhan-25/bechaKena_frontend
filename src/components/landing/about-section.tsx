@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
-import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useLandingAboutContent } from "@/lib/config/landing-settings";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { Card } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 export function AboutSection() {
   const { language } = useLanguage();
   const { user, isLoading } = useAuth();
-  const { about } = landingContentByLanguage[language];
+  const about = useLandingAboutContent(language);
 
   return (
     <LandingSection id="about" sectionKey="about">

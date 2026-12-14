@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
-import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useTestimonialsContent } from "@/lib/config/landing-settings";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -53,7 +54,7 @@ function AvatarPlaceholder({ roleLabel }: { roleLabel: string }) {
 
 export function TestimonialsSection() {
   const { language } = useLanguage();
-  const { testimonials } = landingContentByLanguage[language];
+  const testimonials = useTestimonialsContent(language);
   const items = testimonials.items;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -75,7 +76,7 @@ export function TestimonialsSection() {
   const hasExamples = items.some((item) => item.isExample);
 
   return (
-    <LandingSection id="testimonials" sectionKey="testimonials">
+    <LandingSection id="testimonials" sectionKey="testimonials" backgroundColor={testimonials.backgroundColor}>
       <SectionHeading {...testimonials.heading} />
       {hasExamples ? (
         <p className="mx-auto mt-3 max-w-xl text-center text-xs font-medium text-amber-700 sm:text-sm">
@@ -108,11 +109,26 @@ export function TestimonialsSection() {
                   {item.quote}
                 </blockquote>
                 <figcaption className="mt-4 flex items-center gap-3 sm:mt-5">
-                  <AvatarPlaceholder roleLabel={item.roleLabel} />
+                  {item.avatar ? (
+                    <Image
+                      src={item.avatar}
+                      alt={item.name || item.roleLabel}
+                      width={56}
+                      height={56}
+                      className="h-12 w-12 shrink-0 rounded-t-full rounded-b-lg object-cover shadow-md shadow-emerald-900/15 sm:h-14 sm:w-14"
+                    />
+                  ) : (
+                    <AvatarPlaceholder roleLabel={item.name || item.roleLabel} />
+                  )}
                   <span className="text-left">
                     <span className="block text-sm font-bold text-stone-900 sm:text-base">
-                      {item.roleLabel}
+                      {item.name || item.roleLabel}
                     </span>
+                    {item.name ? (
+                      <span className="block text-xs font-medium text-stone-500 sm:text-sm">
+                        {item.roleLabel}
+                      </span>
+                    ) : null}
                     {item.isExample ? (
                       <span className="mt-0.5 inline-block rounded-lg bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
                         {testimonials.exampleLabel}

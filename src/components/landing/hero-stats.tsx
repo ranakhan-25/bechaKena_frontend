@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 
-import { landingContentByLanguage, type HeroStatIcon } from "@/components/landing/landing-content";
+import type { HeroStatIcon } from "@/components/landing/landing-content";
+import { useHeroContent } from "@/lib/config/landing-settings";
 import { GradientDefs } from "@/components/ui/gradient-defs";
 import { publicService } from "@/lib/api/project-api";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -121,7 +122,7 @@ function StatIcon({ icon }: { icon: HeroStatIcon }) {
  */
 export function HeroStats() {
   const { language, formatNumber } = useLanguage();
-  const { stats } = landingContentByLanguage[language].hero;
+  const { stats } = useHeroContent(language);
   const gradientId = useId().replace(/:/g, "");
   const { data } = useQuery({
     queryKey: ["public-stats"],

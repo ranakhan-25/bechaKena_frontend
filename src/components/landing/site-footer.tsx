@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
@@ -8,6 +9,11 @@ import {
   landingNavLinksByLanguage,
 } from "@/components/landing/landing-content";
 import { useLanguage } from "@/lib/i18n/language-context";
+import {
+  footerLogoSrc,
+  useFooterContent,
+  useLogoContactContent,
+} from "@/lib/config/landing-settings";
 import { sectionBackground } from "@/lib/config/section-theme";
 import { routes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
@@ -15,29 +21,75 @@ import { cn } from "@/lib/utils/cn";
 export function SiteFooter() {
   const { language, t } = useLanguage();
   const content = landingContentByLanguage[language];
-  const { brand, brandTagline, footer } = content;
+  const { brand } = content;
+  const { footer, background } = useFooterContent(language);
+  const logoContact = useLogoContactContent();
+  const address = language === "bn" ? logoContact.addressBn : logoContact.addressEn;
+  const socials = Object.entries(logoContact.socials).filter(([, url]) => url);
   const landingNavLinks = landingNavLinksByLanguage[language];
 
   return (
     <footer
-      className="border-t border-emerald-900/10 text-stone-800"
-      style={{ background: sectionBackground("footer") }}
+      className="relative overflow-hidden border-t border-emerald-900/10 text-stone-800"
+      style={{
+        background:
+          background?.backgroundType === "colour"
+            ? background.backgroundColor
+            : sectionBackground("footer"),
+      }}
     >
-      <div className={cn(landingContainerClass, "grid gap-6 py-7 sm:grid-cols-2 sm:gap-8 sm:py-8 lg:grid-cols-4")}>
+      {background?.backgroundType === "image" && background.backgroundImage ? (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <Image
+            src={background.backgroundImage}
+            alt=""
+            fill
+            sizes="100vw"
+            className="scale-110 object-cover"
+            style={{ filter: `blur(${background.backgroundBlurPx}px)` }}
+          />
+          <div className="absolute inset-0 bg-white/75" />
+        </div>
+      ) : null}
+      <div className={cn(landingContainerClass, "relative z-10 grid gap-6 py-7 sm:grid-cols-2 sm:gap-8 sm:py-8 lg:grid-cols-4")}>
         <div className="lg:col-span-2">
           <Link href={routes.home} className="flex items-center gap-2.5" aria-label={`${brand} — ${t.common.home}`}>
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center bk-arch bg-emerald-700 text-lg font-bold text-white"
-            >
-              {t.common.brandShort}
-            </span>
-            <span className="leading-tight">
-              <span className="block text-lg font-bold">{brand}</span>
-              <span className="block text-xs text-stone-500">{brandTagline}</span>
-            </span>
+            <Image
+              src={footerLogoSrc(logoContact)}
+              alt={brand}
+              width={210}
+              height={53}
+              unoptimized={footerLogoSrc(logoContact).endsWith(".svg")}
+              className="h-11 w-auto max-w-[210px] object-contain sm:h-12"
+            />
           </Link>
           <p className="mt-2 max-w-md text-sm leading-[1.55] text-stone-600 sm:mt-3 sm:text-base">{footer.description}</p>
+          {logoContact.email || logoContact.phones.length || address || socials.length ? (
+            <address className="mt-3 space-y-1 text-sm not-italic text-stone-600">
+              {address ? <p>{address}</p> : null}
+              {logoContact.phones.map((phone) => (
+                <p key={phone}>
+                  <a href={`tel:${phone}`} className="transition hover:text-emerald-800">{phone}</a>
+                </p>
+              ))}
+              {logoContact.email ? (
+                <p>
+                  <a href={`mailto:${logoContact.email}`} className="transition hover:text-emerald-800">
+                    {logoContact.email}
+                  </a>
+                </p>
+              ) : null}
+              {socials.length ? (
+                <p className="flex flex-wrap gap-3 pt-1">
+                  {socials.map(([name, url]) => (
+                    <a key={name} href={url} target="_blank" rel="noreferrer" className="font-semibold capitalize text-emerald-800 transition hover:text-emerald-950">
+                      {name}
+                    </a>
+                  ))}
+                </p>
+              ) : null}
+            </address>
+          ) : null}
         </div>
 
         <nav aria-label={t.nav.footerLinks}>
@@ -76,7 +128,7 @@ export function SiteFooter() {
           </ul>
         </nav>
       </div>
-      <div className="border-t border-emerald-900/10">
+      <div className="relative z-10 border-t border-emerald-900/10">
         <div className={cn(landingContainerClass, "py-4 text-center text-sm text-stone-500")}>
           {footer.note}
         </div>

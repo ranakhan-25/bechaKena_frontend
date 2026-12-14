@@ -164,21 +164,25 @@ export function CreateEntryButton({
   kind,
   href,
   className,
+  labelOverride,
 }: {
   kind: CreateKind;
   href: string;
   className?: string;
+  /** Admin CMS button text; gate behaviour unchanged. */
+  labelOverride?: string;
 }) {
   const { t } = useLanguage();
   const router = useRouter();
   const { isLoading, isBusinessOwner, blockedReason, requiredPermission } = useBusinessGate(kind);
   const [modalOpen, setModalOpen] = useState(false);
   const label =
-    kind === "product"
+    labelOverride ??
+    (kind === "product"
       ? t.createForms.addProduct
       : kind === "business"
         ? t.createForms.createBusiness
-        : t.createForms.requestMarket;
+        : t.createForms.requestMarket);
 
   const onClick = () => {
     if (isLoading) return;

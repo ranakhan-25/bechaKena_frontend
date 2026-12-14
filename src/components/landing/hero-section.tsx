@@ -7,7 +7,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { HeroStats } from "@/components/landing/hero-stats";
 import { JoinCta } from "@/components/landing/join-cta";
 import { landingContainerClass } from "@/components/landing/landing-section";
-import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useHeroContent } from "@/lib/config/landing-settings";
 import { ProductSearchBar } from "@/components/search/product-search-bar";
 import { sectionBackground } from "@/lib/config/section-theme";
 import { routes } from "@/lib/constants/routes";
@@ -83,7 +83,7 @@ const BACKGROUND_SLIDE_MS = 5000;
 
 export function HeroSection() {
   const { language } = useLanguage();
-  const { hero } = landingContentByLanguage[language];
+  const hero = useHeroContent(language);
   const [backgroundIndex, setBackgroundIndex] = useState(0);
 
   // Background images keep sliding (crossfade). Paused entirely for

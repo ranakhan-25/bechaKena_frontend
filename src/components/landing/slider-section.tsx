@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { LandingSection } from "@/components/landing/landing-section";
-import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useSliderContent } from "@/lib/config/landing-settings";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 /**
@@ -20,7 +20,7 @@ import { useLanguage } from "@/lib/i18n/language-context";
  */
 export function SliderSection() {
   const { language } = useLanguage();
-  const { slider } = landingContentByLanguage[language];
+  const slider = useSliderContent(language);
   const track = [...slider.images, ...slider.images];
 
   return (

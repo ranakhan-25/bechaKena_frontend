@@ -54,6 +54,23 @@ import type {
   SidebarMenuList,
   ManagedKind,
 } from "@/types/admin";
+import type {
+  LandingCategoryArchSetting,
+  LandingCollectionsSetting,
+  LandingCustomerBenefitsSetting,
+  LandingCustomerSetting,
+  LandingHeroSetting,
+  LandingShowcaseSetting,
+  LandingTestimonialsSetting,
+  AboutPageSetting,
+  ContactBannerSetting,
+  FooterSetting,
+  LogoContactSetting,
+  PageBannerSetting,
+  LandingSliderSetting,
+  SiteSettingKey,
+  SiteSettingResponse,
+} from "@/types/site-settings";
 
 /**
  * THE project API file (user rule, 2026-12-13): every non-auth API
@@ -515,4 +532,106 @@ export const publicRolesService = {
 export const subscriptionPlansService = {
   list: (location: "packages" | "landing") =>
     api.get<SubscriptionPlanList>(`${endpoints.subscriptionPlans}?location=${location}`),
+};
+
+/**
+ * Admin Settings-dropdown CMS (user, 2026-12-14): landing hero /
+ * slider / category / customer sections. Public read feeds the
+ * landing (null value = built-in landing-content fallback);
+ * admin save/reset/upload are ADMIN + settings permission
+ * server-side. See src/types/site-settings.ts.
+ */
+export const siteSettingsService = {
+  publicGet: <T>(key: SiteSettingKey) =>
+    api.get<SiteSettingResponse<T>>(endpoints.public.siteSetting(key)),
+  adminGet: <T>(key: SiteSettingKey) =>
+    api.get<SiteSettingResponse<T>>(endpoints.admin.siteSetting(key)),
+  saveHero: (input: LandingHeroSetting) =>
+    api.put<SiteSettingResponse<LandingHeroSetting>>(endpoints.admin.siteSettingHero, input),
+  saveSlider: (input: LandingSliderSetting) =>
+    api.put<SiteSettingResponse<LandingSliderSetting>>(endpoints.admin.siteSettingSlider, input),
+  saveCategoryArch: (input: LandingCategoryArchSetting) =>
+    api.put<SiteSettingResponse<LandingCategoryArchSetting>>(
+      endpoints.admin.siteSettingCategoryArch,
+      input,
+    ),
+  saveCustomer: (input: LandingCustomerSetting) =>
+    api.put<SiteSettingResponse<LandingCustomerSetting>>(
+      endpoints.admin.siteSettingCustomer,
+      input,
+    ),
+  saveBusiness: (input: LandingCustomerSetting) =>
+    api.put<SiteSettingResponse<LandingCustomerSetting>>(
+      endpoints.admin.siteSettingBusiness,
+      input,
+    ),
+  saveGrowth: (input: LandingCustomerSetting) =>
+    api.put<SiteSettingResponse<LandingCustomerSetting>>(
+      endpoints.admin.siteSettingGrowth,
+      input,
+    ),
+  saveCustomerBenefits: (input: LandingCustomerBenefitsSetting) =>
+    api.put<SiteSettingResponse<LandingCustomerBenefitsSetting>>(
+      endpoints.admin.siteSettingCustomerBenefits,
+      input,
+    ),
+  saveCollections: (input: LandingCollectionsSetting) =>
+    api.put<SiteSettingResponse<LandingCollectionsSetting>>(
+      endpoints.admin.siteSettingCollections,
+      input,
+    ),
+  saveShowcase: (input: LandingShowcaseSetting) =>
+    api.put<SiteSettingResponse<LandingShowcaseSetting>>(
+      endpoints.admin.siteSettingShowcase,
+      input,
+    ),
+  saveTestimonials: (input: LandingTestimonialsSetting) =>
+    api.put<SiteSettingResponse<LandingTestimonialsSetting>>(
+      endpoints.admin.siteSettingTestimonials,
+      input,
+    ),
+  saveShopProductsBanner: (input: PageBannerSetting) =>
+    api.put<SiteSettingResponse<PageBannerSetting>>(
+      endpoints.admin.siteSettingShopProductsBanner,
+      input,
+    ),
+  saveShopBusinessesBanner: (input: PageBannerSetting) =>
+    api.put<SiteSettingResponse<PageBannerSetting>>(
+      endpoints.admin.siteSettingShopBusinessesBanner,
+      input,
+    ),
+  saveShopMarketsBanner: (input: PageBannerSetting) =>
+    api.put<SiteSettingResponse<PageBannerSetting>>(
+      endpoints.admin.siteSettingShopMarketsBanner,
+      input,
+    ),
+  saveAboutPage: (input: AboutPageSetting) =>
+    api.put<SiteSettingResponse<AboutPageSetting>>(
+      endpoints.admin.siteSettingAboutPage,
+      input,
+    ),
+  savePackagesBanner: (input: PageBannerSetting) =>
+    api.put<SiteSettingResponse<PageBannerSetting>>(
+      endpoints.admin.siteSettingPackagesBanner,
+      input,
+    ),
+  saveContactBanner: (input: ContactBannerSetting) =>
+    api.put<SiteSettingResponse<ContactBannerSetting>>(
+      endpoints.admin.siteSettingContactBanner,
+      input,
+    ),
+  saveLogoContact: (input: LogoContactSetting) =>
+    api.put<SiteSettingResponse<LogoContactSetting>>(
+      endpoints.admin.siteSettingLogoContact,
+      input,
+    ),
+  saveFooter: (input: FooterSetting) =>
+    api.put<SiteSettingResponse<FooterSetting>>(endpoints.admin.siteSettingFooter, input),
+  reset: (key: SiteSettingKey) =>
+    api.delete<SiteSettingResponse<unknown>>(endpoints.admin.siteSetting(key)),
+  uploadImage: (image: File) => {
+    const form = new FormData();
+    form.append("image", image);
+    return api.post<{ url: string }>(endpoints.admin.siteSettingUpload, form);
+  },
 };

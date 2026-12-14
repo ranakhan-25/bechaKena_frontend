@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 
-import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useHeroContent } from "@/lib/config/landing-settings";
 import { GradientDefs } from "@/components/ui/gradient-defs";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -29,7 +29,7 @@ export function ProductSearchBar({
   className?: string;
 }) {
   const { language } = useLanguage();
-  const { search } = landingContentByLanguage[language].hero;
+  const { search } = useHeroContent(language);
   const router = useRouter();
   const toast = useToast();
   const inputId = useId();

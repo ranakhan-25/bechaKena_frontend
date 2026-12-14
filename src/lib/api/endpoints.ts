@@ -43,7 +43,10 @@ export const endpoints = {
     rejectJoinRequest: (id: string) => `/employees/join-requests/${id}/reject`,
   },
   /** Public landing data (hero stats); product search uses products.base?search= */
-  public: { stats: "/public/stats" },
+  public: {
+    stats: "/public/stats",
+    siteSetting: (key: string) => `/public/site-settings/${key}`,
+  },
   chat: { base: "/chat" },
   /** Dynamic sidebar menus for the logged-in user (role + per-user ticks). */
   sidebarMenus: "/sidebar-menus",
@@ -95,5 +98,26 @@ export const endpoints = {
     markets: "/admin/markets",
     market: (id: string) => `/admin/markets/${id}`,
     marketStatus: (id: string) => `/admin/markets/${id}/status`,
+    /** Settings-dropdown CMS (landing hero/slider/category/customer). */
+    siteSetting: (key: string) => `/admin/site-settings/${key}`,
+    siteSettingHero: "/admin/site-settings/landing-hero",
+    siteSettingSlider: "/admin/site-settings/landing-slider",
+    siteSettingCategoryArch: "/admin/site-settings/landing-category-arch",
+    siteSettingCustomer: "/admin/site-settings/landing-customer",
+    siteSettingBusiness: "/admin/site-settings/landing-business",
+    siteSettingGrowth: "/admin/site-settings/landing-growth",
+    siteSettingCustomerBenefits: "/admin/site-settings/landing-customer-benefits",
+    siteSettingCollections: "/admin/site-settings/landing-collections",
+    siteSettingShowcase: "/admin/site-settings/landing-showcase",
+    siteSettingTestimonials: "/admin/site-settings/landing-testimonials",
+    siteSettingShopProductsBanner: "/admin/site-settings/shop-products-banner",
+    siteSettingShopBusinessesBanner: "/admin/site-settings/shop-businesses-banner",
+    siteSettingShopMarketsBanner: "/admin/site-settings/shop-markets-banner",
+    siteSettingAboutPage: "/admin/site-settings/about-page",
+    siteSettingPackagesBanner: "/admin/site-settings/packages-banner",
+    siteSettingContactBanner: "/admin/site-settings/contact-banner",
+    siteSettingLogoContact: "/admin/site-settings/logo-contact",
+    siteSettingFooter: "/admin/site-settings/footer",
+    siteSettingUpload: "/admin/site-settings/upload",
   },
 } as const;

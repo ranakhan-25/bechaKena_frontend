@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { LandingSection, SectionHeading } from "@/components/landing/landing-section";
-import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useCollectionsContent } from "@/lib/config/landing-settings";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 /**
@@ -18,10 +18,10 @@ import { useLanguage } from "@/lib/i18n/language-context";
  */
 export function CollectionsSection() {
   const { language } = useLanguage();
-  const { collections } = landingContentByLanguage[language];
+  const { content: collections, backgroundColor } = useCollectionsContent(language);
 
   return (
-    <LandingSection id="collections" sectionKey="collections">
+    <LandingSection id="collections" sectionKey="collections" backgroundColor={backgroundColor}>
       <SectionHeading {...collections.heading} />
       <div className="mt-5 grid gap-4 sm:mt-5 sm:gap-5 md:grid-cols-2">
         {collections.items.map((item) => (

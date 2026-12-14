@@ -3,7 +3,7 @@
 import Image from "next/image";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
-import { landingContentByLanguage } from "@/components/landing/landing-content";
+import { useShowcaseContent } from "@/lib/config/landing-settings";
 import { sectionBackground } from "@/lib/config/section-theme";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
@@ -47,7 +47,7 @@ const imageClass =
 
 export function ShowcaseSection() {
   const { language } = useLanguage();
-  const { showcase } = landingContentByLanguage[language];
+  const { content: showcase, backgroundBlurPx } = useShowcaseContent(language);
 
   const centre = (
     <>
@@ -71,7 +71,8 @@ export function ShowcaseSection() {
           alt=""
           fill
           sizes="100vw"
-          className="scale-110 object-cover opacity-[0.8] blur-[10px]"
+          className="scale-110 object-cover opacity-[0.8]"
+          style={{ filter: `blur(${backgroundBlurPx}px)` }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/25 to-white/45" />
       </div>

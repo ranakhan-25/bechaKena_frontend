@@ -2,10 +2,8 @@
 
 import Image from "next/image";
 
-import {
-  aboutJourneyContentByLanguage,
-  type AboutJourneyRow,
-} from "@/components/about/about-journey-content";
+import type { AboutJourneyRow } from "@/components/about/about-journey-content";
+import { useAboutJourneyContent } from "@/lib/config/landing-settings";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
@@ -110,7 +108,7 @@ function JourneyRow({ row, index }: { row: AboutJourneyRow; index: number }) {
 
 export function AboutJourneySection() {
   const { language } = useLanguage();
-  const content = aboutJourneyContentByLanguage[language];
+  const content = useAboutJourneyContent(language);
 
   return (
     <section className="bg-gradient-to-b from-emerald-50/70 via-white to-amber-50/60 py-6 sm:py-10">
