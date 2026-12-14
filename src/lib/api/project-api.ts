@@ -544,91 +544,95 @@ export const subscriptionPlansService = {
 export const siteSettingsService = {
   publicGet: <T>(key: SiteSettingKey) =>
     api.get<SiteSettingResponse<T>>(endpoints.public.siteSetting(key)),
-  adminGet: <T>(key: SiteSettingKey) =>
-    api.get<SiteSettingResponse<T>>(endpoints.admin.siteSetting(key)),
-  saveHero: (input: LandingHeroSetting) =>
-    api.put<SiteSettingResponse<LandingHeroSetting>>(endpoints.admin.siteSettingHero, input),
-  saveSlider: (input: LandingSliderSetting) =>
-    api.put<SiteSettingResponse<LandingSliderSetting>>(endpoints.admin.siteSettingSlider, input),
-  saveCategoryArch: (input: LandingCategoryArchSetting) =>
+  adminGet: <T>(key: SiteSettingKey, audience = "guest") =>
+    api.get<SiteSettingResponse<T>>(
+      `${endpoints.admin.siteSetting(key)}?audience=${encodeURIComponent(audience)}`,
+    ),
+  saveHero: (input: LandingHeroSetting, audience = "guest") =>
+    api.put<SiteSettingResponse<LandingHeroSetting>>(`${endpoints.admin.siteSettingHero}?audience=${encodeURIComponent(audience)}`, input),
+  saveSlider: (input: LandingSliderSetting, audience = "guest") =>
+    api.put<SiteSettingResponse<LandingSliderSetting>>(`${endpoints.admin.siteSettingSlider}?audience=${encodeURIComponent(audience)}`, input),
+  saveCategoryArch: (input: LandingCategoryArchSetting, audience = "guest") =>
     api.put<SiteSettingResponse<LandingCategoryArchSetting>>(
-      endpoints.admin.siteSettingCategoryArch,
+      `${endpoints.admin.siteSettingCategoryArch}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveCustomer: (input: LandingCustomerSetting) =>
+  saveCustomer: (input: LandingCustomerSetting, audience = "guest") =>
     api.put<SiteSettingResponse<LandingCustomerSetting>>(
-      endpoints.admin.siteSettingCustomer,
+      `${endpoints.admin.siteSettingCustomer}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveBusiness: (input: LandingCustomerSetting) =>
+  saveBusiness: (input: LandingCustomerSetting, audience = "guest") =>
     api.put<SiteSettingResponse<LandingCustomerSetting>>(
-      endpoints.admin.siteSettingBusiness,
+      `${endpoints.admin.siteSettingBusiness}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveGrowth: (input: LandingCustomerSetting) =>
+  saveGrowth: (input: LandingCustomerSetting, audience = "guest") =>
     api.put<SiteSettingResponse<LandingCustomerSetting>>(
-      endpoints.admin.siteSettingGrowth,
+      `${endpoints.admin.siteSettingGrowth}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveCustomerBenefits: (input: LandingCustomerBenefitsSetting) =>
+  saveCustomerBenefits: (input: LandingCustomerBenefitsSetting, audience = "guest") =>
     api.put<SiteSettingResponse<LandingCustomerBenefitsSetting>>(
-      endpoints.admin.siteSettingCustomerBenefits,
+      `${endpoints.admin.siteSettingCustomerBenefits}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveCollections: (input: LandingCollectionsSetting) =>
+  saveCollections: (input: LandingCollectionsSetting, audience = "guest") =>
     api.put<SiteSettingResponse<LandingCollectionsSetting>>(
-      endpoints.admin.siteSettingCollections,
+      `${endpoints.admin.siteSettingCollections}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveShowcase: (input: LandingShowcaseSetting) =>
+  saveShowcase: (input: LandingShowcaseSetting, audience = "guest") =>
     api.put<SiteSettingResponse<LandingShowcaseSetting>>(
-      endpoints.admin.siteSettingShowcase,
+      `${endpoints.admin.siteSettingShowcase}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveTestimonials: (input: LandingTestimonialsSetting) =>
+  saveTestimonials: (input: LandingTestimonialsSetting, audience = "guest") =>
     api.put<SiteSettingResponse<LandingTestimonialsSetting>>(
-      endpoints.admin.siteSettingTestimonials,
+      `${endpoints.admin.siteSettingTestimonials}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveShopProductsBanner: (input: PageBannerSetting) =>
+  saveShopProductsBanner: (input: PageBannerSetting, audience = "guest") =>
     api.put<SiteSettingResponse<PageBannerSetting>>(
-      endpoints.admin.siteSettingShopProductsBanner,
+      `${endpoints.admin.siteSettingShopProductsBanner}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveShopBusinessesBanner: (input: PageBannerSetting) =>
+  saveShopBusinessesBanner: (input: PageBannerSetting, audience = "guest") =>
     api.put<SiteSettingResponse<PageBannerSetting>>(
-      endpoints.admin.siteSettingShopBusinessesBanner,
+      `${endpoints.admin.siteSettingShopBusinessesBanner}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveShopMarketsBanner: (input: PageBannerSetting) =>
+  saveShopMarketsBanner: (input: PageBannerSetting, audience = "guest") =>
     api.put<SiteSettingResponse<PageBannerSetting>>(
-      endpoints.admin.siteSettingShopMarketsBanner,
+      `${endpoints.admin.siteSettingShopMarketsBanner}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveAboutPage: (input: AboutPageSetting) =>
+  saveAboutPage: (input: AboutPageSetting, audience = "guest") =>
     api.put<SiteSettingResponse<AboutPageSetting>>(
-      endpoints.admin.siteSettingAboutPage,
+      `${endpoints.admin.siteSettingAboutPage}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  savePackagesBanner: (input: PageBannerSetting) =>
+  savePackagesBanner: (input: PageBannerSetting, audience = "guest") =>
     api.put<SiteSettingResponse<PageBannerSetting>>(
-      endpoints.admin.siteSettingPackagesBanner,
+      `${endpoints.admin.siteSettingPackagesBanner}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveContactBanner: (input: ContactBannerSetting) =>
+  saveContactBanner: (input: ContactBannerSetting, audience = "guest") =>
     api.put<SiteSettingResponse<ContactBannerSetting>>(
-      endpoints.admin.siteSettingContactBanner,
+      `${endpoints.admin.siteSettingContactBanner}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveLogoContact: (input: LogoContactSetting) =>
+  saveLogoContact: (input: LogoContactSetting, audience = "guest") =>
     api.put<SiteSettingResponse<LogoContactSetting>>(
-      endpoints.admin.siteSettingLogoContact,
+      `${endpoints.admin.siteSettingLogoContact}?audience=${encodeURIComponent(audience)}`,
       input,
     ),
-  saveFooter: (input: FooterSetting) =>
-    api.put<SiteSettingResponse<FooterSetting>>(endpoints.admin.siteSettingFooter, input),
-  reset: (key: SiteSettingKey) =>
-    api.delete<SiteSettingResponse<unknown>>(endpoints.admin.siteSetting(key)),
+  saveFooter: (input: FooterSetting, audience = "guest") =>
+    api.put<SiteSettingResponse<FooterSetting>>(`${endpoints.admin.siteSettingFooter}?audience=${encodeURIComponent(audience)}`, input),
+  reset: (key: SiteSettingKey, audience = "guest") =>
+    api.delete<SiteSettingResponse<unknown>>(
+      `${endpoints.admin.siteSetting(key)}?audience=${encodeURIComponent(audience)}`,
+    ),
   uploadImage: (image: File) => {
     const form = new FormData();
     form.append("image", image);

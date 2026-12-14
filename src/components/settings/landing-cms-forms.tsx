@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
 import {
   adminBlueButtonClass,
@@ -349,6 +349,27 @@ function SectionCard({ title, children }: { title: string; children: ReactNode }
 }
 
 /**
+ * Settings audience (user, 2026-12-14): admin sets every item
+ * separately for guest (not logged in) / customer / business /
+ * employee (+ dynamic roles). Presentation only — data unchanged.
+ */
+export interface SettingsAudience {
+  key: string;
+  labelBn: string;
+  labelEn: string;
+}
+export const GUEST_AUDIENCE: SettingsAudience = {
+  key: "guest",
+  labelBn: "অতিথি (লগইন ছাড়া)",
+  labelEn: "Guest (not logged in)",
+};
+const SettingsAudienceContext = createContext<SettingsAudience>(GUEST_AUDIENCE);
+export const SettingsAudienceProvider = SettingsAudienceContext.Provider;
+function useSettingsAudience(): SettingsAudience {
+  return useContext(SettingsAudienceContext);
+}
+
+/**
  * Shared Settings-item shell: loads the saved value (or built-in
  * defaults), renders the item form, Save (mobile full-width,
  * desktop right) + Reset-to-default, centre modal result.
@@ -362,18 +383,20 @@ function SettingShell<T>({
 }: {
   settingKey: SiteSettingKey;
   defaults: () => T;
-  save: (value: T) => Promise<unknown>;
+  save: (value: T, audience: string) => Promise<unknown>;
   validate: (value: T) => string | null;
   children: (value: T, setValue: (value: T) => void, onError: (e: unknown) => void) => ReactNode;
 }) {
   const labels = useLabels();
+  const { language } = useLanguage();
+  const audience = useSettingsAudience();
   const queryClient = useQueryClient();
   const { ask, showSuccess, showError, modals } = useAdminConfirm();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const query = useQuery({
-    queryKey: ["admin-site-setting", settingKey],
-    queryFn: () => siteSettingsService.adminGet<T>(settingKey),
+    queryKey: ["admin-site-setting", settingKey, audience.key],
+    queryFn: () => siteSettingsService.adminGet<T>(settingKey, audience.key),
     retry: false,
     staleTime: 30_000,
   });
@@ -391,7 +414,7 @@ function SettingShell<T>({
     if (problem) return;
     setSaving(true);
     try {
-      await save(value);
+      await save(value, audience.key);
       showSuccess(labels.saved);
       await invalidate();
     } catch (saveError) {
@@ -405,8 +428,35 @@ function SettingShell<T>({
     return <p className="py-10 text-center text-sm text-stone-500">{labels.loading}</p>;
   }
 
+  const copyFromGuest = async () => {
+    try {
+      const guest = await siteSettingsService.adminGet<T>(settingKey, "guest");
+      setDraft(guest.value ?? defaults());
+    } catch (copyError) {
+      showError(copyError);
+    }
+  };
+
   return (
     <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-900/10 bg-gradient-to-r from-emerald-50 via-white to-amber-50 px-3 py-2">
+        <p className="text-xs font-bold text-emerald-950 sm:text-sm">
+          {language === "bn" ? "কার জন্য বদলাচ্ছেন: " : "Editing for: "}
+          {language === "bn" ? audience.labelBn : audience.labelEn}
+          {query.data && query.data.exactValue == null && audience.key !== "guest" ? (
+            <span className="ml-2 font-medium text-amber-700">
+              {language === "bn"
+                ? "(এখন অতিথি version দেখাচ্ছে — সেভ করলে এই role-এর আলাদা version হবে)"
+                : "(showing guest version — saving creates this role's own version)"}
+            </span>
+          ) : null}
+        </p>
+        {audience.key !== "guest" ? (
+          <button type="button" className={smallButtonClass} onClick={() => void copyFromGuest()}>
+            {language === "bn" ? "অতিথি version কপি করুন" : "Copy guest version"}
+          </button>
+        ) : null}
+      </div>
       {children(value, setDraft, showError)}
       {error ? (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
@@ -420,7 +470,7 @@ function SettingShell<T>({
           onClick={() =>
             ask({
               message: labels.resetConfirm,
-              action: () => siteSettingsService.reset(settingKey),
+              action: () => siteSettingsService.reset(settingKey, audience.key),
               successMessage: labels.resetDone,
               onDone: async () => {
                 setDraft(defaults());
@@ -517,7 +567,7 @@ export function HeroSettingForm() {
     <SettingShell<LandingHeroSetting>
       settingKey="landingHero"
       defaults={defaultHeroSetting}
-      save={(value) => siteSettingsService.saveHero(value)}
+      save={(value, audience) => siteSettingsService.saveHero(value, audience)}
       validate={(value) => {
         const copies = [value.bn, value.en];
         const texts = copies.flatMap((copy) => [
@@ -582,7 +632,7 @@ export function SliderSettingForm() {
     <SettingShell<LandingSliderSetting>
       settingKey="landingSlider"
       defaults={defaultSliderSetting}
-      save={(value) => siteSettingsService.saveSlider(value)}
+      save={(value, audience) => siteSettingsService.saveSlider(value, audience)}
       validate={(value) =>
         allFilled([value.ariaLabelBn, value.ariaLabelEn]) &&
         value.images.length > 0 &&
@@ -626,7 +676,7 @@ export function CategoryArchSettingForm() {
     <SettingShell<LandingCategoryArchSetting>
       settingKey="landingCategoryArch"
       defaults={defaultCategoryArchSetting}
-      save={(value) => siteSettingsService.saveCategoryArch(value)}
+      save={(value, audience) => siteSettingsService.saveCategoryArch(value, audience)}
       validate={(value) => {
         if (!value.items.length) return labels.required;
         for (const item of value.items) {
@@ -765,7 +815,7 @@ function AudienceSettingForm({
 }: {
   settingKey: SiteSettingKey;
   defaults: () => LandingCustomerSetting;
-  save: (value: LandingCustomerSetting) => Promise<unknown>;
+  save: (value: LandingCustomerSetting, audience: string) => Promise<unknown>;
 }) {
   const labels = useLabels();
   return (
@@ -882,7 +932,7 @@ export function CustomerSettingForm() {
     <AudienceSettingForm
       settingKey="landingCustomer"
       defaults={defaultCustomerSetting}
-      save={(value) => siteSettingsService.saveCustomer(value)}
+      save={(value, audience) => siteSettingsService.saveCustomer(value, audience)}
     />
   );
 }
@@ -892,7 +942,7 @@ export function BusinessSettingForm() {
     <AudienceSettingForm
       settingKey="landingBusiness"
       defaults={defaultBusinessSetting}
-      save={(value) => siteSettingsService.saveBusiness(value)}
+      save={(value, audience) => siteSettingsService.saveBusiness(value, audience)}
     />
   );
 }
@@ -902,7 +952,7 @@ export function GrowthSettingForm() {
     <AudienceSettingForm
       settingKey="landingGrowth"
       defaults={defaultGrowthSetting}
-      save={(value) => siteSettingsService.saveGrowth(value)}
+      save={(value, audience) => siteSettingsService.saveGrowth(value, audience)}
     />
   );
 }
@@ -915,7 +965,7 @@ export function CustomerBenefitsSettingForm() {
     <SettingShell<LandingCustomerBenefitsSetting>
       settingKey="landingCustomerBenefits"
       defaults={defaultCustomerBenefitsSetting}
-      save={(value) => siteSettingsService.saveCustomerBenefits(value)}
+      save={(value, audience) => siteSettingsService.saveCustomerBenefits(value, audience)}
       validate={(value) => {
         if (luminance(value.backgroundColor) < 0.55) return labels.lightOnly;
         if (!value.images.length || !value.images.every((image) => SRC_OK.test(image.src)))
@@ -991,7 +1041,7 @@ export function CollectionsSettingForm() {
     <SettingShell<LandingCollectionsSetting>
       settingKey="landingCollections"
       defaults={defaultCollectionsSetting}
-      save={(value) => siteSettingsService.saveCollections(value)}
+      save={(value, audience) => siteSettingsService.saveCollections(value, audience)}
       validate={(value) => {
         if (luminance(value.backgroundColor) < 0.55) return labels.lightOnly;
         if (!allFilled([value.bn.title, value.bn.description, value.en.title, value.en.description]))
@@ -1082,7 +1132,7 @@ export function ShowcaseSettingForm() {
     <SettingShell<LandingShowcaseSetting>
       settingKey="landingShowcase"
       defaults={defaultShowcaseSetting}
-      save={(value) => siteSettingsService.saveShowcase(value)}
+      save={(value, audience) => siteSettingsService.saveShowcase(value, audience)}
       validate={(value) => {
         if (!allFilled([value.bn.title, value.bn.hashtag, value.en.title, value.en.hashtag]))
           return labels.required;
@@ -1205,7 +1255,7 @@ export function TestimonialsSettingForm() {
     <SettingShell<LandingTestimonialsSetting>
       settingKey="landingTestimonials"
       defaults={defaultTestimonialsSetting}
-      save={(value) => siteSettingsService.saveTestimonials(value)}
+      save={(value, audience) => siteSettingsService.saveTestimonials(value, audience)}
       validate={(value) => {
         if (luminance(value.backgroundColor) < 0.55) return labels.lightOnly;
         for (const copy of [value.bn, value.en]) {
@@ -1315,7 +1365,7 @@ function PageBannerSettingForm({
     | "shopMarketsBanner"
     | "packagesBanner";
   defaults: () => PageBannerSetting;
-  save: (value: PageBannerSetting) => Promise<unknown>;
+  save: (value: PageBannerSetting, audience: string) => Promise<unknown>;
   showButton?: boolean;
 }) {
   const labels = useLabels();
@@ -1391,7 +1441,7 @@ export function ProductsBannerSettingForm() {
     <PageBannerSettingForm
       settingKey="shopProductsBanner"
       defaults={defaultProductsBannerSetting}
-      save={(value) => siteSettingsService.saveShopProductsBanner(value)}
+      save={(value, audience) => siteSettingsService.saveShopProductsBanner(value, audience)}
     />
   );
 }
@@ -1401,7 +1451,7 @@ export function BusinessesBannerSettingForm() {
     <PageBannerSettingForm
       settingKey="shopBusinessesBanner"
       defaults={defaultBusinessesBannerSetting}
-      save={(value) => siteSettingsService.saveShopBusinessesBanner(value)}
+      save={(value, audience) => siteSettingsService.saveShopBusinessesBanner(value, audience)}
     />
   );
 }
@@ -1411,7 +1461,7 @@ export function MarketsBannerSettingForm() {
     <PageBannerSettingForm
       settingKey="shopMarketsBanner"
       defaults={defaultMarketsBannerSetting}
-      save={(value) => siteSettingsService.saveShopMarketsBanner(value)}
+      save={(value, audience) => siteSettingsService.saveShopMarketsBanner(value, audience)}
     />
   );
 }
@@ -1431,7 +1481,7 @@ export function AboutPageSettingForm() {
     <SettingShell<AboutPageSetting>
       settingKey="aboutPage"
       defaults={defaultAboutPageSetting}
-      save={(value) => siteSettingsService.saveAboutPage(value)}
+      save={(value, audience) => siteSettingsService.saveAboutPage(value, audience)}
       validate={(value) => {
         for (const copy of [value.bn, value.en]) {
           if (!allFilled([copy.eyebrow, copy.title, copy.subtitle])) return labels.required;
@@ -1583,7 +1633,7 @@ export function PackagesBannerSettingForm() {
     <PageBannerSettingForm
       settingKey="packagesBanner"
       defaults={defaultPackagesBannerSetting}
-      save={(value) => siteSettingsService.savePackagesBanner(value)}
+      save={(value, audience) => siteSettingsService.savePackagesBanner(value, audience)}
       showButton={false}
     />
   );
@@ -1597,7 +1647,7 @@ export function ContactBannerSettingForm() {
     <SettingShell<ContactBannerSetting>
       settingKey="contactBanner"
       defaults={defaultContactBannerSetting}
-      save={(value) => siteSettingsService.saveContactBanner(value)}
+      save={(value, audience) => siteSettingsService.saveContactBanner(value, audience)}
       validate={(value) => {
         if (!allFilled([value.bn.title, value.en.title])) return labels.required;
         if (!SRC_OK.test(value.image)) return labels.required;
@@ -1634,7 +1684,7 @@ export function LogoContactSettingForm() {
     <SettingShell<LogoContactSetting>
       settingKey="logoContact"
       defaults={defaultLogoContactSetting}
-      save={(value) => siteSettingsService.saveLogoContact(value)}
+      save={(value, audience) => siteSettingsService.saveLogoContact(value, audience)}
       validate={(value) => {
         if (!SRC_OK.test(value.navbarLogo)) return labels.required;
         if (!value.footerSameAsNavbar && value.footerLogo && !SRC_OK.test(value.footerLogo))
@@ -1716,7 +1766,7 @@ export function FooterSettingForm() {
     <SettingShell<FooterSetting>
       settingKey="footer"
       defaults={defaultFooterSetting}
-      save={(value) => siteSettingsService.saveFooter(value)}
+      save={(value, audience) => siteSettingsService.saveFooter(value, audience)}
       validate={(value) => {
         if (luminance(value.backgroundColor) < 0.55) return labels.lightOnly;
         if (value.backgroundType === "image" && !SRC_OK.test(value.backgroundImage))

@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@/lib/auth/auth-context";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -189,8 +190,12 @@ export function defaultBusinessSetting(): LandingCustomerSetting {
 
 /** Public saved setting for a landing section (null = defaults). */
 export function useLandingSetting<T>(key: SiteSettingKey): T | null {
+  // Audience is resolved server-side from the session role
+  // (guest/customer/business/employee); keying by role refetches
+  // the right variant after login/logout/role switch.
+  const { user } = useAuth();
   const query = useQuery({
-    queryKey: ["site-setting", key],
+    queryKey: ["site-setting", key, user?.role ?? "guest"],
     queryFn: () => siteSettingsService.publicGet<T>(key),
     retry: false,
     staleTime: 60_000,

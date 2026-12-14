@@ -1,11 +1,15 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useState, type ComponentType } from "react";
 
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import {
   AboutPageSettingForm,
+  GUEST_AUDIENCE,
+  SettingsAudienceProvider,
+  type SettingsAudience,
   BusinessSettingForm,
   BusinessesBannerSettingForm,
   CategoryArchSettingForm,
@@ -24,6 +28,7 @@ import {
   SliderSettingForm,
   TestimonialsSettingForm,
 } from "@/components/settings/landing-cms-forms";
+import { publicRolesService } from "@/lib/api/project-api";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
@@ -181,6 +186,25 @@ export function SettingsPageContent() {
     user?.role === "ADMIN" || (user?.permissions ?? []).includes("settings.update");
   const items = SETTINGS_ITEMS.filter((item) => !item.adminOnly || canManageSite);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [audienceKey, setAudienceKey] = useState("guest");
+  const rolesQuery = useQuery({
+    queryKey: ["public-roles"],
+    queryFn: publicRolesService.list,
+    retry: false,
+    staleTime: 60_000,
+    enabled: canManageSite,
+  });
+  const builtInAudiences: SettingsAudience[] = [
+    GUEST_AUDIENCE,
+    { key: "customer", labelBn: "ক্রেতা", labelEn: "Customer" },
+    { key: "business", labelBn: "ব্যবসায়ী", labelEn: "Business" },
+    { key: "employee", labelBn: "কর্মচারী", labelEn: "Employee" },
+  ];
+  const dynamicAudiences: SettingsAudience[] = (rolesQuery.data?.items ?? [])
+    .filter((role) => !role.isBuiltIn)
+    .map((role) => ({ key: role.key, labelBn: role.nameBn, labelEn: role.nameEn }));
+  const audiences = [...builtInAudiences, ...dynamicAudiences];
+  const audience = audiences.find((item) => item.key === audienceKey) ?? GUEST_AUDIENCE;
   const selected =
     items.find((item) => item.key === selectedKey) ??
     items.find((item) => item.key === "landingHero") ??
@@ -192,6 +216,31 @@ export function SettingsPageContent() {
       <AuthGuard>
         <div className={cn(landingContainerClass, "max-w-4xl py-6 sm:py-10")}>
           <h1 className="bk-title text-2xl font-extrabold sm:text-3xl">{t.settingsPage.title}</h1>
+          {canManageSite ? (
+            <div className="mt-4 sm:mt-6">
+              <span className="text-xs font-bold uppercase tracking-wide text-emerald-800 sm:text-sm">
+                {language === "bn" ? "কার জন্য সেটিংস?" : "Settings for whom?"}
+              </span>
+              <div className="mt-1.5 flex flex-wrap gap-1.5" role="tablist">
+                {audiences.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={audience.key === item.key}
+                    onClick={() => setAudienceKey(item.key)}
+                    className={
+                      audience.key === item.key
+                        ? "min-h-11 rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm sm:text-sm"
+                        : "min-h-11 rounded-lg border border-emerald-900/15 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 transition hover:bg-emerald-50 sm:text-sm"
+                    }
+                  >
+                    {language === "bn" ? item.labelBn : item.labelEn}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <label className="mt-4 block space-y-1.5 sm:mt-6">
             <span className="text-xs font-bold uppercase tracking-wide text-emerald-800 sm:text-sm">
               {language === "bn" ? "কোন সেটিংস বদলাবেন?" : "Which settings to change?"}
@@ -211,7 +260,9 @@ export function SettingsPageContent() {
 
           <div className="mt-4 sm:mt-6">
             {SelectedForm ? (
-              <SelectedForm key={selected.key} />
+              <SettingsAudienceProvider value={audience}>
+              <SelectedForm key={`${selected.key}:${audience.key}`} />
+            </SettingsAudienceProvider>
             ) : (
               <div className="rounded-lg border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-6 py-14 text-center">
                 <p className="text-lg font-semibold text-stone-800">{t.settingsPage.comingSoon}</p>

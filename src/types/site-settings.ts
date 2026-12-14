@@ -29,7 +29,12 @@ export type SiteSettingKey =
 
 export interface SiteSettingResponse<T> {
   key: SiteSettingKey;
+  /** guest | customer | business | employee | dynamic role key. */
+  audience: string;
+  /** Resolved value: role variant -> guest variant -> null. */
   value: T | null;
+  /** Saved value for this audience only (null = not set yet). */
+  exactValue: T | null;
   updatedAt: string | null;
 }
 
