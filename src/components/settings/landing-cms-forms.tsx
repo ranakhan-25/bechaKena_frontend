@@ -1721,6 +1721,7 @@ export function FooterSettingForm() {
         if (luminance(value.backgroundColor) < 0.55) return labels.lightOnly;
         if (value.backgroundType === "image" && !SRC_OK.test(value.backgroundImage))
           return labels.required;
+        if (value.bottomImage && !SRC_OK.test(value.bottomImage)) return labels.required;
         for (const copy of [value.bn, value.en]) {
           if (!allFilled([copy.description, copy.quickLinksTitle, copy.dashboardTitle, copy.note]))
             return labels.required;
@@ -1843,6 +1844,27 @@ export function FooterSettingForm() {
             <button type="button" className={smallButtonClass} onClick={() => setValue({ ...value, dashboardLinks: [...value.dashboardLinks, { labelBn: "", labelEn: "", href: "/dashboard" }] })}>
               {labels.add}
             </button>
+          </SectionCard>
+          <SectionCard title={language === "bn" ? "ফুটারের নিচের ছবি" : "Footer bottom image"}>
+            <ImageField
+              label={language === "bn" ? "ফুটারের নিচের ছবি" : "Footer bottom image"}
+              src={value.bottomImage}
+              onError={onError}
+              onChange={(src) => setValue({ ...value, bottomImage: src })}
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField label={labels.altBn} value={value.bottomImageAltBn} onChange={(v) => setValue({ ...value, bottomImageAltBn: v })} />
+              <TextField label={labels.altEn} value={value.bottomImageAltEn} onChange={(v) => setValue({ ...value, bottomImageAltEn: v })} />
+            </div>
+            <label className="flex items-center gap-2 text-xs font-semibold text-stone-700 sm:text-sm">
+              <input
+                type="checkbox"
+                checked={value.showBottomImage}
+                onChange={(event) => setValue({ ...value, showBottomImage: event.target.checked })}
+                className="accent-emerald-600"
+              />
+              {language === "bn" ? "ছবিটি দেখান" : "Show the image"}
+            </label>
           </SectionCard>
         </>
       )}

@@ -84,10 +84,40 @@ export function SiteHeader() {
           "flex h-14 items-center justify-between gap-4 lg:h-16",
         )}
       >
+        {/* Mobile (user, 2026-12-14): NO logo in the top bar — only a
+            small profile icon; bell + hamburger stay on the right.
+            Desktop keeps the image logo. */}
+        <div className="flex items-center lg:hidden">
+          {user ? (
+            <ProfileMenu user={user} align="left" />
+          ) : (
+            <Link
+              href={auth.login.href}
+              onClick={closeMenu}
+              aria-label={auth.login.label}
+              className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-6 w-6"
+                fill="none"
+                stroke="url(#bk-mobile-profile-gradient)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <GradientDefs id="bk-mobile-profile-gradient" />
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+              </svg>
+            </Link>
+          )}
+        </div>
         <Link
           href={routes.home}
           onClick={closeMenu}
-          className="flex items-center gap-2.5"
+          className="hidden items-center gap-2.5 lg:flex"
           aria-label={`${brand} — ${t.common.home}`}
         >
           <Image

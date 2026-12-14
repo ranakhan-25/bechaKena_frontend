@@ -728,7 +728,7 @@ export function defaultFooterSetting(): FooterSetting {
   });
   return {
     backgroundType: "colour",
-    backgroundColor: "#ffffff",
+    backgroundColor: "#ecfdf5",
     backgroundImage: "",
     backgroundBlurPx: 0,
     bn: copy(bn),
@@ -738,6 +738,12 @@ export function defaultFooterSetting(): FooterSetting {
       labelEn: en.footer.dashboardLinks[index]?.label ?? link.label,
       href: link.href,
     })),
+    // Payment strip the user sent (2026-12-14); it was not in the
+    // repo public/ yet, so the exact image he sent lives here.
+    bottomImage: "/footer-payment.svg",
+    bottomImageAltBn: "পেমেন্ট মাধ্যম",
+    bottomImageAltEn: "Payment methods",
+    showBottomImage: true,
   };
 }
 
@@ -747,7 +753,7 @@ export function useFooterContent(language: Language): {
 } {
   const saved = useLandingSetting<FooterSetting>("footer");
   const base = landingContentByLanguage[language].footer;
-  if (!saved) return { footer: base };
+  if (!saved) return { footer: base, background: defaultFooterSetting() };
   return {
     background: saved,
     footer: {

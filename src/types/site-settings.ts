@@ -255,4 +255,8 @@ export interface FooterSetting {
   };
   en: FooterSetting["bn"];
   dashboardLinks: Array<{ labelBn: string; labelEn: string; href: string }>;
+  bottomImage: string;
+  bottomImageAltBn: string;
+  bottomImageAltEn: string;
+  showBottomImage: boolean;
 }

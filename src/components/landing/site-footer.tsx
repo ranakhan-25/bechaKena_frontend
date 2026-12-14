@@ -133,6 +133,18 @@ export function SiteFooter() {
           {footer.note}
         </div>
       </div>
+      {background?.showBottomImage && background.bottomImage ? (
+        <div className={cn(landingContainerClass, "relative z-10 pb-5 sm:pb-6")}>
+          <Image
+            src={background.bottomImage}
+            alt={language === "bn" ? background.bottomImageAltBn : background.bottomImageAltEn}
+            width={1280}
+            height={220}
+            unoptimized={background.bottomImage.endsWith(".svg")}
+            className="h-auto w-full rounded-lg object-cover"
+          />
+        </div>
+      ) : null}
     </footer>
   );
 }

@@ -79,7 +79,15 @@ function Avatar({
     </span>
   );
 }
-export function ProfileMenu({ user, className }: { user: SessionUser; className?: string }) {
+export function ProfileMenu({
+  user,
+  className,
+  align = "right",
+}: {
+  user: SessionUser;
+  className?: string;
+  align?: "left" | "right";
+}) {
   const { logoutToLogin } = useAuth();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -140,7 +148,8 @@ export function ProfileMenu({ user, className }: { user: SessionUser; className?
         aria-hidden={!open}
         inert={!open}
         className={cn(
-          "absolute right-0 z-50 mt-2 w-60 origin-top-right overflow-hidden rounded-lg border border-emerald-900/10 bg-white shadow-xl shadow-emerald-900/10 transition-[transform,opacity,visibility]",
+          "absolute z-50 mt-2 w-60 overflow-hidden rounded-lg border border-emerald-900/10 bg-white shadow-xl shadow-emerald-900/10 transition-[transform,opacity,visibility]",
+          align === "left" ? "left-0 origin-top-left" : "right-0 origin-top-right",
           menuMotionClass,
           open
             ? "visible translate-y-0 scale-100 opacity-100"
