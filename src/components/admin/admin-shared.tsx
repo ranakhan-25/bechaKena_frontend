@@ -209,10 +209,10 @@ export const adminHeaderPanelClass =
   "relative overflow-hidden rounded-lg border border-emerald-900/10 bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 p-3 shadow-sm sm:p-4 before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-gradient-to-b before:from-emerald-600 before:via-teal-500 before:to-amber-500";
 
 export const adminGreenButtonClass =
-  "inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
+  "inline-flex max-w-full items-center justify-center gap-1 whitespace-normal rounded-lg bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 px-3.5 py-2 text-center text-xs font-semibold leading-snug text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
 
 export const adminBlueButtonClass =
-  "inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-to-r from-blue-700 via-sky-600 to-teal-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
+  "inline-flex max-w-full items-center justify-center gap-1 whitespace-normal rounded-lg bg-gradient-to-r from-blue-700 via-sky-600 to-teal-600 px-3.5 py-2 text-center text-xs font-semibold leading-snug text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
 
 /** Soft coloured square holding a gradient icon (header panels/rows). */
 export function AdminIconSquare({
@@ -657,18 +657,35 @@ export function AdminHeaderPanel({
   action?: ReactNode;
 }) {
   return (
-    <div className={cn(adminHeaderPanelClass, "flex flex-wrap items-center gap-3 pl-5 sm:pl-6")}>
-      {icon}
-      <div className="min-w-0 flex-1">
-        <h2 className="truncate text-base font-bold text-stone-900 sm:text-xl">{title}</h2>
-        {subtitle ? (
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">{subtitle}</p>
-        ) : null}
+    <div
+      className={cn(
+        adminHeaderPanelClass,
+        "flex flex-col gap-3 pl-5 sm:flex-row sm:items-center sm:pl-6",
+      )}
+    >
+      <div className="flex w-full min-w-0 items-start gap-3 sm:flex-1 sm:items-center">
+        {icon}
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words text-base font-bold leading-snug text-stone-900 sm:text-xl">
+            {title}
+          </h2>
+          {subtitle ? (
+            <p className="mt-0.5 break-words text-xs leading-relaxed text-stone-600 sm:text-sm">
+              {subtitle}
+            </p>
+          ) : null}
+        </div>
       </div>
       {/* Add/Create actions sit ONLY on the right of the title/
-          subtitle header row on desktop (user rule, 2026-12-14);
-          on mobile they wrap below without squeezing the title. */}
-      {action ? <div className="ml-auto shrink-0">{action}</div> : null}
+          subtitle header row on desktop (user rule, 2026-12-14).
+          On mobile the title block takes the full width first and
+          the action sits below it, so the subtitle never gets
+          squeezed into a narrow column beside the button. */}
+      {action ? (
+        <div className="w-full shrink-0 sm:ml-auto sm:w-auto [&>a]:w-full [&>button]:w-full sm:[&>a]:w-auto sm:[&>button]:w-auto">
+          {action}
+        </div>
+      ) : null}
     </div>
   );
 }

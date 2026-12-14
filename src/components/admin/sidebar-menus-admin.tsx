@@ -296,18 +296,20 @@ export function SidebarMenusAdmin() {
       {/* Title/subtitle left, actions grouped ONLY on the right of
           the header row on desktop (user rule, 2026-12-14), with
           the primary + New Menu button rightmost/most prominent. */}
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-base font-bold text-stone-900 sm:text-lg">{a.sidebarMenusTitle}</h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start">
+        <div className="w-full min-w-0 md:flex-1">
+          <h2 className="break-words text-base font-bold leading-snug text-stone-900 sm:text-lg">
+            {a.sidebarMenusTitle}
+          </h2>
+          <p className="mt-0.5 break-words text-xs leading-relaxed text-stone-600 sm:text-sm">
             {a.sidebarMenusHint}
           </p>
         </div>
-        <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 md:ml-auto md:w-auto md:shrink-0 md:justify-end">
           <button
             type="button"
             onClick={() => void refresh()}
-            className="rounded-lg border border-emerald-900/15 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 shadow-sm transition hover:bg-emerald-50 sm:text-sm"
+            className="flex-1 whitespace-normal rounded-lg border border-emerald-900/15 bg-white px-3.5 py-2 text-center text-xs font-semibold leading-snug text-stone-800 shadow-sm transition hover:bg-emerald-50 sm:text-sm md:flex-none"
           >
             ↻ {m.refresh}
           </button>
@@ -315,14 +317,14 @@ export function SidebarMenusAdmin() {
             type="button"
             disabled={syncing}
             onClick={() => void sync()}
-            className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-900 shadow-sm transition hover:bg-blue-100 disabled:opacity-50 sm:text-sm"
+            className="flex-1 whitespace-normal rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-center text-xs font-semibold leading-snug text-blue-900 shadow-sm transition hover:bg-blue-100 disabled:opacity-50 sm:text-sm md:flex-none"
           >
             ⇄ {syncing ? t.common.loading : m.syncFromModules}
           </button>
           <button
             type="button"
             onClick={() => setEditingKey(null)}
-            className={adminGreenButtonClass}
+            className={`${adminGreenButtonClass} w-full md:w-auto`}
           >
             + {m.newMenuLinkGroup}
           </button>

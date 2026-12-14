@@ -404,18 +404,18 @@ export function AdminRolesPage() {
       </section>
 
       <section className="space-y-3">
-        <div className="flex flex-wrap items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <h2 className="text-base font-bold text-stone-900 sm:text-xl">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+          <div className="w-full min-w-0 sm:flex-1">
+            <h2 className="break-words text-base font-bold leading-snug text-stone-900 sm:text-xl">
               {t.adminList.permissionManagementTitle}
             </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
+            <p className="mt-0.5 break-words text-xs leading-relaxed text-stone-600 sm:text-sm">
               {t.adminList.permissionManagementSubtitle}
             </p>
           </div>
           <button
             type="button"
-            className={`${adminGreenButtonClass} ml-auto shrink-0`}
+            className={`${adminGreenButtonClass} w-full shrink-0 sm:ml-auto sm:w-auto`}
             onClick={() => setShowPermissionForm((value) => !value)}
           >
             + {a.addPermission}
