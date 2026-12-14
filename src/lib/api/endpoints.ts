@@ -19,7 +19,10 @@ export const endpoints = {
   users: { base: "/users" },
   shops: { base: "/shops" },
   /** Public all-businesses listing (navbar Shop dropdown). */
-  businesses: { base: "/businesses" },
+  businesses: {
+    base: "/businesses",
+    resubmit: (id: string) => `/businesses/${id}/resubmit`,
+  },
   markets: {
     base: "/markets",
     /** Market creation requests: ব্যবসায়ী requests, admin approves
@@ -34,7 +37,12 @@ export const endpoints = {
   ledger: { base: "/ledger" },
   creditors: { base: "/creditors" },
   payments: { base: "/payments" },
-  notifications: { base: "/notifications" },
+  notifications: {
+    base: "/notifications",
+    read: (id: string) => `/notifications/${id}/read`,
+    readAll: "/notifications/read-all",
+    item: (id: string) => `/notifications/${id}`,
+  },
   contact: "/contact",
   /** Employee join requests / owner approval (user rule, 2026-12-13). */
   employees: {
@@ -68,6 +76,12 @@ export const endpoints = {
     approveUser: (id: string) => `/admin/users/${id}/approve`,
     rejectUser: (id: string) => `/admin/users/${id}/reject`,
     restoreUser: (id: string) => `/admin/users/${id}/restore`,
+    notifyUser: (id: string) => `/admin/users/${id}/notify`,
+    complaints: "/admin/complaints",
+    complaint: (id: string) => `/admin/complaints/${id}`,
+    complaintRelated: (id: string) => `/admin/complaints/${id}/related`,
+    complaintStatus: (id: string) => `/admin/complaints/${id}/status`,
+    complaintMessage: (id: string) => `/admin/complaints/${id}/message`,
     roles: "/admin/roles",
     role: (key: string) => `/admin/roles/${key}`,
     permissions: "/admin/permissions",

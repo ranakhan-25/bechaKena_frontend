@@ -274,7 +274,7 @@ export interface AdminRoleList {
  * /businesses; pending/suspended/deleted stay hidden publicly and
  * the owner sees the status honestly in his own dashboard.
  */
-export type ManagedItemStatus = "active" | "approved" | "pending" | "suspended" | "deleted";
+export type ManagedItemStatus = "active" | "approved" | "pending" | "suspended" | "rejected" | "deleted";
 
 export type ManagedKind = "products" | "businesses" | "markets";
 

@@ -28,6 +28,7 @@ import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { useAdminRoles, useRoleLabel } from "@/components/admin/admin-management-roles";
 import { LocalizedKeyChips } from "@/components/admin/localized-key-chips";
 import { MarketRequests } from "@/components/admin/market-requests";
+import { SendNotificationModal } from "@/components/admin/send-notification-modal";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
 import { FormField } from "@/components/auth/form-field";
 import { CentreModal } from "@/components/ui/centre-modal";
@@ -82,6 +83,8 @@ function itemStatusLabel(
       return t.adminManage.statusPending;
     case "suspended":
       return t.adminManage.statusSuspended;
+    case "rejected":
+      return t.adminManage.statusRejected;
     case "deleted":
       return t.adminManage.statusDeleted;
   }
@@ -103,6 +106,7 @@ export function AdminUsers() {
   const [showCreate, setShowCreate] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editing, setEditing] = useState<AdminUser | null>(null);
+  const [notifyTarget, setNotifyTarget] = useState<AdminUser | null>(null);
   const rolesQuery = useAdminRoles();
 
   const query = useQuery({
@@ -156,6 +160,16 @@ export function AdminUsers() {
       <Link role="menuitem" href={routes.userPermissions(user.id)} className={adminMenuItemClass}>
         {a.permissionAction}
       </Link>
+      {user.status !== "deleted" ? (
+        <button
+          type="button"
+          role="menuitem"
+          className={adminMenuItemClass}
+          onClick={() => setNotifyTarget(user)}
+        >
+          {t.complaints.sendNotification}
+        </button>
+      ) : null}
       {user.status === "pending" || user.status === "rejected" ? (
         <button
           type="button"
@@ -465,6 +479,12 @@ export function AdminUsers() {
             await refresh();
           }}
           onError={showError}
+        />
+      ) : null}
+      {notifyTarget ? (
+        <SendNotificationModal
+          recipient={notifyTarget}
+          onClose={() => setNotifyTarget(null)}
         />
       ) : null}
       {modals}

@@ -135,6 +135,10 @@ export interface BusinessInfoInput {
 
 /** Business info as stored/returned on the session user. */
 export interface BusinessInfo extends BusinessInfoInput {
+  /** Business UUID (backend session). */
+  id?: string;
+  /** Approval status: pending | approved | rejected | suspended. */
+  status?: string;
   /** Business photo URL if given at registration, else null/absent. */
   imageUrl?: string | null;
   /** Business video URL if given and stored, else null/absent. */

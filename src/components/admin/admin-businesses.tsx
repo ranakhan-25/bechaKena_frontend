@@ -67,6 +67,8 @@ function businessStatusLabel(
       return t.adminManage.statusPending;
     case "suspended":
       return t.adminManage.statusSuspended;
+    case "rejected":
+      return t.adminManage.statusRejected;
     case "deleted":
       return t.adminManage.statusDeleted;
   }
@@ -160,6 +162,23 @@ export function AdminBusinesses() {
           }
         >
           {a.approve}
+        </button>
+      ) : null}
+      {item.status === "pending" ? (
+        <button
+          type="button"
+          role="menuitem"
+          className={adminMenuDangerItemClass}
+          onClick={() =>
+            ask({
+              message: a.confirmStatus(item.name, a.statusRejected),
+              action: () => adminService.setManagedStatus("businesses", item.id, "rejected"),
+              successMessage: a.statusChanged,
+              onDone: refresh,
+            })
+          }
+        >
+          {a.reject}
         </button>
       ) : null}
       {item.status === "approved" || item.status === "active" ? (
@@ -284,6 +303,7 @@ export function AdminBusinesses() {
           <option value="pending">{a.statusPending}</option>
           <option value="approved">{a.statusApproved}</option>
           <option value="suspended">{a.statusSuspended}</option>
+          <option value="rejected">{a.statusRejected}</option>
           <option value="deleted">{a.statusDeleted}</option>
         </Select>
       </div>
@@ -509,6 +529,7 @@ function EditBusinessModal({
             <option value="pending">{a.statusPending}</option>
             <option value="approved">{a.statusApproved}</option>
             <option value="suspended">{a.statusSuspended}</option>
+            <option value="rejected">{a.statusRejected}</option>
             <option value="deleted">{a.statusDeleted}</option>
           </Select>
         </FormField>

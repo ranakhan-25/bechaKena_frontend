@@ -106,7 +106,9 @@ export function useAdminConfirm() {
       await confirm.action();
       const { successMessage, onDone } = confirm;
       setConfirm(null);
-      showSuccess(successMessage);
+      // Empty successMessage = caller shows its own result modal
+      // (e.g. per-channel complaint message results).
+      if (successMessage) showSuccess(successMessage);
       await onDone?.();
     } catch (error) {
       setConfirm(null);

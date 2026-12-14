@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { useAdminConfirm } from "@/components/admin/admin-shared";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { buttonClassName } from "@/components/ui/button";
+import { createService } from "@/lib/api/project-api";
 import { useAuth } from "@/lib/auth/auth-context";
 import { businessCategoryLabel } from "@/lib/config/business-categories";
 import { homeRouteForRole, settingsRouteForRole } from "@/lib/auth/session";
@@ -28,8 +30,9 @@ export function ProfilePageContent() {
 }
 
 function ProfileDetails() {
-  const { user } = useAuth();
+  const { user, refresh } = useAuth();
   const { language, t } = useLanguage();
+  const { ask, modals } = useAdminConfirm();
   if (!user) return null;
 
   const rows = [
@@ -52,6 +55,19 @@ function ProfileDetails() {
         { label: t.profilePage.ownerName, value: business.ownerName },
         { label: t.profilePage.businessPhone, value: business.phone },
         { label: t.profilePage.businessLocation, value: business.location },
+        ...(business.status
+          ? [{
+              label: t.profilePage.businessStatus,
+              value:
+                business.status === "approved"
+                  ? t.profilePage.businessApproved
+                  : business.status === "rejected"
+                    ? t.profilePage.businessRejected
+                    : business.status === "suspended"
+                      ? t.profilePage.businessSuspended
+                      : t.profilePage.businessPending,
+            }]
+          : []),
         ...(business.videoName && !business.videoUrl
           ? [{ label: t.profilePage.businessVideo, value: business.videoName }]
           : []),
@@ -150,6 +166,31 @@ function ProfileDetails() {
                     </div>
                   ))}
                 </dl>
+                {business.id && (business.status === "rejected" || business.status === "pending") ? (
+                  <div className="px-4 pb-4 sm:px-6">
+                    <button
+                      type="button"
+                      className={buttonClassName("primary", "px-4 py-2 text-sm font-semibold")}
+                      onClick={() =>
+                        ask({
+                          message: t.profilePage.resubmitBusiness,
+                          action: () =>
+                            createService.resubmitBusiness(business.id!, {
+                              name: business.name,
+                              category: business.category,
+                              ownerName: business.ownerName,
+                              phone: business.phone,
+                              location: business.location,
+                            }),
+                          successMessage: t.profilePage.resubmitted,
+                          onDone: refresh,
+                        })
+                      }
+                    >
+                      {t.profilePage.resubmitBusiness}
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -170,6 +211,7 @@ function ProfileDetails() {
           </div>
         </div>
       </div>
+      {modals}
     </main>
   );
 }

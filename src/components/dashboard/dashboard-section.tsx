@@ -5,6 +5,7 @@ import { useEffect } from "react";
 
 import { AdminBusinesses } from "@/components/admin/admin-businesses";
 import { AdminCategories } from "@/components/admin/admin-categories";
+import { AdminComplaints } from "@/components/admin/admin-complaints";
 import { AdminMarkets } from "@/components/admin/admin-markets";
 import { AdminManagedList, AdminUsers } from "@/components/admin/admin-management";
 import { AdminRolesPage } from "@/components/admin/admin-roles";
@@ -58,7 +59,7 @@ export function DashboardSection({ section }: { section: string }) {
     sectionKey === "sidebarMenus" ||
     sectionKey === "subscriptionPlans" ||
     (user.role === "ADMIN" &&
-      (sectionKey === "businesses" || sectionKey === "categories" || sectionKey === "markets"));
+      (sectionKey === "businesses" || sectionKey === "categories" || sectionKey === "markets" || sectionKey === "disputes"));
   return (
     <div>
       {ownHeader ? null : (
@@ -84,6 +85,8 @@ export function DashboardSection({ section }: { section: string }) {
         <AdminMarkets />
       ) : user.role === "ADMIN" && sectionKey === "categories" ? (
         <AdminCategories />
+      ) : user.role === "ADMIN" && sectionKey === "disputes" ? (
+        <AdminComplaints />
       ) : user.role === "ADMIN" && sectionKey === "users" ? (
         <AdminUsers />
       ) : user.role === "ADMIN" && sectionKey === "rolesPermissions" ? (

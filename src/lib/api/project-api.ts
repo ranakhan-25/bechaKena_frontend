@@ -14,6 +14,9 @@ import type {
 } from "@/types/public";
 import type { ContactMessageInput, ContactMessageResult } from "@/types/contact";
 import type {
+  Complaint, ComplaintList, ComplaintMessageResult,
+} from "@/types/complaint";
+import type {
   SubscriptionPlan,
   SubscriptionPlanInput,
   SubscriptionPlanList,
@@ -94,6 +97,17 @@ import type {
  */
 
 const READ_KEY = "bechakena.localNotifications.read.v1";
+const DELETED_KEY = "bechakena.localNotifications.deleted.v1";
+
+function deletedIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(DELETED_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
 function readIds(): string[] {
   try {
@@ -121,8 +135,9 @@ async function localList(): Promise<NotificationList> {
       const t = dictionaries[currentLanguage()].dashboards.employeeRequests;
       const read = new Set(readIds());
       const { items: requests } = await localAuth.listEmployeeJoinRequests();
+      const deleted = new Set(deletedIds());
       items = requests
-        .filter((request) => request.status === "pending")
+        .filter((request) => request.status === "pending" && !deleted.has(`employee-join-${request.id}`))
         .map((request) => ({
           id: `employee-join-${request.id}`,
           title: t.notificationTitle,
@@ -167,6 +182,52 @@ export const notificationsService = {
     }
     return { unreadCount: 0 };
   },
+  /** Delete own notification only (server checks recipient). */
+  deleteOne: async (id: string) => {
+    if (!isLocalAuthMode) {
+      return api.delete<{ unreadCount: number }>(endpoints.notifications.item(id));
+    }
+    try {
+      const deleted = new Set(deletedIds());
+      deleted.add(id);
+      window.localStorage.setItem(DELETED_KEY, JSON.stringify([...deleted]));
+    } catch { /* cosmetic in check mode */ }
+    const { unreadCount } = await localList();
+    return { unreadCount };
+  },
+  deleteAll: async () => {
+    if (!isLocalAuthMode) {
+      return api.delete<{ unreadCount: number }>(endpoints.notifications.base);
+    }
+    const { items } = await localList();
+    try {
+      const deleted = new Set(deletedIds());
+      items.forEach((item) => deleted.add(item.id));
+      window.localStorage.setItem(DELETED_KEY, JSON.stringify([...deleted]));
+    } catch { /* cosmetic in check mode */ }
+    return { unreadCount: 0 };
+  },
+};
+
+/**
+ * Admin অভিযোগ ও বিরোধ + admin→user notification (2026-12-14).
+ * Complaints are contact-form submissions; admin links the related
+ * user (against / in favour) and messages them in-site/email/SMS
+ * (honest not_configured when mail/SMS env is missing).
+ */
+export const complaintsService = {
+  list: () => api.get<ComplaintList>(endpoints.admin.complaints),
+  assignRelated: (id: string, relatedUserId: string | null, relation: "against" | "for") =>
+    api.patch<Complaint>(endpoints.admin.complaintRelated(id), { relatedUserId, relation }),
+  setStatus: (id: string, status: "new" | "read" | "resolved") =>
+    api.patch<Complaint>(endpoints.admin.complaintStatus(id), { status }),
+  messageUser: (
+    id: string,
+    input: { recipientUserId: string; channels: string[]; subject?: string; body: string },
+  ) => api.post<ComplaintMessageResult>(endpoints.admin.complaintMessage(id), input),
+  /** Admin sends a notification to any specific user account. */
+  notifyUser: (userId: string, input: { title: string; body: string; href?: string }) =>
+    api.post<{ sent: boolean }>(endpoints.admin.notifyUser(userId), input),
 };
 
 /**
@@ -284,6 +345,12 @@ export const createService = {
     form.append("businessImage", input.businessImage);
     if (input.businessVideo) form.append("businessVideo", input.businessVideo);
     return api.post<BusinessCreateResult>(endpoints.businesses.base, form);
+  },
+  /** Owner resubmits a pending/rejected business for approval. */
+  resubmitBusiness: (id: string, business: BusinessCreateInput["business"]) => {
+    const form = new FormData();
+    appendBusinessInfo(form, business);
+    return api.post<{ status: string }>(endpoints.businesses.resubmit(id), form);
   },
   /** মার্কেট request — PENDING until admin approves (never live directly). */
   requestMarket: (input: MarketRequestInput) => {
