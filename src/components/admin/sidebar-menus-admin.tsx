@@ -51,18 +51,20 @@ const TARGET_MODULES = [
 
 type TargetModule = (typeof TARGET_MODULES)[number]["value"];
 
+/** Each built-in role's own dashboard (Target Menu/Module). */
+const TARGET_MODULE_BY_ROLE: Record<string, TargetModule> = {
+  [ROLES.ADMIN]: "admin",
+  [ROLES.SHOPKEEPER]: "business",
+  [ROLES.CUSTOMER]: "customer",
+  [ROLES.EMPLOYEE]: "employee",
+};
+
 /** Which dashboard a seed menu key belongs to (default config). */
 const seedModuleByKey: Record<string, string> = (() => {
   const map: Record<string, string> = {};
-  const moduleByRole: Record<string, string> = {
-    [ROLES.ADMIN]: "admin",
-    [ROLES.SHOPKEEPER]: "business",
-    [ROLES.CUSTOMER]: "customer",
-    [ROLES.EMPLOYEE]: "employee",
-  };
   for (const [role, config] of Object.entries(dashboardConfigByRole)) {
     for (const menu of config.menus) {
-      if (!map[menu.key]) map[menu.key] = moduleByRole[role] ?? "all";
+      if (!map[menu.key]) map[menu.key] = TARGET_MODULE_BY_ROLE[role] ?? "all";
     }
   }
   return map;
@@ -182,6 +184,26 @@ export function SidebarMenusAdmin() {
   });
   const rolesQuery = useAdminRoles();
   const roles = useMemo(() => rolesQuery.data?.items ?? [], [rolesQuery.data]);
+  // Built-in roles stay selectable even when the roles API is
+  // unreachable, so their default menus can still be viewed
+  // (default tick fallback in visibleTree below).
+  const roleOptions = roles.length
+    ? roles.map((role) => role.key)
+    : [ROLES.ADMIN, ROLES.SHOPKEEPER, ROLES.CUSTOMER, ROLES.EMPLOYEE];
+
+  /**
+   * Role View and Target Menu/Module move together (user
+   * screenshot, 2026-12-14): picking ব্যবসায়ী while Target stayed
+   * অ্যাডমিন ড্যাশবোর্ড filtered every business menu out and the
+   * hierarchy falsely showed (0). Built-in role → its own
+   * dashboard; dynamic role → all dashboards.
+   */
+  const onRoleViewChange = (nextRole: string) => {
+    setRoleView(nextRole);
+    setTargetModule(
+      nextRole === "all" ? "all" : (TARGET_MODULE_BY_ROLE[nextRole] ?? "all"),
+    );
+  };
 
   const apiTree = useMemo(() => query.data?.items ?? [], [query.data]);
   const seedTree: SidebarMenu[] = useMemo(
@@ -212,14 +234,30 @@ export function SidebarMenusAdmin() {
   };
 
   const visibleTree = useMemo(() => {
-    const roleMenus =
-      roleView === "all" ? null : new Set(roles.find((role) => role.key === roleView)?.menus ?? []);
+    // Role ticks from the API; when the roles API is unreachable
+    // (role not in the list) fall back to the built-in default
+    // menus for that role, so the hierarchy never falsely shows
+    // (0) while defaults exist. A loaded role with an empty tick
+    // list is admin's real choice and is respected as-is.
+    const role = roles.find((item) => item.key === roleView);
+    const tickList =
+      roleView === "all"
+        ? null
+        : (role?.menus ??
+          dashboardConfigByRole[roleView as keyof typeof dashboardConfigByRole]?.menus.map(
+            (menu) => menu.key,
+          ) ??
+          []);
+    const roleMenus = tickList ? new Set(tickList) : null;
     const needle = search.trim().toLowerCase();
     const keep = (menu: SidebarMenu): SidebarMenu | null => {
       const children = (menu.children ?? [])
         .map(keep)
         .filter((child): child is SidebarMenu => child !== null);
-      const moduleMatch = targetModule === "all" || moduleOf(menu) === targetModule;
+      // "all"-target menus (dashboard, products, orders, settings)
+      // belong to every dashboard, so they match every target.
+      const moduleMatch =
+        targetModule === "all" || moduleOf(menu) === "all" || moduleOf(menu) === targetModule;
       const roleMatch = !roleMenus || roleMenus.has(menu.key) || children.length > 0;
       const searchMatch =
         !needle ||
@@ -227,11 +265,28 @@ export function SidebarMenusAdmin() {
           value.toLowerCase().includes(needle),
         ) ||
         children.length > 0;
-      if (!moduleMatch && children.length === 0) return null;
+      // A menu ticked for the viewed role always shows in that
+      // role's view, even when its target module is another
+      // dashboard (e.g. কর্মচারী shares বিক্রি/খরচ menus whose
+      // target is business) — otherwise defaults vanish again.
+      const tickedForRole = roleMenus?.has(menu.key) ?? false;
+      if (!moduleMatch && !tickedForRole && children.length === 0) return null;
       if (!roleMatch || !searchMatch) return null;
       return { ...menu, children };
     };
-    return tree.map(keep).filter((menu): menu is SidebarMenu => menu !== null);
+    const visible = tree.map(keep).filter((menu): menu is SidebarMenu => menu !== null);
+    // In a role view, show roots in that role's tick order (the
+    // default menu order admin sees in the sidebar), not the
+    // global catalogue order shared across roles.
+    if (tickList) {
+      const tickIndex = new Map(tickList.map((key, index) => [key, index]));
+      visible.sort(
+        (a, b) =>
+          (tickIndex.get(a.key) ?? Number.POSITIVE_INFINITY) -
+          (tickIndex.get(b.key) ?? Number.POSITIVE_INFINITY),
+      );
+    }
+    return visible;
   }, [tree, targetModule, roleView, roles, search]);
 
   const flatVisible = useMemo(() => {
@@ -357,14 +412,14 @@ export function SidebarMenusAdmin() {
             {m.roleView}
             <Select
               value={roleView}
-              onChange={(event) => setRoleView(event.target.value)}
+              onChange={(event) => onRoleViewChange(event.target.value)}
               aria-label={m.roleView}
               className="mt-1 py-2"
             >
               <option value="all">{m.allRoles}</option>
-              {roles.map((role) => (
-                <option key={role.key} value={role.key}>
-                  {roleLabel(role.key)}
+              {roleOptions.map((roleKey) => (
+                <option key={roleKey} value={roleKey}>
+                  {roleLabel(roleKey)}
                 </option>
               ))}
             </Select>
@@ -519,7 +574,7 @@ export function SidebarMenusAdmin() {
           key={editing?.key ?? `new-${targetModule}`}
           initial={editing}
           tree={tree}
-          roles={roles.map((role) => ({ key: role.key, label: roleLabel(role.key) }))}
+          roles={roleOptions.map((roleKey) => ({ key: roleKey, label: roleLabel(roleKey) }))}
           defaultTargetModule={targetModule === "all" ? "admin" : targetModule}
           targetLabel={targetLabel}
           nextOrder={tree.length + 1}
