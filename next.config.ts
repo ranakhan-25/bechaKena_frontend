@@ -46,6 +46,34 @@ function uploadRemotePatterns() {
   return patterns;
 }
 
+/**
+ * True when the configured backend itself lives on this machine /
+ * private network (the normal local setup: frontend :3000 +
+ * backend http://localhost:5000). Uploaded-image URLs then point
+ * at a private IP in EVERY mode — including a local production
+ * build (`pnpm build && pnpm start`) — so the optimizer must be
+ * allowed to fetch them or every admin-changed image breaks
+ * again outside `pnpm dev`. A public backend/CDN URL keeps the
+ * SSRF protection unless NEXT_IMAGE_ALLOW_LOCAL_IP=true.
+ */
+function apiHostIsLocal() {
+  try {
+    const { hostname } = new URL(
+      process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api/v1",
+    );
+    return (
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname === "::1" ||
+      /^10\./.test(hostname) ||
+      /^192\.168\./.test(hostname) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -59,11 +87,13 @@ const nextConfig: NextConfig = {
     // ("hostname resolved to private IP"), so EVERY admin-changed
     // image (logo, hero, slider, banners, footer, business/product
     // photos) rendered broken while built-in public images worked.
-    // Allow local IPs outside production (or when explicitly opted
-    // in for a same-host production backend); production with a
-    // public backend/CDN URL keeps the SSRF protection.
+    // Allow local IPs outside production, when the configured
+    // backend is itself local/private (local production build),
+    // or when explicitly opted in; production with a public
+    // backend/CDN URL keeps the SSRF protection.
     dangerouslyAllowLocalIP:
       process.env.NODE_ENV !== "production" ||
+      apiHostIsLocal() ||
       process.env.NEXT_IMAGE_ALLOW_LOCAL_IP === "true",
     // Admin may paste an SVG image link in any Settings image field;
     // the optimizer otherwise rejects it ("image type is not
