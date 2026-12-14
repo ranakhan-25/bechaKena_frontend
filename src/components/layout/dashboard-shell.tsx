@@ -10,7 +10,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { GradientDefs } from "@/components/ui/gradient-defs";
 import { menuMotionClass } from "@/components/ui/motion";
 import { useAuth } from "@/lib/auth/auth-context";
-import { dashboardConfigByRole } from "@/lib/config/dashboard-menus";
+import { useDynamicSidebarMenus } from "@/lib/config/sidebar-menus";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -33,7 +33,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeGradientId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const menus = user ? dashboardConfigByRole[user.role].menus : [];
+  const menus = useDynamicSidebarMenus(user);
   const drawerButtonRef = useRef<HTMLButtonElement>(null);
 
   // Escape closes the drawer and returns focus to its trigger button.

@@ -1,5 +1,6 @@
 "use client";
 
+import { MarketRequestsNotice } from "@/components/admin/market-requests";
 import { ChartCard } from "@/components/dashboard/chart-card";
 import { DashboardHero } from "@/components/dashboard/dashboard-hero";
 import { ProfileCard } from "@/components/dashboard/profile-card";
@@ -29,6 +30,7 @@ export function AdminDashboard({ user }: { user: SessionUser }) {
         title={t.dashboards.adminTitle}
         description={t.dashboards.adminDescription}
       />
+      <MarketRequestsNotice />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {config.cards.map((card) => (
           <StatCard key={card.key} card={card} />

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { AuthCard } from "@/components/auth/auth-shell";
@@ -9,7 +10,29 @@ import { LoginForm } from "@/components/auth/login-form";
 import { RegisterForm } from "@/components/auth/register-form";
 import { VerifyOtpForm } from "@/components/auth/verify-otp-form";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { publicRoleFromQuery, safeNextPath, authHref } from "@/lib/auth/return-path";
 import { routes } from "@/lib/constants/routes";
+
+/**
+ * Login <-> register footer link that carries the create-flow
+ * gate's ?role=&next= across, so switching pages never loses the
+ * return path back to the create form (user rule, 2026-12-14).
+ */
+function AuthSwitchLink({ page, label }: { page: "login" | "register"; label: string }) {
+  const searchParams = useSearchParams();
+  const role = publicRoleFromQuery(searchParams.get("role"));
+  const next = safeNextPath(searchParams.get("next"));
+  const href = role
+    ? authHref(page, role, next)
+    : page === "login"
+      ? routes.auth.login
+      : routes.auth.register;
+  return (
+    <Link href={href} className="font-semibold text-emerald-700 transition hover:text-emerald-900">
+      {label}
+    </Link>
+  );
+}
 
 /**
  * Bilingual auth page bodies. The route pages keep their (Bangla)
@@ -64,14 +87,17 @@ export function LoginPageContent() {
       title={t.authPages.loginTitle}
       description={t.authPages.loginDescription}
       footer={
-        <FooterLink
-          text={t.authPages.noAccount}
-          href={routes.auth.register}
-          label={t.common.registerAction}
-        />
+        <>
+          {t.authPages.noAccount}{" "}
+          <Suspense fallback={null}>
+            <AuthSwitchLink page="register" label={t.common.registerAction} />
+          </Suspense>
+        </>
       }
     >
-      <LoginForm />
+      <Suspense fallback={<p className="text-sm text-stone-600">{t.common.loading}</p>}>
+        <LoginForm />
+      </Suspense>
     </PageShell>
   );
 }
@@ -84,14 +110,17 @@ export function RegisterPageContent() {
       title={t.authPages.registerTitle}
       description={t.authPages.registerDescription}
       footer={
-        <FooterLink
-          text={t.authPages.haveAccount}
-          href={routes.auth.login}
-          label={t.common.loginAction}
-        />
+        <>
+          {t.authPages.haveAccount}{" "}
+          <Suspense fallback={null}>
+            <AuthSwitchLink page="login" label={t.common.loginAction} />
+          </Suspense>
+        </>
       }
     >
-      <RegisterForm />
+      <Suspense fallback={<p className="text-sm text-stone-600">{t.common.loading}</p>}>
+        <RegisterForm />
+      </Suspense>
     </PageShell>
   );
 }
@@ -110,7 +139,9 @@ export function AdminLoginPageContent() {
         />
       }
     >
-      <LoginForm variant="admin" />
+      <Suspense fallback={<p className="text-sm text-stone-600">{t.common.loading}</p>}>
+        <LoginForm variant="admin" />
+      </Suspense>
     </PageShell>
   );
 }
@@ -130,7 +161,9 @@ export function AdminRegisterPageContent() {
         />
       }
     >
-      <RegisterForm variant="admin" />
+      <Suspense fallback={<p className="text-sm text-stone-600">{t.common.loading}</p>}>
+        <RegisterForm variant="admin" />
+      </Suspense>
     </PageShell>
   );
 }

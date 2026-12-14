@@ -7,7 +7,9 @@ import {
   type PageBannerContent,
   type PageBannerKey,
 } from "@/components/banners/banner-content";
+import { CreateEntryButton } from "@/components/create/business-gate";
 import { landingContainerClass } from "@/components/landing/landing-section";
+import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -19,6 +21,10 @@ import { cn } from "@/lib/utils/cn";
  * banner. Copy/images come from banner-content.ts (admin CMS later).
  * Shared rules: rounded-lg, light/no black background, mobile-compact,
  * section spacing py-5 sm:py-8, readable text over images.
+ * Products/businesses/markets banners also carry the create entry
+ * button (user rule, 2026-12-14) redirecting to the create form;
+ * the login/ব্যবসায়ী-role gate + centre modal live in
+ * CreateEntryButton. Packages banner has no create button.
  */
 export function PageBanner({ page }: { page: PageBannerKey }) {
   const { language } = useLanguage();
@@ -36,13 +42,7 @@ export function PageBanner({ page }: { page: PageBannerKey }) {
   }
 }
 
-function BannerShell({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
+function BannerShell({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
     <section className={cn("py-5 sm:py-8", className)}>
       <div className={landingContainerClass}>{children}</div>
@@ -89,6 +89,7 @@ function ProductsBanner({ content }: { content: PageBannerContent }) {
       <div className="grid items-center gap-4 sm:gap-6 md:grid-cols-2">
         <div className="max-w-xl">
           <BannerTitle content={content} />
+          <CreateEntryButton kind="product" href={routes.productCreate} className="mt-3 sm:mt-4" />
         </div>
         <div className="relative mx-auto w-full max-w-md md:max-w-none">
           <div className="relative aspect-[4/3] overflow-hidden rounded-lg shadow-md">
@@ -102,13 +103,7 @@ function ProductsBanner({ content }: { content: PageBannerContent }) {
             />
           </div>
           <div className="absolute -bottom-4 -left-2 aspect-square w-28 overflow-hidden rounded-lg border-4 border-white shadow-lg sm:-left-4 sm:w-36">
-            <Image
-              src={small.src}
-              alt={small.alt}
-              fill
-              sizes="144px"
-              className="object-cover"
-            />
+            <Image src={small.src} alt={small.alt} fill sizes="144px" className="object-cover" />
           </div>
         </div>
       </div>
@@ -122,15 +117,8 @@ function BusinessesBanner({ content }: { content: PageBannerContent }) {
   return (
     <BannerShell>
       <div className="relative overflow-hidden rounded-lg shadow-md">
-        <div className="relative h-52 sm:h-72">
-          <Image
-            src={bg.src}
-            alt={bg.alt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
+        <div className="relative h-60 sm:h-72">
+          <Image src={bg.src} alt={bg.alt} fill priority sizes="100vw" className="object-cover" />
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-blue-950/70 via-blue-900/35 to-blue-100/20"
@@ -143,6 +131,11 @@ function BusinessesBanner({ content }: { content: PageBannerContent }) {
               <p className="mt-1.5 text-[15px] leading-[1.55] text-white sm:mt-2 sm:text-lg">
                 {content.subtitle}
               </p>
+              <CreateEntryButton
+                kind="business"
+                href={routes.businessCreate}
+                className="mt-3 sm:mt-4"
+              />
             </div>
           </div>
         </div>
@@ -158,6 +151,7 @@ function MarketsBanner({ content }: { content: PageBannerContent }) {
       <div className="grid items-center gap-4 sm:gap-6 md:grid-cols-2">
         <div className="max-w-xl">
           <BannerTitle content={content} />
+          <CreateEntryButton kind="market" href={routes.marketCreate} className="mt-3 sm:mt-4" />
         </div>
         <div className="mx-auto grid w-full max-w-md grid-cols-3 gap-2.5 sm:gap-3 md:max-w-none">
           {content.images.map((image, index) => (
@@ -172,7 +166,7 @@ function MarketsBanner({ content }: { content: PageBannerContent }) {
                 src={image.src}
                 alt={image.alt}
                 fill
-                  priority={index === 0}
+                priority={index === 0}
                 sizes="(max-width: 768px) 33vw, 17vw"
                 className="object-cover"
               />
@@ -201,7 +195,7 @@ function PackagesBanner({ content }: { content: PageBannerContent }) {
                 src={image.src}
                 alt={image.alt}
                 fill
-                  priority
+                priority
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
               />
@@ -215,4 +209,3 @@ function PackagesBanner({ content }: { content: PageBannerContent }) {
     </BannerShell>
   );
 }
-

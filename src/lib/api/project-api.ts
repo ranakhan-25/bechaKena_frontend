@@ -1,4 +1,4 @@
-import { api } from "@/lib/api/client";
+import { api, ApiError } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
 import { isLocalAuthMode } from "@/lib/config/env";
 import { localAuth } from "@/lib/auth/local-auth";
@@ -13,22 +13,61 @@ import type {
   PublicStats,
 } from "@/types/public";
 import type { ContactMessageInput, ContactMessageResult } from "@/types/contact";
+import type {
+  BusinessCreateInput,
+  BusinessCreateResult,
+  MarketRequest,
+  MarketRequestInput,
+  MarketRequestList,
+  ProductCreateInput,
+  ProductCreateResult,
+} from "@/types/create";
+import type {
+  AdminAssignInput,
+  AdminCategory,
+  AdminCategoryInput,
+  AdminCategoryList,
+  AdminCreateBusinessInput,
+  AdminCreateUserInput,
+  AdminManagedItem,
+  AdminMarketDetails,
+  AdminManagedList,
+  AdminPermission,
+  AdminPermissionInput,
+  AdminPermissionList,
+  AdminRole,
+  AdminRoleInput,
+  AdminRoleList,
+  AdminUpdateItemInput,
+  AdminUpdateUserInput,
+  AdminUser,
+  AdminUserList,
+  ManagedItemStatus,
+  SidebarMenu,
+  SidebarMenuInput,
+  SidebarMenuList,
+  ManagedKind,
+} from "@/types/admin";
 
 /**
  * THE project API file (user rule, 2026-12-13): every non-auth API
  * call lives here — notifications, public stats/search/listings,
- * contact, and future products/orders/ledger/etc. calls go here too.
- * Authentication calls live in src/lib/api/auth-api.ts.
- * Both use the one global client (src/lib/api/client.ts) and the
- * central paths in src/lib/api/endpoints.ts.
+ * contact, create flows (পণ্য/ব্যবসা/মার্কেট request), market request
+ * approval and admin full control. Authentication calls live in
+ * src/lib/api/auth-api.ts. Both use the one global client
+ * (src/lib/api/client.ts) and the central paths in
+ * src/lib/api/endpoints.ts.
  */
 
 /**
  * Global notifications service. In api mode the backend is the
- * source of truth. In the temporary local check mode the only real
- * notifications are employee join requests waiting in the logged-in
- * owner's dashboard (owner-approval gate, user rule 2026-12-13) —
- * derived from the actual local requests, never fake items.
+ * source of truth (it must notify admin when a market creation
+ * request arrives, href /dashboard/markets, and notify the
+ * requesting ব্যবসায়ী when admin decides — src/types/create.ts).
+ * In the temporary local check mode the only real notifications are
+ * employee join requests waiting in the logged-in owner's dashboard
+ * (owner-approval gate, user rule 2026-12-13) — derived from the
+ * actual local requests, never fake items.
  */
 
 const READ_KEY = "bechakena.localNotifications.read.v1";
@@ -78,14 +117,10 @@ async function localList(): Promise<NotificationList> {
 
 export const notificationsService = {
   list: () =>
-    isLocalAuthMode
-      ? localList()
-      : api.get<NotificationList>(endpoints.notifications.base),
+    isLocalAuthMode ? localList() : api.get<NotificationList>(endpoints.notifications.base),
   markRead: async (id: string) => {
     if (!isLocalAuthMode) {
-      return api.patch<{ unreadCount: number }>(
-        `${endpoints.notifications.base}/${id}/read`,
-      );
+      return api.patch<{ unreadCount: number }>(`${endpoints.notifications.base}/${id}/read`);
     }
     try {
       const read = new Set(readIds());
@@ -99,9 +134,7 @@ export const notificationsService = {
   },
   markAllRead: async () => {
     if (!isLocalAuthMode) {
-      return api.post<{ unreadCount: number }>(
-        `${endpoints.notifications.base}/read-all`,
-      );
+      return api.post<{ unreadCount: number }>(`${endpoints.notifications.base}/read-all`);
     }
     const { items } = await localList();
     try {
@@ -116,9 +149,12 @@ export const notificationsService = {
 /**
  * Public landing data service (hero stat cards, product search and
  * the navbar Shop dropdown listings: all products / all businesses /
- * markets). Backend not live yet -> requests fail and callers show
- * the honest empty state; once the API exists this wiring works
- * unchanged. See src/types/public.ts for the contract.
+ * markets). Public listings show PUBLIC information only (name,
+ * image, price, category, লোকেশন) — never private হিসাব/বাকি/
+ * পাওনাদার/profit/contact data, and only active/approved items
+ * (privacy rule, 2026-12-14). Backend not live yet -> requests fail
+ * and callers show the honest empty state; once the API exists this
+ * wiring works unchanged. See src/types/public.ts for the contract.
  */
 const firstPage = "?page=1&limit=20";
 
@@ -168,4 +204,257 @@ export const contactService = {
     }
     return result;
   },
+};
+
+/**
+ * Create-flow services (user rules, 2026-12-14): পণ্য / ব্যবসা
+ * creation and মার্কেট creation requests from the hero/banner
+ * buttons and the ব্যবসায়ী dashboard. Contracts: src/types/create.ts.
+ * The client NEVER sends an owner/business/seller id — the backend
+ * resolves it from the session and ownership-checks every call
+ * (own-data-only privacy rule). Until the endpoints exist these
+ * submit for real and the forms show the honest error centre modal;
+ * no fake success, no demo data.
+ */
+/**
+ * True when a call failed because the backend endpoint is not live
+ * yet (404 route missing / network unreachable), so the UI can show
+ * the honest "backend not ready" centre modal instead of a generic
+ * failure. Other errors keep the server's own message.
+ */
+export function isBackendNotReady(error: unknown): boolean {
+  return error instanceof ApiError && (error.status === 404 || error.status === 0);
+}
+
+/** Server message for a failed call, or undefined to use fallback copy. */
+export function serverErrorMessage(error: unknown): string | undefined {
+  if (error instanceof ApiError && error.status !== 0 && error.message) {
+    return error.message;
+  }
+  return undefined;
+}
+
+function appendBusinessInfo(form: FormData, input: BusinessCreateInput["business"]) {
+  form.append("businessName", input.name);
+  form.append("businessCategory", input.category);
+  form.append("ownerName", input.ownerName);
+  form.append("businessPhone", input.phone);
+  form.append("businessLocation", input.location);
+}
+
+export const createService = {
+  createProduct: (input: ProductCreateInput) => {
+    const form = new FormData();
+    form.append("name", input.name);
+    form.append("category", input.category);
+    form.append("description", input.description);
+    form.append("retailPrice", String(input.retailPrice));
+    form.append("wholesalePrice", String(input.wholesalePrice));
+    form.append("stockQuantity", String(input.stockQuantity));
+    form.append("variants", JSON.stringify(input.variants));
+    for (const image of input.images) form.append("images", image);
+    return api.post<ProductCreateResult>(endpoints.products.base, form);
+  },
+  createBusiness: (input: BusinessCreateInput) => {
+    const form = new FormData();
+    appendBusinessInfo(form, input.business);
+    form.append("businessImage", input.businessImage);
+    if (input.businessVideo) form.append("businessVideo", input.businessVideo);
+    return api.post<BusinessCreateResult>(endpoints.businesses.base, form);
+  },
+  /** মার্কেট request — PENDING until admin approves (never live directly). */
+  requestMarket: (input: MarketRequestInput) => {
+    const form = new FormData();
+    form.append("name", input.name);
+    form.append("location", input.location);
+    form.append("description", input.description);
+    form.append("contactPhone", input.contactPhone);
+    form.append("image", input.image);
+    return api.post<MarketRequest>(endpoints.markets.requests, form);
+  },
+};
+
+/**
+ * Admin side of the market rule: pending requests with
+ * approve/reject, following the employee owner-approval pattern
+ * (approved list, rejected marked not deleted). Admin-only,
+ * enforced server-side.
+ */
+export const marketRequestsService = {
+  list: () => api.get<MarketRequestList>(endpoints.markets.requests),
+  approve: (id: string) => api.post<MarketRequest>(endpoints.markets.approveRequest(id)),
+  reject: (id: string) => api.post<MarketRequest>(endpoints.markets.rejectRequest(id)),
+};
+
+/**
+ * Admin full control (user rules, 2026-12-14): every role/user,
+ * ban/delete/update user, create user under any role (incl.
+ * dynamic), update/delete/pending|suspended product/business/
+ * market. Contract: src/types/admin.ts. Admin-only server-side;
+ * deletes are soft deletes with audit log entries.
+ */
+const managedEndpoints: Record<
+  ManagedKind,
+  { list: string; item: (id: string) => string; status: (id: string) => string }
+> = {
+  products: {
+    list: endpoints.admin.products,
+    item: endpoints.admin.product,
+    status: endpoints.admin.productStatus,
+  },
+  businesses: {
+    list: endpoints.admin.businesses,
+    item: endpoints.admin.business,
+    status: endpoints.admin.businessStatus,
+  },
+  markets: {
+    list: endpoints.admin.markets,
+    item: endpoints.admin.market,
+    status: endpoints.admin.marketStatus,
+  },
+};
+
+export const adminService = {
+  listUsers: (filters: { role?: string; status?: string; search?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.role) params.set("role", filters.role);
+    if (filters.status) params.set("status", filters.status);
+    if (filters.search) params.set("search", filters.search);
+    const suffix = params.toString();
+    return api.get<AdminUserList>(
+      suffix ? `${endpoints.admin.users}?${suffix}` : endpoints.admin.users,
+    );
+  },
+  getUser: (id: string) => api.get<AdminUser>(endpoints.admin.user(id)),
+  createUser: (input: AdminCreateUserInput) => {
+    const form = new FormData();
+    form.append("name", input.name);
+    form.append("email", input.email);
+    form.append("phone", input.phone);
+    // Initial password: sent once, hashed server-side, never stored
+    // in client state/localStorage or displayed back.
+    form.append("password", input.password);
+    form.append("role", input.role);
+    form.append("status", "active");
+    form.append("permissions", JSON.stringify(input.permissions));
+    form.append("menus", JSON.stringify(input.menus));
+    if (input.image) form.append("image", input.image);
+    if (input.business) {
+      appendBusinessInfo(form, input.business);
+      if (input.businessImage) form.append("businessImage", input.businessImage);
+      if (input.businessVideo) form.append("businessVideo", input.businessVideo);
+    }
+    if (input.employee?.businessEmail) {
+      form.append("businessEmail", input.employee.businessEmail);
+    }
+    if (input.employee?.businessPhone) {
+      form.append("businessPhone", input.employee.businessPhone);
+    }
+    return api.post<AdminUser>(endpoints.admin.users, form);
+  },
+  updateUser: (id: string, input: AdminUpdateUserInput) =>
+    api.patch<AdminUser>(endpoints.admin.user(id), input),
+  banUser: (id: string) => api.post<AdminUser>(endpoints.admin.banUser(id)),
+  unbanUser: (id: string) => api.post<AdminUser>(endpoints.admin.unbanUser(id)),
+  deleteUser: (id: string) => api.delete<AdminUser>(endpoints.admin.user(id)),
+  approveUser: (id: string) => api.post<AdminUser>(endpoints.admin.approveUser(id)),
+  rejectUser: (id: string) => api.post<AdminUser>(endpoints.admin.rejectUser(id)),
+  restoreUser: (id: string) => api.post<AdminUser>(endpoints.admin.restoreUser(id)),
+  listRoles: () => api.get<AdminRoleList>(endpoints.admin.roles),
+  createRole: (input: AdminRoleInput) => api.post<AdminRole>(endpoints.admin.roles, input),
+  updateRole: (key: string, input: Partial<AdminRoleInput>) =>
+    api.patch<AdminRole>(endpoints.admin.role(key), input),
+  deleteRole: (key: string) => api.delete<AdminRole>(endpoints.admin.role(key)),
+  listPermissions: () => api.get<AdminPermissionList>(endpoints.admin.permissions),
+  createPermission: (input: AdminPermissionInput) =>
+    api.post<AdminPermission>(endpoints.admin.permissions, input),
+  updatePermission: (key: string, input: Partial<AdminPermissionInput>) =>
+    api.patch<AdminPermission>(endpoints.admin.permission(key), input),
+  deletePermission: (key: string) => api.delete<AdminPermission>(endpoints.admin.permission(key)),
+  assignUserRole: (id: string, input: AdminAssignInput) =>
+    api.post<AdminUser>(endpoints.admin.assignUserRole(id), input),
+  listSidebarMenus: () => api.get<SidebarMenuList>(endpoints.admin.sidebarMenus),
+  createSidebarMenu: (input: SidebarMenuInput) =>
+    api.post<SidebarMenu>(endpoints.admin.sidebarMenus, input),
+  updateSidebarMenu: (key: string, input: Partial<SidebarMenuInput>) =>
+    api.patch<SidebarMenu>(endpoints.admin.sidebarMenu(key), input),
+  deleteSidebarMenu: (key: string) => api.delete<SidebarMenu>(endpoints.admin.sidebarMenu(key)),
+  listCategories: () => api.get<AdminCategoryList>(endpoints.admin.categories),
+  createCategory: (input: AdminCategoryInput) => {
+    const form = new FormData();
+    form.append("key", input.key);
+    form.append("nameBn", input.nameBn);
+    form.append("nameEn", input.nameEn);
+    if (input.description) form.append("description", input.description);
+    if (input.parentKey) form.append("parentKey", input.parentKey);
+    if (input.icon) form.append("icon", input.icon);
+    form.append("order", String(input.order));
+    form.append("isActive", String(input.isActive));
+    if (input.image) form.append("image", input.image);
+    return api.post<AdminCategory>(endpoints.admin.categories, form);
+  },
+  updateCategory: (key: string, input: AdminCategoryInput) => {
+    const form = new FormData();
+    form.append("key", input.key);
+    form.append("nameBn", input.nameBn);
+    form.append("nameEn", input.nameEn);
+    if (input.description) form.append("description", input.description);
+    if (input.parentKey) form.append("parentKey", input.parentKey);
+    if (input.icon) form.append("icon", input.icon);
+    form.append("order", String(input.order));
+    form.append("isActive", String(input.isActive));
+    if (input.image) form.append("image", input.image);
+    return api.patch<AdminCategory>(endpoints.admin.category(key), form);
+  },
+  deleteCategory: (key: string) => api.delete<AdminCategory>(endpoints.admin.category(key)),
+  restoreCategory: (key: string) => api.post<AdminCategory>(endpoints.admin.restoreCategory(key)),
+  createMarket: (input: MarketRequestInput) => {
+    const form = new FormData();
+    form.append("name", input.name);
+    form.append("location", input.location);
+    form.append("description", input.description);
+    form.append("contactPhone", input.contactPhone);
+    form.append("image", input.image);
+    return api.post<AdminManagedItem>(endpoints.admin.markets, form);
+  },
+  getMarket: (id: string) => api.get<AdminMarketDetails>(endpoints.admin.market(id)),
+  restoreMarket: (id: string) => api.post<AdminManagedItem>(endpoints.admin.restoreMarket(id)),
+  assignMarketBusinesses: (id: string, businessIds: string[]) =>
+    api.post<AdminMarketDetails>(endpoints.admin.marketBusinesses(id), {
+      businessIds,
+    }),
+  listManaged: (kind: ManagedKind) => api.get<AdminManagedList>(managedEndpoints[kind].list),
+  updateManaged: (kind: ManagedKind, id: string, input: AdminUpdateItemInput) =>
+    api.patch<AdminManagedItem>(managedEndpoints[kind].item(id), input),
+  setManagedStatus: (kind: ManagedKind, id: string, status: ManagedItemStatus) =>
+    api.post<AdminManagedItem>(managedEndpoints[kind].status(id), { status }),
+  deleteManaged: (kind: ManagedKind, id: string) =>
+    api.delete<AdminManagedItem>(managedEndpoints[kind].item(id)),
+  /** Admin ব্যবসা section: create / details / approve / restore. */
+  createBusiness: (input: AdminCreateBusinessInput) => {
+    const form = new FormData();
+    appendBusinessInfo(form, input.business);
+    form.append("businessImage", input.businessImage);
+    if (input.businessVideo) form.append("businessVideo", input.businessVideo);
+    if (input.ownerId) form.append("ownerId", input.ownerId);
+    return api.post<AdminManagedItem>(endpoints.admin.businesses, form);
+  },
+  getBusiness: (id: string) => api.get<AdminManagedItem>(endpoints.admin.business(id)),
+  approveBusiness: (id: string) => api.post<AdminManagedItem>(endpoints.admin.approveBusiness(id)),
+  restoreBusiness: (id: string) => api.post<AdminManagedItem>(endpoints.admin.restoreBusiness(id)),
+};
+
+/**
+ * Dynamic sidebar menus for the logged-in user (user rule,
+ * 2026-12-14): role menus + per-user tick override from the
+ * backend. Until the endpoint is live the sidebar falls back to
+ * the seed config filtered by the user's menu ticks.
+ */
+export const sidebarMenusService = {
+  mine: () => api.get<SidebarMenuList>(endpoints.sidebarMenus),
+};
+
+/** Public dynamic categories (active only) for forms/landing. */
+export const categoriesService = {
+  list: () => api.get<AdminCategoryList>(endpoints.categories.base),
 };

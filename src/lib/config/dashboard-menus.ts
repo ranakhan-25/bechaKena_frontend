@@ -119,9 +119,27 @@ const businessOwner: RoleDashboardConfig = {
     { key: "settings", icon: "settings", href: routes.settings },
   ],
   cards: [
-    { key: "sales", icon: "sales", href: section("sales"), gradient: gradients.emerald, background: backgrounds.emerald },
-    { key: "orders", icon: "orders", href: section("orders"), gradient: gradients.teal, background: backgrounds.teal },
-    { key: "stock", icon: "stock", href: section("stock"), gradient: gradients.amber, background: backgrounds.amber },
+    {
+      key: "sales",
+      icon: "sales",
+      href: section("sales"),
+      gradient: gradients.emerald,
+      background: backgrounds.emerald,
+    },
+    {
+      key: "orders",
+      icon: "orders",
+      href: section("orders"),
+      gradient: gradients.teal,
+      background: backgrounds.teal,
+    },
+    {
+      key: "stock",
+      icon: "stock",
+      href: section("stock"),
+      gradient: gradients.amber,
+      background: backgrounds.amber,
+    },
     {
       key: "customerLedger",
       icon: "ledger",
@@ -142,8 +160,20 @@ const customer: RoleDashboardConfig = {
     { key: "settings", icon: "settings", href: routes.settings },
   ],
   cards: [
-    { key: "orders", icon: "orders", href: section("orders"), gradient: gradients.emerald, background: backgrounds.emerald },
-    { key: "myAccount", icon: "account", href: section("myAccount"), gradient: gradients.amber, background: backgrounds.amber },
+    {
+      key: "orders",
+      icon: "orders",
+      href: section("orders"),
+      gradient: gradients.emerald,
+      background: backgrounds.emerald,
+    },
+    {
+      key: "myAccount",
+      icon: "account",
+      href: section("myAccount"),
+      gradient: gradients.amber,
+      background: backgrounds.amber,
+    },
     {
       key: "notifications",
       icon: "notifications",
@@ -160,6 +190,7 @@ const admin: RoleDashboardConfig = {
   menus: [
     { key: "dashboard", icon: "dashboard", href: routes.dashboard },
     { key: "businesses", icon: "businesses", href: section("businesses"), section: "businesses" },
+    { key: "products", icon: "products", href: section("products"), section: "products" },
     { key: "users", icon: "users", href: section("users"), section: "users" },
     {
       key: "rolesPermissions",
@@ -173,10 +204,34 @@ const admin: RoleDashboardConfig = {
     { key: "settings", icon: "settings", href: routes.settings },
   ],
   cards: [
-    { key: "businesses", icon: "businesses", href: section("businesses"), gradient: gradients.emerald, background: backgrounds.emerald },
-    { key: "users", icon: "users", href: section("users"), gradient: gradients.teal, background: backgrounds.teal },
-    { key: "markets", icon: "markets", href: section("markets"), gradient: gradients.amber, background: backgrounds.amber },
-    { key: "disputes", icon: "disputes", href: section("disputes"), gradient: gradients.orange, background: backgrounds.orange },
+    {
+      key: "businesses",
+      icon: "businesses",
+      href: section("businesses"),
+      gradient: gradients.emerald,
+      background: backgrounds.emerald,
+    },
+    {
+      key: "users",
+      icon: "users",
+      href: section("users"),
+      gradient: gradients.teal,
+      background: backgrounds.teal,
+    },
+    {
+      key: "markets",
+      icon: "markets",
+      href: section("markets"),
+      gradient: gradients.amber,
+      background: backgrounds.amber,
+    },
+    {
+      key: "disputes",
+      icon: "disputes",
+      href: section("disputes"),
+      gradient: gradients.orange,
+      background: backgrounds.orange,
+    },
   ],
 };
 
@@ -196,10 +251,34 @@ const employee: RoleDashboardConfig = {
     { key: "settings", icon: "settings", href: routes.settings },
   ],
   cards: [
-    { key: "sales", icon: "sales", href: section("sales"), gradient: gradients.emerald, background: backgrounds.emerald },
-    { key: "orders", icon: "orders", href: section("orders"), gradient: gradients.teal, background: backgrounds.teal },
-    { key: "stock", icon: "stock", href: section("stock"), gradient: gradients.amber, background: backgrounds.amber },
-    { key: "mySalary", icon: "account", href: section("mySalary"), gradient: gradients.orange, background: backgrounds.orange },
+    {
+      key: "sales",
+      icon: "sales",
+      href: section("sales"),
+      gradient: gradients.emerald,
+      background: backgrounds.emerald,
+    },
+    {
+      key: "orders",
+      icon: "orders",
+      href: section("orders"),
+      gradient: gradients.teal,
+      background: backgrounds.teal,
+    },
+    {
+      key: "stock",
+      icon: "stock",
+      href: section("stock"),
+      gradient: gradients.amber,
+      background: backgrounds.amber,
+    },
+    {
+      key: "mySalary",
+      icon: "account",
+      href: section("mySalary"),
+      gradient: gradients.orange,
+      background: backgrounds.orange,
+    },
   ],
 };
 

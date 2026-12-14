@@ -1,21 +1,21 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
+import { BusinessInfoFields } from "@/components/business/business-info-fields";
 import { RoleSelect } from "@/components/auth/role-select";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { ImageUpload } from "@/components/ui/image-upload";
-import { Select } from "@/components/ui/select";
-import { VideoUpload } from "@/components/ui/video-upload";
 import { menuMotionClass } from "@/components/ui/motion";
 import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth-api";
+import { publicRoleFromQuery, safeNextPath } from "@/lib/auth/return-path";
 import { useAuth } from "@/lib/auth/auth-context";
 import { homeRouteForRole } from "@/lib/auth/session";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -26,7 +26,6 @@ import {
   type RegisterFormInput,
   type RegisterFormValues,
 } from "@/lib/auth/validation";
-import { businessCategories } from "@/lib/config/business-categories";
 import { ROLES, type Role } from "@/lib/constants/roles";
 import { cn } from "@/lib/utils/cn";
 import { maskIdentifier } from "@/lib/utils/format";
@@ -87,6 +86,18 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
     name: "business.category",
   });
   const isBusiness = !isAdmin && selectedRole === ROLES.SHOPKEEPER;
+  // Create-flow gate return path (user rule, 2026-12-14): arriving
+  // from a hero create button preselects ব্যবসায়ী (ব্যবসার তথ্য
+  // section shows) and returns to the create form after registering.
+  const searchParams = useSearchParams();
+  const nextPath = isAdmin ? undefined : safeNextPath(searchParams.get("next"));
+  const queryRole = isAdmin ? undefined : publicRoleFromQuery(searchParams.get("role"));
+  useEffect(() => {
+    if (queryRole && !form.getValues("role")) {
+      form.setValue("role", queryRole);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryRole]);
   const isEmployee = !isAdmin && selectedRole === ROLES.EMPLOYEE;
   const enteredName = useWatch({ control: form.control, name: "name" });
 
@@ -139,7 +150,7 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
       }
       toast.success(t.authForm.accountCreated);
       await refresh();
-      router.push(homeRouteForRole(response.user.role));
+      router.push(nextPath ?? homeRouteForRole(response.user.role));
       router.refresh();
     } catch (error) {
       toast.error(authErrorMessage(error, language));
@@ -238,135 +249,16 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
                 <p className="mt-0.5 text-xs text-stone-600 sm:text-sm">
                   {t.authForm.businessInfoDescription}
                 </p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <FormField
-                    id="businessName"
-                    label={t.authForm.businessName}
-                    error={errors.business?.name?.message}
-                  >
-                    <Input
-                      id="businessName"
-                      autoComplete="organization"
-                      placeholder={t.authForm.businessNamePlaceholder}
-                      className="py-2"
-                      {...fieldErrorProps("businessName", errors.business?.name?.message)}
-                      {...form.register("business.name")}
-                    />
-                  </FormField>
-                  <FormField
-                    id="businessCategory"
-                    label={t.authForm.businessCategory}
-                    error={errors.business?.category?.message}
-                  >
-                    <Select
-                      id="businessCategory"
-                      className={cn(
-                        "py-2",
-                        errors.business?.category ? "border-red-500 ring-2 ring-red-100" : null,
-                      )}
-                      value={selectedBusinessCategory ?? ""}
-                      onChange={(event) =>
-                        form.setValue("business.category", event.target.value, {
-                          shouldValidate: true,
-                          shouldDirty: true,
-                        })
-                      }
-                      {...fieldErrorProps("businessCategory", errors.business?.category?.message)}
-                    >
-                      <option value="" disabled>
-                        {t.authForm.selectCategory}
-                      </option>
-                      {businessCategories.map((category) => (
-                        <option key={category.key} value={category.key}>
-                          {category.label[language]}
-                        </option>
-                      ))}
-                    </Select>
-                  </FormField>
-                  <FormField
-                    id="ownerName"
-                    label={t.authForm.ownerName}
-                    error={errors.business?.ownerName?.message}
-                  >
-                    <Input
-                      id="ownerName"
-                      autoComplete="name"
-                      placeholder={t.authForm.ownerNamePlaceholder}
-                      className="py-2"
-                      {...fieldErrorProps("ownerName", errors.business?.ownerName?.message)}
-                      {...form.register("business.ownerName")}
-                    />
-                  </FormField>
-                  <FormField
-                    id="businessPhone"
-                    label={t.authForm.businessPhone}
-                    error={errors.business?.phone?.message}
-                  >
-                    <Input
-                      id="businessPhone"
-                      type="tel"
-                      inputMode="numeric"
-                      autoComplete="tel"
-                      placeholder="01XXXXXXXXX"
-                      className="py-2"
-                      {...fieldErrorProps("businessPhone", errors.business?.phone?.message)}
-                      {...form.register("business.phone")}
-                    />
-                  </FormField>
-                  <div className="sm:col-span-2">
-                    <FormField
-                      id="businessLocation"
-                      label={t.authForm.businessLocation}
-                      error={errors.business?.location?.message}
-                    >
-                      <Input
-                        id="businessLocation"
-                        autoComplete="address-level2"
-                        placeholder={t.authForm.businessLocationPlaceholder}
-                        className="py-2"
-                        {...fieldErrorProps("businessLocation", errors.business?.location?.message)}
-                        {...form.register("business.location")}
-                      />
-                    </FormField>
-                  </div>
-                  <ImageUpload
-                    id="businessImage"
-                    label={t.authForm.businessPhoto}
-                    hint={t.authForm.businessPhotoHint}
-                    chooseLabel={t.authForm.chooseBusinessPhoto}
-                    changeLabel={t.authForm.changePhoto}
-                    removeLabel={t.authForm.removePhoto}
-                    value={selectedBusinessImage ?? null}
-                    error={errors.businessImage?.message}
-                    onChange={(file) =>
-                      form.setValue("businessImage", file ?? undefined, {
-                        shouldValidate: true,
-                        shouldDirty: true,
-                      })
-                    }
-                  />
-                  <VideoUpload
-                    id="businessVideo"
-                    label={t.authForm.businessVideo}
-                    hint={t.authForm.businessVideoHint}
-                    chooseLabel={t.authForm.chooseBusinessVideo}
-                    changeLabel={t.authForm.changeVideo}
-                    removeLabel={t.authForm.removeVideo}
-                    value={selectedBusinessVideo ?? null}
-                    error={errors.businessVideo?.message}
-                    onChange={(file) =>
-                      form.setValue("businessVideo", file ?? undefined, {
-                        shouldValidate: true,
-                        shouldDirty: true,
-                      })
-                    }
-                  />
-                </div>
+                <BusinessInfoFields
+                  form={form}
+                  selectedCategory={selectedBusinessCategory}
+                  selectedImage={selectedBusinessImage}
+                  selectedVideo={selectedBusinessVideo}
+                />
               </section>
             </div>
           </div>
         )}
-
 
         {/*
           Employee info section (user rule, 2026-12-13): কর্মচারী gives

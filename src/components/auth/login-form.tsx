@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -12,6 +12,9 @@ import { OtpVerify } from "@/components/auth/otp-verify";
 import { PasswordInput } from "@/components/auth/password-input";
 import { RoleSelect } from "@/components/auth/role-select";
 import { Button } from "@/components/ui/button";
+import { CentreModal } from "@/components/ui/centre-modal";
+import { ApiError } from "@/lib/api/client";
+import { publicRoleFromQuery, safeNextPath } from "@/lib/auth/return-path";
 import { Input } from "@/components/ui/input";
 import { authApi, authErrorMessage } from "@/lib/api/auth-api";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -47,21 +50,32 @@ export function LoginForm({ variant = "public" }: { variant?: AuthVariant }) {
   const toast = useToast();
   const { refresh } = useAuth();
   const [method, setMethod] = useState<LoginMethod>("password");
+  // Create-flow gate return path (user rule, 2026-12-14): arriving
+  // from a hero create button preselects ব্যবসায়ী and returns to
+  // the create form after login. Public variant only.
+  const searchParams = useSearchParams();
+  const nextPath = isAdmin ? undefined : safeNextPath(searchParams.get("next"));
+  const queryRole = isAdmin ? undefined : publicRoleFromQuery(searchParams.get("role"));
   // Same email/phone may hold both a ক্রেতা and a ব্যবসায়ী account, so the
   // user picks which one they are logging into (shared by both tabs).
-  const [role, setRole] = useState<Role | "">(isAdmin ? ROLES.ADMIN : "");
+  const [role, setRole] = useState<Role | "">(isAdmin ? ROLES.ADMIN : (queryRole ?? ""));
   const [otpPhone, setOtpPhone] = useState<string>();
+  const [blockedKind, setBlockedKind] = useState<"banned" | "rejected" | null>(null);
   const [otpCountdown, setOtpCountdown] = useState(0);
 
   const passwordForm = useForm<LoginFormInput, unknown, LoginFormValues>({
     resolver: zodResolver(useMemo(() => createLoginSchema(language, variant), [language, variant])),
-    defaultValues: { identifier: "", password: "", role: isAdmin ? ROLES.ADMIN : "" },
+    defaultValues: {
+      identifier: "",
+      password: "",
+      role: isAdmin ? ROLES.ADMIN : (queryRole ?? ""),
+    },
   });
   const phoneForm = useForm<OtpLoginPhoneFormInput, unknown, OtpLoginPhoneFormValues>({
     resolver: zodResolver(
       useMemo(() => createOtpLoginPhoneSchema(language, variant), [language, variant]),
     ),
-    defaultValues: { phone: "", role: isAdmin ? ROLES.ADMIN : "" },
+    defaultValues: { phone: "", role: isAdmin ? ROLES.ADMIN : (queryRole ?? "") },
   });
 
   // Validation messages follow the language toggle.
@@ -80,7 +94,7 @@ export function LoginForm({ variant = "public" }: { variant?: AuthVariant }) {
     // Refresh the global session first so the navbar profile and the
     // dashboard guard see the logged-in user immediately.
     await refresh();
-    router.push(homeRouteForRole(response.user.role));
+    router.push(nextPath ?? homeRouteForRole(response.user.role));
     router.refresh();
   };
 
@@ -88,6 +102,15 @@ export function LoginForm({ variant = "public" }: { variant?: AuthVariant }) {
     try {
       await onLoggedIn(await authApi.login(values));
     } catch (error) {
+      // Banned account (admin full control, 2026-12-14): big centre
+      // modal explaining the ban, not a corner toast.
+      if (
+        error instanceof ApiError &&
+        (error.code === "ACCOUNT_BANNED" || error.code === "ACCOUNT_REJECTED")
+      ) {
+        setBlockedKind(error.code === "ACCOUNT_BANNED" ? "banned" : "rejected");
+        return;
+      }
       toast.error(authErrorMessage(error, language));
     }
   };
@@ -280,6 +303,22 @@ export function LoginForm({ variant = "public" }: { variant?: AuthVariant }) {
         )}
       </div>
 
+      <CentreModal
+        open={blockedKind !== null}
+        kind="error"
+        title={blockedKind === "rejected" ? t.adminManage.rejectedTitle : t.adminManage.bannedTitle}
+        message={
+          blockedKind === "rejected" ? t.adminManage.rejectedMessage : t.adminManage.bannedMessage
+        }
+        onClose={() => setBlockedKind(null)}
+        actions={[
+          {
+            label: t.createForms.modalOk,
+            primary: true,
+            onClick: () => setBlockedKind(null),
+          },
+        ]}
+      />
       {isAdmin ? null : (
         <div className="mt-4">
           <GoogleAuthButton

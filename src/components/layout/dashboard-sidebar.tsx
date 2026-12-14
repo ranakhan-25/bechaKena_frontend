@@ -4,29 +4,33 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { MenuIcon } from "@/components/dashboard/menu-icon";
-import type { DashboardMenuItem } from "@/lib/config/dashboard-menus";
+import type { ResolvedSidebarMenu } from "@/lib/config/sidebar-menus";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * One role's own sidebar. Menus come from the central per-role config
- * (lib/config/dashboard-menus.ts) — each role sees only its own menus.
- * Later, admin-created roles/menus from the backend replace that config.
+ * One role's own sidebar, rendered from DYNAMIC menu data (user
+ * rule, 2026-12-14): admin decides which menus each role gets and
+ * each menu's bn/en label, icon, route and order, with per-user
+ * tick override. Resolution lives in lib/config/sidebar-menus.ts
+ * (backend menus, else seed config filtered by the user's ticks) —
+ * no hardcoded menu list here. Menu visibility is not security;
+ * routes/data are permission-checked server-side.
  */
 export function DashboardSidebar({
   menus,
   onNavigate,
   className,
 }: {
-  menus: DashboardMenuItem[];
+  menus: ResolvedSidebarMenu[];
   onNavigate?: () => void;
   className?: string;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const pathname = usePathname();
 
-  const isActive = (item: DashboardMenuItem) =>
+  const isActive = (item: ResolvedSidebarMenu) =>
     item.href === routes.dashboard
       ? pathname === routes.dashboard
       : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -49,7 +53,7 @@ export function DashboardSidebar({
             )}
           >
             <MenuIcon name={item.icon} />
-            <span>{t.dashboards.menu[item.key]}</span>
+            <span>{language === "bn" ? item.labelBn : item.labelEn}</span>
           </Link>
         );
       })}

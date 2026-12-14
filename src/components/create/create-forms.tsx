@@ -1,0 +1,637 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState, type ReactNode } from "react";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
+
+import { FormField, fieldErrorProps } from "@/components/auth/form-field";
+import { BusinessInfoFields } from "@/components/business/business-info-fields";
+import {
+  BusinessCreateGuard,
+  BusinessGateModal,
+  useBusinessGate,
+} from "@/components/create/business-gate";
+import { landingContainerClass } from "@/components/landing/landing-section";
+import { CentreModal, type CentreModalKind } from "@/components/ui/centre-modal";
+import { ImageUpload } from "@/components/ui/image-upload";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { createService, isBackendNotReady, serverErrorMessage } from "@/lib/api/project-api";
+import { useCategories } from "@/lib/config/business-categories";
+import { routes } from "@/lib/constants/routes";
+import { useLanguage } from "@/lib/i18n/language-context";
+import { cn } from "@/lib/utils/cn";
+import {
+  createBusinessCreateSchema,
+  createMarketRequestSchema,
+  createProductCreateSchema,
+  type BusinessCreateFormInput,
+  type BusinessCreateFormValues,
+  type MarketRequestFormInput,
+  type MarketRequestFormValues,
+  type ProductCreateFormInput,
+  type ProductCreateFormValues,
+} from "@/lib/validation/create-forms";
+
+/**
+ * The three create form pages (user rules, 2026-12-14): পণ্য যোগ,
+ * ব্যবসা তৈরি, মার্কেটের অনুরোধ — reached from the hero/banner
+ * buttons on /products, /businesses, /markets and (for products)
+ * the ব্যবসায়ী dashboard পণ্য section. ONE form per kind, never
+ * duplicated. Every page is guarded by session role
+ * (BusinessCreateGuard) AND the submit handler re-checks the
+ * ব্যবসায়ী role before calling the API; the backend must still
+ * verify role + ownership server-side (src/types/create.ts).
+ * Field errors stay inline; every other message (success, error,
+ * approval-waiting, blocked) is the big centre modal.
+ */
+
+interface ResultModal {
+  kind: CentreModalKind;
+  title: string;
+  message: string;
+  /** Where the primary action goes (success only). */
+  href?: string;
+  actionLabel?: string;
+}
+
+const textareaClass =
+  "w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
+
+const submitClass =
+  "inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition duration-300 hover:scale-[1.02] hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:scale-100 sm:w-auto sm:text-base";
+
+function CreateShell({
+  title,
+  description,
+  backHref,
+  backLabel,
+  children,
+}: {
+  title: string;
+  description: string;
+  backHref: string;
+  backLabel: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="bg-gradient-to-br from-emerald-50 via-teal-50 to-amber-50 py-5 sm:py-8">
+      <div className={landingContainerClass}>
+        <div className="mx-auto w-full max-w-3xl rounded-lg border border-emerald-100 bg-white p-4 shadow-md sm:p-6">
+          <Link
+            href={backHref}
+            className="text-sm font-semibold text-emerald-700 transition hover:text-emerald-900"
+          >
+            ← {backLabel}
+          </Link>
+          <h1 className="bk-title mt-2 pb-1 text-xl font-extrabold leading-[1.3] sm:text-3xl">
+            {title}
+          </h1>
+          <p className="mt-1 text-sm leading-relaxed text-stone-600 sm:text-base">{description}</p>
+          <div className="mt-4">{children}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Shared submit-result handling: gate re-check at submit time,
+ * honest backend-not-ready / server error centre modal, success
+ * centre modal with a navigation action. Never fake success.
+ */
+function useCreateSubmit(kind: "product" | "business" | "market", nextPath: string) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const { isBusinessOwner, blockedReason, requiredPermission } = useBusinessGate(kind);
+  const [result, setResult] = useState<ResultModal | null>(null);
+  const [gateOpen, setGateOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const run = async (
+    action: () => Promise<unknown>,
+    success: { message: string; href: string; actionLabel: string },
+  ) => {
+    // Submit-time gate (third enforcement point): the session may
+    // have changed since the page loaded.
+    if (!isBusinessOwner) {
+      setGateOpen(true);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await action();
+      setResult({
+        kind: "success",
+        title: t.createForms.modalSuccessTitle,
+        message: success.message,
+        href: success.href,
+        actionLabel: success.actionLabel,
+      });
+    } catch (error) {
+      setResult({
+        kind: "error",
+        title: t.createForms.modalErrorTitle,
+        message: isBackendNotReady(error)
+          ? t.createForms.backendNotReady
+          : (serverErrorMessage(error) ?? t.createForms.submitFailed),
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const modals = (
+    <>
+      {blockedReason ? (
+        <BusinessGateModal
+          open={gateOpen}
+          reason={blockedReason}
+          requiredPermission={requiredPermission}
+          nextPath={nextPath}
+          onClose={() => setGateOpen(false)}
+        />
+      ) : null}
+      {result ? (
+        <CentreModal
+          open
+          kind={result.kind}
+          title={result.title}
+          message={result.message}
+          onClose={() => setResult(null)}
+          actions={
+            result.href
+              ? [
+                  {
+                    label: result.actionLabel ?? t.createForms.modalOk,
+                    primary: true,
+                    onClick: () => router.push(result.href as string),
+                  },
+                ]
+              : [{ label: t.createForms.modalOk, primary: true, onClick: () => setResult(null) }]
+          }
+        />
+      ) : null}
+    </>
+  );
+
+  return { run, submitting, modals };
+}
+
+/** /products/create — product with variants, prices, stock, images. */
+export function ProductCreateForm() {
+  const { language, t } = useLanguage();
+  const c = t.createForms;
+  const { run, submitting, modals } = useCreateSubmit("product", routes.productCreate);
+  const form = useForm<ProductCreateFormInput, unknown, ProductCreateFormValues>({
+    resolver: zodResolver(useMemo(() => createProductCreateSchema(language), [language])),
+    defaultValues: {
+      name: "",
+      category: "",
+      description: "",
+      retailPrice: "",
+      wholesalePrice: "",
+      stockQuantity: "",
+      variants: [],
+      images: [],
+    },
+  });
+  const errors = form.formState.errors;
+  const variants = useFieldArray({ control: form.control, name: "variants" });
+  const images = useWatch({ control: form.control, name: "images" }) ?? [];
+  const selectedCategory = useWatch({ control: form.control, name: "category" });
+  const categories = useCategories();
+
+  const setImages = (next: File[]) =>
+    form.setValue("images", next, { shouldValidate: true, shouldDirty: true });
+
+  const submit = (values: ProductCreateFormValues) =>
+    run(
+      () =>
+        createService.createProduct({
+          name: values.name,
+          category: values.category,
+          description: values.description,
+          retailPrice: values.retailPrice,
+          wholesalePrice: values.wholesalePrice,
+          stockQuantity: values.stockQuantity,
+          variants: values.variants
+            .map((variant) => ({
+              size: variant.size?.trim() || undefined,
+              colour: variant.colour?.trim() || undefined,
+              stockQuantity: variant.stockQuantity,
+            }))
+            .filter(
+              (variant) => variant.size || variant.colour || variant.stockQuantity !== undefined,
+            ),
+          images: values.images,
+        }),
+      { message: c.productCreated, href: routes.products, actionLabel: c.backToProducts },
+    );
+
+  return (
+    <BusinessCreateGuard kind="product" nextPath={routes.productCreate} backHref={routes.products}>
+      <CreateShell
+        title={c.productTitle}
+        description={c.productDescription}
+        backHref={routes.products}
+        backLabel={c.backToProducts}
+      >
+        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-3.5">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField id="productName" label={c.productName} error={errors.name?.message}>
+              <Input
+                id="productName"
+                placeholder={c.productNamePlaceholder}
+                className="py-2"
+                {...fieldErrorProps("productName", errors.name?.message)}
+                {...form.register("name")}
+              />
+            </FormField>
+            <FormField
+              id="productCategory"
+              label={t.authForm.businessCategory}
+              error={errors.category?.message}
+            >
+              <Select
+                id="productCategory"
+                className={cn(
+                  "py-2",
+                  errors.category ? "border-red-500 ring-2 ring-red-100" : null,
+                )}
+                value={selectedCategory ?? ""}
+                onChange={(event) =>
+                  form.setValue("category", event.target.value, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                {...fieldErrorProps("productCategory", errors.category?.message)}
+              >
+                <option value="" disabled>
+                  {t.authForm.selectCategory}
+                </option>
+                {categories.map((category) => (
+                  <option key={category.key} value={category.key}>
+                    {category.label[language]}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </div>
+          <FormField
+            id="productDescription"
+            label={c.productDescriptionLabel}
+            error={errors.description?.message}
+          >
+            <textarea
+              id="productDescription"
+              rows={3}
+              placeholder={c.productDescriptionPlaceholder}
+              className={textareaClass}
+              {...fieldErrorProps("productDescription", errors.description?.message)}
+              {...form.register("description")}
+            />
+          </FormField>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <FormField id="retailPrice" label={c.retailPrice} error={errors.retailPrice?.message}>
+              <Input
+                id="retailPrice"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                placeholder={c.pricePlaceholder}
+                className="py-2"
+                {...fieldErrorProps("retailPrice", errors.retailPrice?.message)}
+                {...form.register("retailPrice")}
+              />
+            </FormField>
+            <FormField
+              id="wholesalePrice"
+              label={c.wholesalePrice}
+              error={errors.wholesalePrice?.message}
+            >
+              <Input
+                id="wholesalePrice"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                placeholder={c.pricePlaceholder}
+                className="py-2"
+                {...fieldErrorProps("wholesalePrice", errors.wholesalePrice?.message)}
+                {...form.register("wholesalePrice")}
+              />
+            </FormField>
+            <FormField
+              id="stockQuantity"
+              label={c.stockQuantity}
+              error={errors.stockQuantity?.message}
+            >
+              <Input
+                id="stockQuantity"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                placeholder={c.stockPlaceholder}
+                className="py-2"
+                {...fieldErrorProps("stockQuantity", errors.stockQuantity?.message)}
+                {...form.register("stockQuantity")}
+              />
+            </FormField>
+          </div>
+
+          <fieldset className="rounded-lg border border-stone-200 bg-stone-50 p-3 sm:p-4">
+            <legend className="px-1 text-sm font-semibold text-stone-800">{c.variantsTitle}</legend>
+            <p className="text-xs leading-relaxed text-stone-500 sm:text-sm">
+              {c.variantsDescription}
+            </p>
+            <div className="mt-3 space-y-3">
+              {variants.fields.map((field, index) => (
+                <div key={field.id} className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                  <FormField
+                    id={`variant-size-${index}`}
+                    label={c.size}
+                    error={errors.variants?.[index]?.size?.message}
+                  >
+                    <Input
+                      id={`variant-size-${index}`}
+                      placeholder={c.sizePlaceholder}
+                      className="py-2"
+                      {...form.register(`variants.${index}.size`)}
+                    />
+                  </FormField>
+                  <FormField
+                    id={`variant-colour-${index}`}
+                    label={c.colour}
+                    error={errors.variants?.[index]?.colour?.message}
+                  >
+                    <Input
+                      id={`variant-colour-${index}`}
+                      placeholder={c.colourPlaceholder}
+                      className="py-2"
+                      {...form.register(`variants.${index}.colour`)}
+                    />
+                  </FormField>
+                  <FormField
+                    id={`variant-stock-${index}`}
+                    label={c.variantStock}
+                    error={errors.variants?.[index]?.stockQuantity?.message}
+                  >
+                    <Input
+                      id={`variant-stock-${index}`}
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      placeholder={c.stockPlaceholder}
+                      className="py-2"
+                      {...form.register(`variants.${index}.stockQuantity`)}
+                    />
+                  </FormField>
+                  <button
+                    type="button"
+                    onClick={() => variants.remove(index)}
+                    className="self-end rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+                  >
+                    {c.removeVariant}
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => variants.append({ size: "", colour: "", stockQuantity: "" })}
+                className="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
+              >
+                + {c.addVariant}
+              </button>
+            </div>
+          </fieldset>
+
+          <div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(images.length ? images : [undefined]).map((image, index) => (
+                <ImageUpload
+                  key={index}
+                  id={`productImage-${index}`}
+                  label={index === 0 ? c.productImages : `${c.productImages} ${index + 1}`}
+                  hint={index === 0 ? c.productImagesHint : undefined}
+                  chooseLabel={c.chooseProductImage}
+                  changeLabel={t.authForm.changePhoto}
+                  removeLabel={t.authForm.removePhoto}
+                  value={image ?? null}
+                  error={
+                    index === 0
+                      ? (errors.images?.message ?? errors.images?.[0]?.message)
+                      : errors.images?.[index]?.message
+                  }
+                  onChange={(file) => {
+                    const next = [...images];
+                    if (file) next[index] = file;
+                    else next.splice(index, 1);
+                    setImages(next.filter(Boolean));
+                  }}
+                />
+              ))}
+            </div>
+            {images.length > 0 && images.length < 5 ? (
+              <button
+                type="button"
+                onClick={() => setImages([...images, undefined as unknown as File])}
+                className="mt-3 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
+              >
+                + {c.addAnotherImage}
+              </button>
+            ) : null}
+          </div>
+
+          <button type="submit" disabled={submitting} className={submitClass}>
+            {submitting ? c.creatingProduct : c.createProduct}
+          </button>
+        </form>
+        {modals}
+      </CreateShell>
+    </BusinessCreateGuard>
+  );
+}
+
+/** /businesses/create — reuses the registration ব্যবসার তথ্য fields. */
+export function BusinessCreateForm() {
+  const { language, t } = useLanguage();
+  const c = t.createForms;
+  const { user } = useBusinessGate();
+  const { run, submitting, modals } = useCreateSubmit("business", routes.businessCreate);
+  const form = useForm<BusinessCreateFormInput, unknown, BusinessCreateFormValues>({
+    resolver: zodResolver(useMemo(() => createBusinessCreateSchema(language), [language])),
+    defaultValues: {
+      business: {
+        name: "",
+        category: "",
+        ownerName: user?.name ?? "",
+        phone: "",
+        location: "",
+      },
+      businessImage: undefined,
+      businessVideo: undefined,
+    },
+  });
+  const selectedCategory = useWatch({ control: form.control, name: "business.category" });
+  const selectedImage = useWatch({ control: form.control, name: "businessImage" });
+  const selectedVideo = useWatch({ control: form.control, name: "businessVideo" });
+
+  const submit = (values: BusinessCreateFormValues) =>
+    run(
+      () =>
+        createService.createBusiness({
+          business: values.business,
+          businessImage: values.businessImage,
+          businessVideo: values.businessVideo,
+        }),
+      { message: c.businessCreated, href: routes.businesses, actionLabel: c.backToBusinesses },
+    );
+
+  return (
+    <BusinessCreateGuard
+      kind="business"
+      nextPath={routes.businessCreate}
+      backHref={routes.businesses}
+    >
+      <CreateShell
+        title={c.businessTitle}
+        description={c.businessDescription}
+        backHref={routes.businesses}
+        backLabel={c.backToBusinesses}
+      >
+        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-3.5">
+          <BusinessInfoFields
+            form={form}
+            selectedCategory={selectedCategory}
+            selectedImage={selectedImage}
+            selectedVideo={selectedVideo}
+          />
+          <button type="submit" disabled={submitting} className={submitClass}>
+            {submitting ? c.creatingBusiness : c.createBusinessSubmit}
+          </button>
+        </form>
+        {modals}
+      </CreateShell>
+    </BusinessCreateGuard>
+  );
+}
+
+/** /markets/create — market creation REQUEST, admin approves. */
+export function MarketRequestForm() {
+  const { language, t } = useLanguage();
+  const c = t.createForms;
+  const { run, submitting, modals } = useCreateSubmit("market", routes.marketCreate);
+  const form = useForm<MarketRequestFormInput, unknown, MarketRequestFormValues>({
+    resolver: zodResolver(useMemo(() => createMarketRequestSchema(language), [language])),
+    defaultValues: {
+      name: "",
+      location: "",
+      description: "",
+      contactPhone: "",
+      image: undefined,
+    },
+  });
+  const errors = form.formState.errors;
+  const selectedImage = useWatch({ control: form.control, name: "image" });
+
+  const submit = (values: MarketRequestFormValues) =>
+    run(
+      () =>
+        createService.requestMarket({
+          name: values.name,
+          location: values.location,
+          description: values.description,
+          contactPhone: values.contactPhone,
+          image: values.image,
+        }),
+      { message: c.marketRequestSent, href: routes.markets, actionLabel: c.backToMarkets },
+    );
+
+  return (
+    <BusinessCreateGuard kind="market" nextPath={routes.marketCreate} backHref={routes.markets}>
+      <CreateShell
+        title={c.marketTitle}
+        description={c.marketDescription}
+        backHref={routes.markets}
+        backLabel={c.backToMarkets}
+      >
+        <form noValidate onSubmit={form.handleSubmit(submit)} className="space-y-3.5">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField id="marketName" label={c.marketName} error={errors.name?.message}>
+              <Input
+                id="marketName"
+                placeholder={c.marketNamePlaceholder}
+                className="py-2"
+                {...fieldErrorProps("marketName", errors.name?.message)}
+                {...form.register("name")}
+              />
+            </FormField>
+            <FormField
+              id="marketLocation"
+              label={t.authForm.businessLocation}
+              error={errors.location?.message}
+            >
+              <Input
+                id="marketLocation"
+                autoComplete="address-level2"
+                placeholder={c.marketLocationPlaceholder}
+                className="py-2"
+                {...fieldErrorProps("marketLocation", errors.location?.message)}
+                {...form.register("location")}
+              />
+            </FormField>
+            <FormField
+              id="marketContactPhone"
+              label={c.contactPhone}
+              error={errors.contactPhone?.message}
+            >
+              <Input
+                id="marketContactPhone"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                placeholder="01XXXXXXXXX"
+                className="py-2"
+                {...fieldErrorProps("marketContactPhone", errors.contactPhone?.message)}
+                {...form.register("contactPhone")}
+              />
+            </FormField>
+            <ImageUpload
+              id="marketImage"
+              label={c.marketImage}
+              hint={c.marketImageHint}
+              chooseLabel={c.chooseMarketImage}
+              changeLabel={t.authForm.changePhoto}
+              removeLabel={t.authForm.removePhoto}
+              value={selectedImage ?? null}
+              error={errors.image?.message}
+              onChange={(file) =>
+                form.setValue("image", (file ?? undefined) as File, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
+            />
+          </div>
+          <FormField id="marketDetails" label={c.marketDetails} error={errors.description?.message}>
+            <textarea
+              id="marketDetails"
+              rows={3}
+              placeholder={c.marketDetailsPlaceholder}
+              className={textareaClass}
+              {...fieldErrorProps("marketDetails", errors.description?.message)}
+              {...form.register("description")}
+            />
+          </FormField>
+          <button type="submit" disabled={submitting} className={submitClass}>
+            {submitting ? c.sendingMarketRequest : c.sendMarketRequest}
+          </button>
+        </form>
+        {modals}
+      </CreateShell>
+    </BusinessCreateGuard>
+  );
+}

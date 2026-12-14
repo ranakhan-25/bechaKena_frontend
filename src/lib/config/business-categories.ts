@@ -51,3 +51,41 @@ export const businessCategoryKeys = businessCategories.map(
 export function businessCategoryLabel(key: string, language: Language): string {
   return businessCategories.find((category) => category.key === key)?.label[language] ?? key;
 }
+
+/**
+ * Dynamic categories hook (user rule, 2026-12-14): business
+ * registration/create, product create and filters read categories
+ * from GET /categories (admin-managed, active only); the seed list
+ * above is only the fallback before the backend is live / admin
+ * changes anything. Inactive/deleted categories never appear.
+ */
+import { useQuery } from "@tanstack/react-query";
+
+import { categoriesService } from "@/lib/api/project-api";
+
+export interface CategoryOption {
+  key: string;
+  label: { bn: string; en: string };
+}
+
+export function useCategories(): CategoryOption[] {
+  const query = useQuery({
+    queryKey: ["categories"],
+    queryFn: categoriesService.list,
+    retry: false,
+    staleTime: 60_000,
+  });
+  const items = (query.data?.items ?? [])
+    .filter((category) => category.isActive && category.status !== "deleted")
+    .sort((a, b) => a.order - b.order);
+  if (!items.length) {
+    return businessCategories.map((category) => ({
+      key: category.key,
+      label: category.label,
+    }));
+  }
+  return items.map((category) => ({
+    key: category.key,
+    label: { bn: category.nameBn, en: category.nameEn },
+  }));
+}

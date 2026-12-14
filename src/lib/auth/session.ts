@@ -30,6 +30,15 @@ export interface SessionUser {
   };
   /** Only for staff accounts; owners have full access to their business. */
   staffPermissions?: StaffPermission[];
+  /**
+   * Per-user permission + sidebar-menu tick selections set by admin
+   * (user rules, 2026-12-14). GET /auth/me returns them; the
+   * dashboard sidebar renders from this dynamic menu data (role
+   * menus + per-user override), never a hardcoded list. Absent =
+   * role defaults from the seed config.
+   */
+  permissions?: string[];
+  menus?: string[];
 }
 
 /**

@@ -3,14 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { AdminBusinesses } from "@/components/admin/admin-businesses";
+import { AdminCategories } from "@/components/admin/admin-categories";
+import { AdminMarkets } from "@/components/admin/admin-markets";
+import { AdminManagedList, AdminUsers } from "@/components/admin/admin-management";
+import { AdminRolesPage } from "@/components/admin/admin-roles";
+import { CreateEntryButton } from "@/components/create/business-gate";
 import { DashboardEmptyState } from "@/components/dashboard/empty-state";
 import { EmployeeJoinRequests } from "@/components/dashboard/employee-join-requests";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAuth } from "@/lib/auth/auth-context";
-import {
-  dashboardConfigByRole,
-  type DashboardSectionKey,
-} from "@/lib/config/dashboard-menus";
+import { dashboardConfigByRole, type DashboardSectionKey } from "@/lib/config/dashboard-menus";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 
@@ -47,6 +50,25 @@ export function DashboardSection({ section }: { section: string }) {
       />
       {user.role === "SHOPKEEPER" && sectionKey === "employees" ? (
         <EmployeeJoinRequests />
+      ) : user.role === "SHOPKEEPER" && sectionKey === "products" ? (
+        <div className="space-y-4">
+          {/* Same product create form as the /products hero button
+              (user rule, 2026-12-14) — never a duplicate form. */}
+          <CreateEntryButton kind="product" href={routes.productCreate} />
+          <DashboardEmptyState description={t.dashboards.emptyDescription} />
+        </div>
+      ) : user.role === "ADMIN" && sectionKey === "businesses" ? (
+        <AdminBusinesses />
+      ) : user.role === "ADMIN" && sectionKey === "products" ? (
+        <AdminManagedList kind="products" />
+      ) : user.role === "ADMIN" && sectionKey === "markets" ? (
+        <AdminMarkets />
+      ) : user.role === "ADMIN" && sectionKey === "categories" ? (
+        <AdminCategories />
+      ) : user.role === "ADMIN" && sectionKey === "users" ? (
+        <AdminUsers />
+      ) : user.role === "ADMIN" && sectionKey === "rolesPermissions" ? (
+        <AdminRolesPage />
       ) : (
         <DashboardEmptyState description={t.dashboards.emptyDescription} />
       )}

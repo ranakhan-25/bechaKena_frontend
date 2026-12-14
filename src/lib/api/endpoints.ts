@@ -20,7 +20,14 @@ export const endpoints = {
   shops: { base: "/shops" },
   /** Public all-businesses listing (navbar Shop dropdown). */
   businesses: { base: "/businesses" },
-  markets: { base: "/markets" },
+  markets: {
+    base: "/markets",
+    /** Market creation requests: ব্যবসায়ী requests, admin approves
+     *  (user rule, 2026-12-14) — see src/types/create.ts. */
+    requests: "/markets/requests",
+    approveRequest: (id: string) => `/markets/requests/${id}/approve`,
+    rejectRequest: (id: string) => `/markets/requests/${id}/reject`,
+  },
   categories: { base: "/categories" },
   products: { base: "/products" },
   orders: { base: "/orders" },
@@ -38,6 +45,44 @@ export const endpoints = {
   /** Public landing data (hero stats); product search uses products.base?search= */
   public: { stats: "/public/stats" },
   chat: { base: "/chat" },
+  /** Dynamic sidebar menus for the logged-in user (role + per-user ticks). */
+  sidebarMenus: "/sidebar-menus",
   files: { base: "/files" },
-  admin: { base: "/admin" },
+  /**
+   * Admin full control (user rule, 2026-12-14): admin-only endpoints,
+   * enforced server-side — see src/types/admin.ts for the contract.
+   */
+  admin: {
+    base: "/admin",
+    users: "/admin/users",
+    user: (id: string) => `/admin/users/${id}`,
+    banUser: (id: string) => `/admin/users/${id}/ban`,
+    unbanUser: (id: string) => `/admin/users/${id}/unban`,
+    approveUser: (id: string) => `/admin/users/${id}/approve`,
+    rejectUser: (id: string) => `/admin/users/${id}/reject`,
+    restoreUser: (id: string) => `/admin/users/${id}/restore`,
+    roles: "/admin/roles",
+    role: (key: string) => `/admin/roles/${key}`,
+    permissions: "/admin/permissions",
+    permission: (key: string) => `/admin/permissions/${key}`,
+    assignUserRole: (id: string) => `/admin/users/${id}/assign`,
+    sidebarMenus: "/admin/sidebar-menus",
+    sidebarMenu: (key: string) => `/admin/sidebar-menus/${key}`,
+    categories: "/admin/categories",
+    category: (key: string) => `/admin/categories/${key}`,
+    restoreCategory: (key: string) => `/admin/categories/${key}/restore`,
+    restoreMarket: (id: string) => `/admin/markets/${id}/restore`,
+    marketBusinesses: (id: string) => `/admin/markets/${id}/businesses`,
+    products: "/admin/products",
+    product: (id: string) => `/admin/products/${id}`,
+    productStatus: (id: string) => `/admin/products/${id}/status`,
+    businesses: "/admin/businesses",
+    business: (id: string) => `/admin/businesses/${id}`,
+    businessStatus: (id: string) => `/admin/businesses/${id}/status`,
+    approveBusiness: (id: string) => `/admin/businesses/${id}/approve`,
+    restoreBusiness: (id: string) => `/admin/businesses/${id}/restore`,
+    markets: "/admin/markets",
+    market: (id: string) => `/admin/markets/${id}`,
+    marketStatus: (id: string) => `/admin/markets/${id}/status`,
+  },
 } as const;

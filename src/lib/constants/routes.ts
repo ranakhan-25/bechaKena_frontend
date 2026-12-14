@@ -27,6 +27,12 @@ export const routes = {
   products: "/products",
   businesses: "/businesses",
   markets: "/markets",
+  /** Create-form pages (user rule, 2026-12-14): hero/banner buttons on
+   *  /products, /businesses and /markets redirect here; the ব্যবসায়ী
+   *  dashboard পণ্য section links to the SAME product form. */
+  productCreate: "/products/create",
+  businessCreate: "/businesses/create",
+  marketCreate: "/markets/create",
   /** Every navbar menu has its own route/page (user rule,
    *  2026-12-13) — no navbar menu is a landing-page anchor. */
   about: "/about",
