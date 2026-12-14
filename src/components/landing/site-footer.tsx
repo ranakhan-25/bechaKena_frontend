@@ -58,9 +58,9 @@ export function SiteFooter() {
             <BrandLogo
               src={footerLogoSrc(logoContact)}
               brand={brand}
-              width={210}
-              height={53}
-              className="h-11 w-auto max-w-[210px] object-contain sm:h-12"
+              width={300}
+              height={76}
+              className="h-16 w-auto max-w-[260px] object-contain sm:h-[72px] sm:max-w-[300px]"
             />
           </Link>
           <p className="mt-2 max-w-md text-sm leading-[1.55] text-stone-600 sm:mt-3 sm:text-base">{footer.description}</p>
@@ -129,14 +129,17 @@ export function SiteFooter() {
         </nav>
       </div>
       {background?.showBottomImage && background.bottomImage ? (
-        <div className={cn(landingContainerClass, "relative z-10 py-5 sm:py-6")}>
+        <div className={cn(landingContainerClass, "relative z-10 flex justify-center py-5 sm:py-6")}>
+          {/* User rule (2026-12-14): payment/bottom image takes
+              two-thirds of the footer width, centred, above the
+              “বেচাকেনা — ক্রেতা ও ব্যবসায়ীর এক ঠিকানা” note. */}
           <Image
             src={background.bottomImage}
             alt={language === "bn" ? background.bottomImageAltBn : background.bottomImageAltEn}
             width={1280}
             height={220}
             unoptimized={/\.svg($|\?)/i.test(background.bottomImage)}
-            className="h-auto w-full rounded-lg object-cover"
+            className="h-auto w-2/3 rounded-lg object-contain"
           />
         </div>
       ) : null}

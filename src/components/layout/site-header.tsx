@@ -123,10 +123,10 @@ export function SiteHeader() {
           <BrandLogo
             src={logoContact.navbarLogo}
             brand={brand}
-            width={190}
-            height={48}
+            width={240}
+            height={60}
             priority
-            className="h-9 w-auto max-w-[150px] object-contain lg:h-11 lg:max-w-[190px]"
+            className="h-12 w-auto max-w-[200px] object-contain lg:h-14 lg:max-w-[240px]"
           />
         </Link>
 
