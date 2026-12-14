@@ -23,6 +23,7 @@ import {
   useAdminPagination,
 } from "@/components/admin/admin-shared";
 import { useAdminRoles, useRoleLabel } from "@/components/admin/admin-management-roles";
+import { LocalizedKeyChips } from "@/components/admin/localized-key-chips";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { CentreModal } from "@/components/ui/centre-modal";
@@ -360,14 +361,22 @@ export function AdminRolesPage() {
                     </AdminRow>
                     {detailKey === role.key ? (
                       <div className="mx-2 mb-2 space-y-1 rounded-lg border border-blue-100 bg-blue-50/60 p-3 text-xs text-stone-700 sm:text-sm md:mx-4">
-                        <p>
-                          <span className="font-medium text-stone-900">{a.permissions}: </span>
-                          {role.permissions.length ? role.permissions.join(", ") : a.noPermissions}
-                        </p>
-                        <p>
-                          <span className="font-medium text-stone-900">{a.menus}: </span>
-                          {role.menus.length ? role.menus.join(", ") : a.noPermissions}
-                        </p>
+                        <div>
+                          <span className="font-medium text-stone-900">{a.permissions}:</span>
+                          <LocalizedKeyChips
+                            kind="permissions"
+                            keys={role.permissions}
+                            emptyLabel={a.noPermissions}
+                          />
+                        </div>
+                        <div>
+                          <span className="font-medium text-stone-900">{a.menus}:</span>
+                          <LocalizedKeyChips
+                            kind="menus"
+                            keys={role.menus}
+                            emptyLabel={a.noPermissions}
+                          />
+                        </div>
                         <p>
                           <span className="font-medium text-stone-900">{a.assignedUsers}: </span>
                           {users.filter((user) => user.role === role.key).length

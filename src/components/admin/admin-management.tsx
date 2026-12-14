@@ -26,6 +26,7 @@ import {
 import { AdminCreateUserForm } from "@/components/admin/admin-create-user-form";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { useAdminRoles, useRoleLabel } from "@/components/admin/admin-management-roles";
+import { LocalizedKeyChips } from "@/components/admin/localized-key-chips";
 import { MarketRequests } from "@/components/admin/market-requests";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
 import { FormField } from "@/components/auth/form-field";
@@ -431,14 +432,18 @@ export function AdminUsers() {
                   ) : null}
                   {user.permissions?.length ? (
                     <div>
-                      <dt className="inline font-medium text-stone-900">{a.permissions}: </dt>
-                      <dd className="inline break-all">{user.permissions.join(", ")}</dd>
+                      <dt className="font-medium text-stone-900">{a.permissions}:</dt>
+                      <dd>
+                        <LocalizedKeyChips kind="permissions" keys={user.permissions} />
+                      </dd>
                     </div>
                   ) : null}
                   {user.menus?.length ? (
                     <div>
-                      <dt className="inline font-medium text-stone-900">{a.menus}: </dt>
-                      <dd className="inline break-all">{user.menus.join(", ")}</dd>
+                      <dt className="font-medium text-stone-900">{a.menus}:</dt>
+                      <dd>
+                        <LocalizedKeyChips kind="menus" keys={user.menus} />
+                      </dd>
                     </div>
                   ) : null}
                 </dl>
