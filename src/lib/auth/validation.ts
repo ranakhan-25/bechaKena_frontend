@@ -93,12 +93,24 @@ function createRoleSchema(m: ValidationMessages) {
     .transform((value) => value as RegisterableRole);
 }
 
+/**
+ * Login-family role schema: built-in roles PLUS admin-created
+ * dynamic role keys (the login select is fed from GET /roles).
+ * Registration keeps the built-in-only schema above.
+ */
+function createLoginRoleSchema(m: ValidationMessages) {
+  return z
+    .string()
+    .refine((value) => value !== "", { message: m.role })
+    .transform((value) => value as RegisterableRole);
+}
+
 /** Which auth surface a form is on: public pages or the admin pages. */
 export type AuthVariant = "public" | "admin";
 
 function createVariantRoleSchema(m: ValidationMessages, variant: AuthVariant) {
   // Admin pages fix the role to ADMIN (no select is shown there).
-  return variant === "admin" ? z.literal(ROLES.ADMIN) : createRoleSchema(m);
+  return variant === "admin" ? z.literal(ROLES.ADMIN) : createLoginRoleSchema(m);
 }
 
 export function createLoginSchema(language: Language, variant: AuthVariant = "public") {
@@ -124,7 +136,7 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
       email: createEmailSchema(m),
       password: createPasswordSchema(m),
       confirmPassword: z.string().min(1, m.confirmPasswordRequired),
-      role: createVariantRoleSchema(m, variant),
+      role: variant === "admin" ? z.literal(ROLES.ADMIN) : createRoleSchema(m),
       // Profile image is optional (user rule) — never required to register.
       image: createOptionalImageSchema(m),
       // Business info (user rule, 2026-12-13): the extra ব্যবসার তথ্য
@@ -235,7 +247,7 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
 
 export function createForgotPasswordSchema(language: Language) {
   const m = dictionaries[language].validation;
-  return z.object({ identifier: createIdentifierSchema(m), role: createRoleSchema(m) });
+  return z.object({ identifier: createIdentifierSchema(m), role: createLoginRoleSchema(m) });
 }
 
 export function createResetPasswordSchema(language: Language) {
@@ -243,7 +255,7 @@ export function createResetPasswordSchema(language: Language) {
   return z
     .object({
       otp: createOtpSchema(m),
-      role: createRoleSchema(m),
+      role: createLoginRoleSchema(m),
       newPassword: createPasswordSchema(m),
       confirmPassword: z.string().min(1, m.confirmNewPasswordRequired),
     })

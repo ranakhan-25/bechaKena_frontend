@@ -458,3 +458,19 @@ export const sidebarMenusService = {
 export const categoriesService = {
   list: () => api.get<AdminCategoryList>(endpoints.categories.base),
 };
+
+/**
+ * Public role list for the login select: built-in ক্রেতা/ব্যবসায়ী/
+ * কর্মচারী plus admin-created dynamic roles (GET /roles, admin
+ * excluded). Registration stays built-in only. Until the backend
+ * answers, the select shows the three built-in roles only.
+ */
+export interface PublicRoleOption {
+  key: string;
+  nameBn: string;
+  nameEn: string;
+  isBuiltIn: boolean;
+}
+export const publicRolesService = {
+  list: () => api.get<{ items: PublicRoleOption[] }>(endpoints.roles),
+};

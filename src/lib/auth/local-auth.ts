@@ -169,7 +169,7 @@ function readOtps(): Record<string, LocalOtp> {
   return otps && typeof otps === "object" ? otps : {};
 }
 
-function otpKey(purpose: OtpPurpose, role: Role, identifier: string): string {
+function otpKey(purpose: OtpPurpose, role: string, identifier: string): string {
   return `${purpose}:${role}:${identifier}`;
 }
 
@@ -188,7 +188,7 @@ export function normaliseIdentifier(value: string): string {
 function findAccount(
   accounts: LocalAccount[],
   identifier: string,
-  role: Role,
+  role: string,
 ): LocalAccount | undefined {
   const id = normaliseIdentifier(identifier);
   return accounts.find(
@@ -405,7 +405,7 @@ async function issueOtp(
 
 async function verifyOtpRecord(
   purpose: OtpPurpose,
-  role: Role,
+  role: string,
   identifier: string,
   code: string,
 ): Promise<LocalAccount> {

@@ -36,7 +36,7 @@ export function ForgotPasswordForm() {
   const { language, t, formatNumber } = useLanguage();
   const toast = useToast();
   const [identifier, setIdentifier] = useState<string>();
-  const [role, setRole] = useState<RegisterableRole | "">("");
+  const [role, setRole] = useState<string>("");
   const [done, setDone] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [resending, setResending] = useState(false);
@@ -138,6 +138,7 @@ export function ForgotPasswordForm() {
         className="space-y-4"
       >
         <RoleSelect
+          includeDynamicRoles
           id="forgot-role"
           label={t.authForm.accountRole}
           value={role}

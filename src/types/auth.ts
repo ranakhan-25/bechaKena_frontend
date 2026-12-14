@@ -114,8 +114,9 @@ export interface LoginRequest {
   /** Bangladeshi mobile (01XXXXXXXXX) or email. */
   identifier: string;
   password: string;
-  /** Role picked on the login page; backend verifies the real role. */
-  role: Role;
+  /** Role picked on the login page (built-in or dynamic role key);
+   *  backend verifies the real role. */
+  role: string;
 }
 
 /** Business info a ব্যবসায়ী gives at registration (user rule, 2026-12-13). */
@@ -182,7 +183,7 @@ export interface SendOtpRequest {
   phone: string;
   purpose: OtpPurpose;
   /** Role picked on the login page (purpose LOGIN); backend verifies. */
-  role?: Role;
+  role?: string;
 }
 
 export interface VerifyOtpRequest {
@@ -190,22 +191,22 @@ export interface VerifyOtpRequest {
   otp: string;
   purpose: OtpPurpose;
   /** Role picked on the login page (purpose LOGIN); backend verifies. */
-  role?: Role;
+  role?: string;
 }
 
 export interface ForgotPasswordRequest {
   /** Bangladeshi mobile (01XXXXXXXXX) or email. */
   identifier: string;
-  /** Which account (ক্রেতা/ব্যবসায়ী/কর্মচারী) — same identifier may hold all. */
-  role: Role;
+  /** Which account (built-in or dynamic role) — same identifier may hold all. */
+  role: string;
 }
 
 export interface ResetPasswordRequest {
   identifier: string;
   otp: string;
   newPassword: string;
-  /** Which account (ক্রেতা/ব্যবসায়ী/কর্মচারী) — OTP scoped by identifier+role. */
-  role: Role;
+  /** Which account (built-in or dynamic role) — OTP scoped by identifier+role. */
+  role: string;
 }
 
 export interface AuthResponse {

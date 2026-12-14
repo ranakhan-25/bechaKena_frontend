@@ -42,7 +42,7 @@ export function VerifyOtpForm() {
     () => searchParams.get("phone") ?? undefined,
   );
   // Same phone may hold both accounts; role scopes the OTP lookup.
-  const [role, setRole] = useState<RegisterableRole | "">(() => {
+  const [role, setRole] = useState<string>(() => {
     const fromUrl = searchParams.get("role");
     return (PUBLIC_ROLES as readonly string[]).includes(fromUrl ?? "")
       ? (fromUrl as RegisterableRole)
@@ -131,6 +131,7 @@ export function VerifyOtpForm() {
       <div className="space-y-4">
         {purpose === "LOGIN" ? (
           <RoleSelect
+          includeDynamicRoles
             id="verify-role"
             label={t.authForm.loggingInAs}
             value={role}
@@ -175,6 +176,7 @@ export function VerifyOtpForm() {
     >
       {purpose === "LOGIN" ? (
         <RoleSelect
+          includeDynamicRoles
           id="verify-role"
           label={t.authForm.loggingInAs}
           value={role}

@@ -174,7 +174,7 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
               value={selectedRole as Exclude<Role, "ADMIN"> | ""}
               error={errors.role?.message}
               onChange={(role) => {
-                form.setValue("role", role, { shouldValidate: true, shouldDirty: true });
+                form.setValue("role", role as Exclude<Role, "ADMIN">, { shouldValidate: true, shouldDirty: true });
                 // Prefill owner name from the account name if already
                 // typed; the field stays fully editable.
                 if (role === ROLES.SHOPKEEPER && !form.getValues("business.ownerName")) {

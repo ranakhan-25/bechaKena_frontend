@@ -106,9 +106,9 @@ function seedForUser(user: SessionUser): ResolvedSidebarMenu[] {
 }
 
 function fromApi(items: SidebarMenu[]): ResolvedSidebarMenu[] {
+  // Backend returns menus in the user's tick order — preserve it.
   return items
     .filter((item) => item.isActive)
-    .sort((a, b) => a.order - b.order)
     .map((item) => ({
       key: item.key,
       labelBn: item.labelBn,

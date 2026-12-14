@@ -58,7 +58,7 @@ export function LoginForm({ variant = "public" }: { variant?: AuthVariant }) {
   const queryRole = isAdmin ? undefined : publicRoleFromQuery(searchParams.get("role"));
   // Same email/phone may hold both a ক্রেতা and a ব্যবসায়ী account, so the
   // user picks which one they are logging into (shared by both tabs).
-  const [role, setRole] = useState<Role | "">(isAdmin ? ROLES.ADMIN : (queryRole ?? ""));
+  const [role, setRole] = useState<string>(isAdmin ? ROLES.ADMIN : (queryRole ?? ""));
   const [otpPhone, setOtpPhone] = useState<string>();
   const [blockedKind, setBlockedKind] = useState<"banned" | "rejected" | null>(null);
   const [otpCountdown, setOtpCountdown] = useState(0);
@@ -135,7 +135,7 @@ export function LoginForm({ variant = "public" }: { variant?: AuthVariant }) {
     }
   };
 
-  const changeRole = (next: Role) => {
+  const changeRole = (next: string) => {
     setRole(next);
     passwordForm.setValue("role", next, { shouldValidate: true });
     phoneForm.setValue("role", next, { shouldValidate: true });
@@ -151,9 +151,10 @@ export function LoginForm({ variant = "public" }: { variant?: AuthVariant }) {
       {isAdmin ? null : (
         <div className="mb-3.5">
           <RoleSelect
+            includeDynamicRoles
             id="login-role"
             label={t.authForm.loggingInAs}
-            value={role as Exclude<Role, "ADMIN"> | ""}
+            value={role}
             className="py-2.5"
             error={
               passwordForm.formState.errors.role?.message ??

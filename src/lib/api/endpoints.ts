@@ -47,6 +47,8 @@ export const endpoints = {
   chat: { base: "/chat" },
   /** Dynamic sidebar menus for the logged-in user (role + per-user ticks). */
   sidebarMenus: "/sidebar-menus",
+  /** Public roles (built-in + admin-created dynamic) for the login select. */
+  roles: "/roles",
   files: { base: "/files" },
   /**
    * Admin full control (user rule, 2026-12-14): admin-only endpoints,

@@ -30,23 +30,28 @@ export function DashboardSection({ section }: { section: string }) {
   const router = useRouter();
 
   const item = user
-    ? dashboardConfigByRole[user.role].menus.find((menu) => menu.section === section)
+    ? dashboardConfigByRole[user.role]?.menus.find((menu) => menu.section === section)
     : undefined;
+  // Dynamic-role users reach a section when admin ticked its menu
+  // for them (menu key = section slug for the shared sections).
+  const dynamicAllowed = Boolean(
+    user && !item && user.menus?.includes(section),
+  );
 
   useEffect(() => {
-    if (user && !item) router.replace(routes.dashboard);
-  }, [item, router, user]);
+    if (user && !item && !dynamicAllowed) router.replace(routes.dashboard);
+  }, [dynamicAllowed, item, router, user]);
 
-  if (!user || !item || !item.section) {
+  if (!user || (!item?.section && !dynamicAllowed)) {
     return <p className="py-12 text-center font-medium text-stone-600">{t.common.loading}</p>;
   }
 
-  const sectionKey: DashboardSectionKey = item.section;
+  const sectionKey = (item?.section ?? section) as DashboardSectionKey;
   return (
     <div>
       <PageHeader
-        title={t.dashboards.menu[item.key]}
-        description={t.dashboards.sections[sectionKey]}
+        title={item ? t.dashboards.menu[item.key] : section}
+        description={t.dashboards.sections[sectionKey] ?? t.dashboards.emptyDescription}
       />
       {user.role === "SHOPKEEPER" && sectionKey === "employees" ? (
         <EmployeeJoinRequests />
