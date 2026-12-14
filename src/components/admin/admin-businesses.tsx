@@ -5,17 +5,21 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 
 import {
+  ActionMenu,
   AdminListState,
+  AdminPagination,
+  AdminRow,
+  AdminTable,
   StatusBadge,
-  adminActionClass,
-  adminCardClass,
-  adminDangerActionClass,
-  adminPrimaryActionClass,
+  adminGreenButtonClass,
+  adminMenuDangerItemClass,
+  adminMenuItemClass,
   formatAdminTime,
   useAdminConfirm,
+  useAdminPagination,
 } from "@/components/admin/admin-shared";
 import { FormField } from "@/components/auth/form-field";
-import { ShareIconButton, ShareModal, type ShareTarget } from "@/components/share/share-modal";
+import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
 import { BusinessInfoFields } from "@/components/business/business-info-fields";
 import { CentreModal } from "@/components/ui/centre-modal";
 import { Input } from "@/components/ui/input";
@@ -24,7 +28,6 @@ import { adminService } from "@/lib/api/project-api";
 import { businessCategories } from "@/lib/config/business-categories";
 import { ROLES } from "@/lib/constants/roles";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { cn } from "@/lib/utils/cn";
 import {
   createBusinessCreateSchema,
   type BusinessCreateFormInput,
@@ -35,19 +38,19 @@ import { useForm, useWatch } from "react-hook-form";
 import type { AdminManagedItem, ManagedItemStatus } from "@/types/admin";
 
 /**
- * Admin ব্যবসা section (user screenshot + instruction, 2026-12-14):
- * admin creates a new business here, updates / deletes (soft) /
- * RESTORES any business, approves or sets pending/suspended, and
- * views full details. ALL businesses list below as cards with a
- * GRID view / COLUMN (list) view toggle, search + status filter.
- * Status model pending/approved/suspended/deleted — only approved
- * businesses show on public /businesses. Destructive/status
- * actions confirm in the big centre modal; results in the centre
- * modal. Honest empty state, no demo data. Admin-only server-side
- * (src/types/admin.ts).
+ * Admin ব্যবসা section (user rules, 2026-12-14): admin creates a
+ * new business here, updates / deletes (soft) / RESTORES any
+ * business, approves or sets pending/suspended, views details and
+ * shares the public link. List is ROWS on desktop / small compact
+ * cards on mobile (never a card grid), search + status filter,
+ * static pagination (5/page default, per-page dropdown), ALL row
+ * actions inside the three-dot menu. Status model
+ * pending/approved/suspended/deleted — only approved businesses
+ * show on public /businesses. Centre-modal confirmations/results;
+ * honest empty state, no demo data. Admin-only server-side.
  */
 
-type ViewMode = "grid" | "list";
+const GRID = "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto_auto]";
 
 function businessStatusLabel(
   status: ManagedItemStatus,
@@ -71,7 +74,6 @@ export function AdminBusinesses() {
   const a = t.adminManage;
   const queryClient = useQueryClient();
   const { ask, showSuccess, showError, modals } = useAdminConfirm();
-  const [view, setView] = useState<ViewMode>("grid");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [showCreate, setShowCreate] = useState(false);
@@ -96,6 +98,7 @@ export function AdminBusinesses() {
         .some((value) => (value as string).toLowerCase().includes(needle));
     });
   }, [query.data, search, statusFilter]);
+  const pagination = useAdminPagination(items, [search, statusFilter]);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["admin-managed", "businesses"] });
@@ -104,20 +107,46 @@ export function AdminBusinesses() {
   const categoryLabel = (key?: string | null) =>
     businessCategories.find((category) => category.key === key)?.label[language] ?? key ?? "";
 
-  const actions = (item: AdminManagedItem) => (
-    <div className="mt-3 flex flex-wrap gap-2">
-      <button type="button" className={adminActionClass} onClick={() => setDetails(item)}>
+  const rowActions = (item: AdminManagedItem) => (
+    <ActionMenu label={`${t.adminList.actionMenu}: ${item.name}`}>
+      <button
+        type="button"
+        role="menuitem"
+        className={adminMenuItemClass}
+        onClick={() => setDetails(item)}
+      >
         {a.details}
       </button>
+      <button
+        type="button"
+        role="menuitem"
+        className={adminMenuItemClass}
+        onClick={() =>
+          setShareTarget({
+            name: item.name,
+            path: `/businesses/${item.id}`,
+            text: [categoryLabel(item.category), item.location].filter(Boolean).join(" · "),
+            isPublic: item.status === "approved" || item.status === "active",
+          })
+        }
+      >
+        {a.share}
+      </button>
       {item.status !== "deleted" ? (
-        <button type="button" className={adminActionClass} onClick={() => setEditing(item)}>
+        <button
+          type="button"
+          role="menuitem"
+          className={adminMenuItemClass}
+          onClick={() => setEditing(item)}
+        >
           {a.update}
         </button>
       ) : null}
       {item.status === "pending" || item.status === "suspended" ? (
         <button
           type="button"
-          className={adminPrimaryActionClass}
+          role="menuitem"
+          className={adminMenuItemClass}
           onClick={() =>
             ask({
               message: a.confirmApprove(item.name),
@@ -133,7 +162,8 @@ export function AdminBusinesses() {
       {item.status === "approved" || item.status === "active" ? (
         <button
           type="button"
-          className={adminActionClass}
+          role="menuitem"
+          className={adminMenuItemClass}
           onClick={() =>
             ask({
               message: a.confirmStatus(item.name, a.statusPending),
@@ -149,7 +179,8 @@ export function AdminBusinesses() {
       {item.status !== "suspended" && item.status !== "deleted" ? (
         <button
           type="button"
-          className={adminDangerActionClass}
+          role="menuitem"
+          className={adminMenuDangerItemClass}
           onClick={() =>
             ask({
               message: a.confirmStatus(item.name, a.statusSuspended),
@@ -165,7 +196,8 @@ export function AdminBusinesses() {
       {item.status === "deleted" || item.status === "suspended" ? (
         <button
           type="button"
-          className={adminPrimaryActionClass}
+          role="menuitem"
+          className={adminMenuItemClass}
           onClick={() =>
             ask({
               message: a.confirmRestore(item.name),
@@ -181,7 +213,8 @@ export function AdminBusinesses() {
       {item.status !== "deleted" ? (
         <button
           type="button"
-          className={adminDangerActionClass}
+          role="menuitem"
+          className={adminMenuDangerItemClass}
           onClick={() =>
             ask({
               message: a.confirmDeleteItem(item.name),
@@ -194,68 +227,15 @@ export function AdminBusinesses() {
           {a.delete}
         </button>
       ) : null}
-    </div>
-  );
-
-  const cardBody = (item: AdminManagedItem) => (
-    <>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex min-w-0 items-start gap-3">
-          {item.image ? (
-            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
-              <Image src={item.image} alt={item.name} fill sizes="48px" className="object-cover" />
-            </span>
-          ) : (
-            <span
-              aria-hidden="true"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-600 via-teal-600 to-amber-600 text-base font-bold text-white"
-            >
-              {item.name.charAt(0)}
-            </span>
-          )}
-          <div className="min-w-0">
-            <h3 className="truncate text-sm font-bold text-stone-900 sm:text-base">{item.name}</h3>
-            <p className="mt-0.5 text-xs text-stone-600 sm:text-sm">
-              {item.category ? `${a.category}: ${categoryLabel(item.category)} · ` : ""}
-              {item.ownerName ? `${a.owner}: ${item.ownerName}` : ""}
-            </p>
-            <p className="mt-0.5 text-xs text-stone-600 sm:text-sm">
-              {item.location ? `${a.location}: ${item.location} · ` : ""}
-              {a.createdAt}: {formatAdminTime(item.createdAt, language)}
-            </p>
-          </div>
-        </div>
-        <span className="flex shrink-0 items-center gap-2">
-          <StatusBadge status={item.status} label={businessStatusLabel(item.status, t)} />
-          <ShareIconButton
-            label={`${a.share}: ${item.name}`}
-            onClick={() =>
-              setShareTarget({
-                name: item.name,
-                path: `/businesses/${item.id}`,
-                text: [categoryLabel(item.category), item.location].filter(Boolean).join(" · "),
-                isPublic: item.status === "approved" || item.status === "active",
-              })
-            }
-          />
-        </span>
-      </div>
-      {actions(item)}
-    </>
+    </ActionMenu>
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-bold text-stone-900 sm:text-lg">{a.businessesTitle}</h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
-            {a.listDescription}
-          </p>
-        </div>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
-          className={adminPrimaryActionClass}
+          className={adminGreenButtonClass}
           onClick={() => setShowCreate((value) => !value)}
         >
           + {a.createBusinessAdmin}
@@ -294,33 +274,6 @@ export function AdminBusinesses() {
           <option value="suspended">{a.statusSuspended}</option>
           <option value="deleted">{a.statusDeleted}</option>
         </Select>
-        <div
-          role="group"
-          aria-label={`${a.gridView} / ${a.listView}`}
-          className="flex rounded-lg bg-stone-100 p-1"
-        >
-          {(
-            [
-              { value: "grid", label: a.gridView },
-              { value: "list", label: a.listView },
-            ] as const
-          ).map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={view === option.value}
-              onClick={() => setView(option.value)}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-xs font-semibold transition sm:text-sm",
-                view === option.value
-                  ? "bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 text-white shadow-sm"
-                  : "text-stone-600 hover:text-stone-900",
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       <AdminListState
@@ -330,24 +283,66 @@ export function AdminBusinesses() {
         isEmpty={items.length === 0}
         emptyLabel={a.emptyBusinesses}
       >
-        {view === "grid" ? (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {items.map((item) => (
-              <article key={item.id} className={adminCardClass}>
-                {cardBody(item)}
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {items.map((item) => (
-              <article key={item.id} className={adminCardClass}>
-                {cardBody(item)}
-              </article>
-            ))}
-          </div>
-        )}
+        <AdminTable
+          gridClass={GRID}
+          columns={[
+            t.adminList.columnName,
+            t.adminList.columnCategory,
+            t.adminList.columnCreated,
+            t.adminList.columnStatus,
+            t.adminList.actions,
+          ]}
+        >
+          {pagination.pageItems.map((item) => (
+            <AdminRow key={item.id} gridClass={GRID}>
+              <div className="flex min-w-0 flex-1 items-start gap-2.5 md:items-center">
+                {item.image ? (
+                  <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg sm:h-11 sm:w-11">
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      sizes="44px"
+                      className="object-cover"
+                    />
+                  </span>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-600 via-teal-600 to-amber-600 text-sm font-bold text-white sm:h-11 sm:w-11"
+                  >
+                    {item.name.charAt(0)}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-bold text-stone-900">{item.name}</h3>
+                  <p className="mt-0.5 truncate text-xs text-stone-600">
+                    {item.ownerName ? `${a.owner}: ${item.ownerName}` : ""}
+                    {item.location ? ` · ${item.location}` : ""}
+                  </p>
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5 md:hidden">
+                    <StatusBadge status={item.status} label={businessStatusLabel(item.status, t)} />
+                    <span className="text-[11px] text-stone-500">
+                      {formatAdminTime(item.createdAt, language)}
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <p className="hidden truncate text-sm text-stone-700 md:block">
+                {item.category ? categoryLabel(item.category) : "—"}
+              </p>
+              <p className="hidden text-sm text-stone-600 md:block">
+                {formatAdminTime(item.createdAt, language)}
+              </p>
+              <span className="hidden md:block">
+                <StatusBadge status={item.status} label={businessStatusLabel(item.status, t)} />
+              </span>
+              {rowActions(item)}
+            </AdminRow>
+          ))}
+        </AdminTable>
       </AdminListState>
+      <AdminPagination pagination={pagination} />
 
       {details ? (
         <CentreModal

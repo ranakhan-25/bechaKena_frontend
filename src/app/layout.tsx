@@ -47,7 +47,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="bn">
-      <body className="min-h-screen bg-stone-50 text-stone-900 antialiased">
+      {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla
+          cz-shortcut-listen) inject attributes on <body> before React
+          hydrates — that mismatch is not an app bug. */}
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-stone-50 text-stone-900 antialiased"
+      >
         <StructuredData />
         {/* Main layout width (user rule, 2026-12-13): the whole site
             lives inside max-w-7xl with margin-x auto, so banner/hero/

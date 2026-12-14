@@ -195,6 +195,7 @@ export interface AdminRole {
   menus: string[];
   /** How many users currently hold this role. */
   userCount?: number;
+  createdAt?: string | null;
 }
 
 /**
@@ -238,7 +239,9 @@ export interface AdminPermission {
   nameEn: string;
   module: string;
   description?: string | null;
+  /** System built-in (protected, no delete) vs admin-created custom. */
   isBuiltIn?: boolean;
+  createdAt?: string | null;
 }
 
 export interface AdminPermissionList {
@@ -377,10 +380,28 @@ export interface SidebarMenu {
   labelEn: string;
   /** Icon key from the existing gradient icon set. */
   icon: string;
-  /** Internal route path, validated against real dashboard routes. */
-  route: string;
+  /**
+   * Internal route path; null/empty = parent GROUP header
+   * (collapsible in the sidebar, children nested under it).
+   */
+  route: string | null;
   order: number;
   isActive: boolean;
+  /** Parent menu key for nesting; null/undefined = root level. */
+  parentKey?: string | null;
+  /** Which dashboard the menu belongs to (admin/business/customer/employee). */
+  targetModule?: string;
+  /** Role visibility: "all" or a role key. */
+  visibility?: string;
+  /** Nested children (GET /sidebar-menus returns a tree). */
+  children?: SidebarMenu[];
+}
+
+/** Drag reorder/nest payload: full flattened tree order. */
+export interface SidebarMenuReorderItem {
+  key: string;
+  parentKey: string | null;
+  order: number;
 }
 
 export interface SidebarMenuList {
@@ -392,9 +413,13 @@ export interface SidebarMenuInput {
   labelBn: string;
   labelEn: string;
   icon: string;
+  /** Empty string = parent group header. */
   route: string;
   order: number;
   isActive: boolean;
+  parentKey?: string | null;
+  targetModule?: string;
+  visibility?: string;
 }
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { CentreModal, type CentreModalKind } from "@/components/ui/centre-modal";
 import { isBackendNotReady, serverErrorMessage } from "@/lib/api/project-api";
@@ -192,4 +192,405 @@ export function AdminListState({
     );
   }
   return <>{children}</>;
+}
+
+/**
+ * Colour system for admin/dashboard lists (user rule, 2026-12-14:
+ * pages must not look plain black-and-white). One consistent light
+ * palette — emerald/teal/amber/blue gradients and soft tints — via
+ * these shared classes/components so every list page inherits the
+ * same colour language: gradient header panels, tinted table
+ * headers, coloured badges/stat boxes, gradient primary buttons,
+ * row hover tint, coloured active pagination. Light backgrounds
+ * only, no black, readable dark text (never white-on-light).
+ */
+export const adminHeaderPanelClass =
+  "relative overflow-hidden rounded-lg border border-emerald-900/10 bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 p-3 shadow-sm sm:p-4 before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-gradient-to-b before:from-emerald-600 before:via-teal-500 before:to-amber-500";
+
+export const adminGreenButtonClass =
+  "inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
+
+export const adminBlueButtonClass =
+  "inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-to-r from-blue-700 via-sky-600 to-teal-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
+
+/** Soft coloured square holding a gradient icon (header panels/rows). */
+export function AdminIconSquare({
+  children,
+  tone = "emerald",
+}: {
+  children: ReactNode;
+  tone?: "emerald" | "blue" | "amber" | "teal";
+}) {
+  const tones = {
+    emerald: "bg-emerald-100/80 ring-emerald-200/70",
+    blue: "bg-blue-100/80 ring-blue-200/70",
+    amber: "bg-amber-100/80 ring-amber-200/70",
+    teal: "bg-teal-100/80 ring-teal-200/70",
+  } as const;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ring-1 sm:h-11 sm:w-11",
+        tones[tone],
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Coloured stat box (users page totals etc.), real counts only. */
+export function AdminStatBox({
+  label,
+  value,
+  tone = "emerald",
+}: {
+  label: string;
+  value: ReactNode;
+  tone?: "emerald" | "blue" | "amber";
+}) {
+  const tones = {
+    emerald: "from-emerald-50 to-teal-50 border-emerald-200/70 text-emerald-800",
+    blue: "from-blue-50 to-sky-50 border-blue-200/70 text-blue-800",
+    amber: "from-amber-50 to-orange-50 border-amber-200/70 text-amber-800",
+  } as const;
+  return (
+    <div className={cn("rounded-lg border bg-gradient-to-br p-3 shadow-sm", tones[tone])}>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">{label}</p>
+      <p
+        className={cn(
+          "mt-0.5 text-lg font-bold leading-tight sm:text-xl",
+          tones[tone].split(" ").pop(),
+        )}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
+/** Coloured role/permission/location badge. */
+export function AdminBadge({
+  children,
+  tone = "teal",
+}: {
+  children: ReactNode;
+  tone?: "teal" | "blue" | "amber" | "emerald" | "rose" | "violet";
+}) {
+  const tones = {
+    teal: "bg-teal-100 text-teal-900",
+    blue: "bg-blue-100 text-blue-900",
+    amber: "bg-amber-100 text-amber-900",
+    emerald: "bg-emerald-100 text-emerald-900",
+    rose: "bg-rose-100 text-rose-900",
+    violet: "bg-violet-100 text-violet-900",
+  } as const;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
+        tones[tone],
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Three-dot (⋮) action menu (user rule, 2026-12-14): ALL row
+ * actions live inside this dropdown on the row's side — never
+ * spread out as separate buttons. Closes on outside click,
+ * Escape, or choosing an item. Items use adminMenuItemClass /
+ * adminMenuDangerItemClass (full-width menu rows).
+ */
+export const adminMenuItemClass =
+  "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-stone-800 transition hover:bg-emerald-50 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-50";
+
+export const adminMenuDangerItemClass =
+  "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50";
+
+export function ActionMenu({
+  label,
+  children,
+}: {
+  /** Accessible name, e.g. "অ্যাকশন মেনু: <name>". */
+  label: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative shrink-0">
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-900/10 bg-gradient-to-br from-emerald-50 to-amber-50 text-lg font-bold leading-none text-emerald-800 shadow-sm transition hover:from-emerald-100 hover:to-amber-100"
+      >
+        <span aria-hidden="true">⋮</span>
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          aria-label={label}
+          onClick={() => setOpen(false)}
+          className="absolute right-0 z-30 mt-1.5 w-56 rounded-lg border border-emerald-900/10 bg-white p-1.5 shadow-lg ring-1 ring-emerald-900/5"
+        >
+          {children}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export const ADMIN_PAGE_SIZE_OPTIONS = [5, 10, 20, 50] as const;
+
+export interface AdminPaginationState<T> {
+  pageItems: T[];
+  page: number;
+  pageCount: number;
+  pageSize: number;
+  total: number;
+  from: number;
+  to: number;
+  setPage: (page: number) => void;
+  setPageSize: (size: number) => void;
+}
+
+/**
+ * Shared list pagination (user rules, 2026-12-14): default 5 per
+ * page with a 5/10/20/50 dropdown; changing search/filter (pass
+ * them as resetDeps) or page size returns to page 1; an
+ * out-of-range page is clamped. Works together with the caller's
+ * already-filtered items.
+ */
+export function useAdminPagination<T>(
+  items: T[],
+  resetDeps: unknown[] = [],
+): AdminPaginationState<T> {
+  const [page, setPageState] = useState(1);
+  const [pageSize, setPageSizeState] = useState<number>(5);
+  const resetKey = JSON.stringify(resetDeps);
+  const lastResetKey = useRef(resetKey);
+  useEffect(() => {
+    if (lastResetKey.current !== resetKey) {
+      lastResetKey.current = resetKey;
+      setPageState(1);
+    }
+  }, [resetKey]);
+
+  const total = items.length;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const clampedPage = Math.min(Math.max(1, page), pageCount);
+  const from = total === 0 ? 0 : (clampedPage - 1) * pageSize + 1;
+  const to = Math.min(total, clampedPage * pageSize);
+
+  return {
+    pageItems: items.slice(from === 0 ? 0 : from - 1, to),
+    page: clampedPage,
+    pageCount,
+    pageSize,
+    total,
+    from,
+    to,
+    setPage: (next) => setPageState(Math.min(Math.max(1, next), pageCount)),
+    setPageSize: (size) => {
+      setPageSizeState(size);
+      setPageState(1);
+    },
+  };
+}
+
+/**
+ * Pagination footer — ALWAYS rendered on every admin list, even
+ * with few/zero items (user rule, 2026-12-14): showing-range text,
+ * per-page dropdown, Previous / page numbers / Next with a
+ * coloured gradient active page.
+ */
+export function AdminPagination<T>({ pagination }: { pagination: AdminPaginationState<T> }) {
+  const { t, formatNumber } = useLanguage();
+  const { page, pageCount, pageSize, total, from, to, setPage, setPageSize } = pagination;
+  const pages = Array.from({ length: pageCount }, (_, index) => index + 1).filter(
+    (value) => value === 1 || value === pageCount || Math.abs(value - page) <= 2,
+  );
+  const pageButtonClass = (active: boolean) =>
+    cn(
+      "min-w-8 rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:text-sm",
+      active
+        ? "bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 text-white shadow-sm"
+        : "border border-emerald-900/10 bg-white text-stone-700 hover:bg-emerald-50 hover:text-emerald-900",
+    );
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-900/10 bg-gradient-to-r from-emerald-50/70 via-white to-amber-50/70 px-3 py-2 shadow-sm">
+      <p className="text-xs text-stone-600 sm:text-sm">
+        {t.adminList.showing(formatNumber(from), formatNumber(to), formatNumber(total))}
+      </p>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <label className="flex items-center gap-1.5 text-xs text-stone-600 sm:text-sm">
+          {t.adminList.perPage}
+          <select
+            value={pageSize}
+            onChange={(event) => setPageSize(Number(event.target.value))}
+            aria-label={t.adminList.perPage}
+            className="rounded-lg border border-emerald-900/15 bg-white px-2 py-1.5 text-xs font-semibold text-stone-800 outline-none focus:border-emerald-600 sm:text-sm"
+          >
+            {ADMIN_PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {formatNumber(size)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          disabled={page <= 1}
+          onClick={() => setPage(page - 1)}
+          className={cn(pageButtonClass(false), "disabled:cursor-not-allowed disabled:opacity-40")}
+        >
+          {t.adminList.previous}
+        </button>
+        {pages.map((value, index) => (
+          <span key={value} className="flex items-center gap-1.5">
+            {index > 0 && value - pages[index - 1] > 1 ? (
+              <span aria-hidden="true" className="text-stone-400">
+                …
+              </span>
+            ) : null}
+            <button
+              type="button"
+              aria-label={t.adminList.page(formatNumber(value))}
+              aria-current={value === page ? "page" : undefined}
+              onClick={() => setPage(value)}
+              className={pageButtonClass(value === page)}
+            >
+              {formatNumber(value)}
+            </button>
+          </span>
+        ))}
+        <button
+          type="button"
+          disabled={page >= pageCount}
+          onClick={() => setPage(page + 1)}
+          className={cn(pageButtonClass(false), "disabled:cursor-not-allowed disabled:opacity-40")}
+        >
+          {t.adminList.next}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Admin list shell (user rules, 2026-12-14): DESKTOP (md+) a
+ * row/table list with a tinted header row — never cards/grid;
+ * MOBILE each item is one small compact card (AdminRow). Same
+ * data/search/filter/pagination on both. `gridClass` is the
+ * md:grid-cols-[...] template shared by header + rows.
+ */
+export function AdminTable({
+  columns,
+  gridClass,
+  children,
+}: {
+  columns: string[];
+  gridClass: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="overflow-visible rounded-lg border border-emerald-900/10 bg-white shadow-sm md:overflow-hidden">
+      <div
+        aria-hidden="true"
+        className={cn(
+          "hidden items-center gap-3 border-b border-emerald-900/10 bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-emerald-900 md:grid",
+          gridClass,
+        )}
+      >
+        {columns.map((column, index) => (
+          <span
+            key={`${column}-${index}`}
+            className={index === columns.length - 1 ? "text-right" : ""}
+          >
+            {column}
+          </span>
+        ))}
+      </div>
+      <div className="space-y-2 p-2 md:space-y-0 md:divide-y md:divide-emerald-900/5 md:p-0">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One list item: small compact card on mobile, table row on md+.
+ * Secondary cells should use `hidden md:block`; the primary cell
+ * carries the key info + status for mobile, three-dot at the side.
+ */
+export function AdminRow({
+  gridClass,
+  children,
+  className,
+}: {
+  gridClass: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <article
+      className={cn(
+        "flex items-start gap-2.5 rounded-lg border border-emerald-900/10 bg-gradient-to-br from-white to-emerald-50/40 p-2.5 shadow-sm transition hover:from-emerald-50/70 hover:to-amber-50/50 md:grid md:items-center md:gap-3 md:rounded-none md:border-0 md:bg-none md:px-4 md:py-3 md:shadow-none md:hover:bg-emerald-50/60",
+        gridClass,
+        className,
+      )}
+    >
+      {children}
+    </article>
+  );
+}
+
+/** Gradient header/title panel with icon square + optional action. */
+export function AdminHeaderPanel({
+  icon,
+  title,
+  subtitle,
+  action,
+}: {
+  icon?: ReactNode;
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className={cn(adminHeaderPanelClass, "flex flex-wrap items-center gap-3 pl-5 sm:pl-6")}>
+      {icon}
+      <div className="min-w-0 flex-1">
+        <h2 className="truncate text-base font-bold text-stone-900 sm:text-xl">{title}</h2>
+        {subtitle ? (
+          <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">{subtitle}</p>
+        ) : null}
+      </div>
+      {action}
+    </div>
+  );
 }

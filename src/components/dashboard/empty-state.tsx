@@ -20,7 +20,7 @@ export function DashboardEmptyState({
   return (
     <div
       className={cn(
-        "rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-7 text-center sm:px-6 sm:py-10",
+        "rounded-lg border-2 border-dashed border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-teal-50/50 to-amber-50/60 px-4 py-6 text-center shadow-sm sm:px-6 sm:py-8",
         className,
       )}
     >

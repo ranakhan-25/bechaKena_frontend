@@ -5,22 +5,30 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 
 import {
+  ActionMenu,
+  AdminBadge,
+  AdminHeaderPanel,
+  AdminIconSquare,
   AdminListState,
+  AdminPagination,
+  AdminRow,
+  AdminStatBox,
+  AdminTable,
   StatusBadge,
-  adminActionClass,
-  adminCardClass,
-  adminDangerActionClass,
-  adminPrimaryActionClass,
+  adminGreenButtonClass,
+  adminMenuDangerItemClass,
+  adminMenuItemClass,
   formatAdminTime,
   useAdminConfirm,
+  useAdminPagination,
 } from "@/components/admin/admin-shared";
 import { AdminCreateUserForm } from "@/components/admin/admin-create-user-form";
 import { PermissionMenuTicks } from "@/components/admin/permission-menu-ticks";
+import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { defaultMenusForRole, defaultPermissionsForRole } from "@/lib/config/permissions";
-import { cn } from "@/lib/utils/cn";
 import { useAdminRoles, useRoleLabel } from "@/components/admin/admin-management-roles";
 import { MarketRequests } from "@/components/admin/market-requests";
-import { ShareIconButton, ShareModal, type ShareTarget } from "@/components/share/share-modal";
+import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
 import { FormField } from "@/components/auth/form-field";
 import { CentreModal } from "@/components/ui/centre-modal";
 import { Input } from "@/components/ui/input";
@@ -31,15 +39,15 @@ import { useLanguage } from "@/lib/i18n/language-context";
 import type { AdminManagedItem, AdminUser, ManagedItemStatus, ManagedKind } from "@/types/admin";
 
 /**
- * Admin full control screens (user rules, 2026-12-14): every role
- * and every user (view/update/ban/unban/delete + create under any
- * role), and every product/business/market (update/delete/set
- * pending|suspended|active). Destructive/status actions confirm in
- * the big centre modal first, result in the centre modal after.
- * Honest empty/backend-not-ready states, no dummy data. These
- * screens render only in the admin dashboard; the backend must
- * enforce the admin guard + audit log server-side
- * (src/types/admin.ts) — UI hiding is not security.
+ * Admin full-control screens (user rules, 2026-12-14): ব্যবহারকারী
+ * page like the user's example (header panel, coloured stat
+ * boxes, search + role/status filters, USER|EMAIL|PHONE|ROLE|
+ * STATUS|CREATED table) and পণ্য/ব্যবসা/মার্কেট managed lists.
+ * Desktop rows / mobile compact cards, static pagination (5/page
+ * default + per-page dropdown), ALL row actions inside the
+ * three-dot menu. Counts are real API counts only — no demo
+ * data. Destructive/status actions confirm in the big centre
+ * modal. Admin-only server-side (src/types/admin.ts).
  */
 
 function userStatusLabel(
@@ -78,9 +86,12 @@ function itemStatusLabel(
   }
 }
 
-/** ব্যবহারকারী — all users, search + role filter, full control. */
+const USERS_GRID =
+  "md:grid-cols-[minmax(0,1.8fr)_minmax(0,1.6fr)_minmax(0,1fr)_auto_auto_minmax(0,1fr)_auto]";
+
+/** ব্যবহারকারী — all users, search + role/status filter, full control. */
 export function AdminUsers() {
-  const { t, language } = useLanguage();
+  const { t, language, formatNumber } = useLanguage();
   const a = t.adminManage;
   const roleLabel = useRoleLabel();
   const queryClient = useQueryClient();
@@ -88,7 +99,6 @@ export function AdminUsers() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [view, setView] = useState<"grid" | "list">("grid");
   const [showCreate, setShowCreate] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editing, setEditing] = useState<AdminUser | null>(null);
@@ -105,7 +115,9 @@ export function AdminUsers() {
     retry: false,
     staleTime: 15_000,
   });
-  const users = query.data?.items ?? [];
+  const users = useMemo(() => query.data?.items ?? [], [query.data]);
+  const pagination = useAdminPagination(users, [search, roleFilter, statusFilter]);
+  const activeThisPage = pagination.pageItems.filter((user) => user.status === "active").length;
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["admin-users"] });
@@ -122,23 +134,148 @@ export function AdminUsers() {
     ];
   }, [a, rolesQuery.data]);
 
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-bold text-stone-900 sm:text-lg">{a.usersTitle}</h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
-            {a.usersDescription}
-          </p>
-        </div>
+  const rowActions = (user: AdminUser) => (
+    <ActionMenu label={`${t.adminList.actionMenu}: ${user.name}`}>
+      <button
+        type="button"
+        role="menuitem"
+        className={adminMenuItemClass}
+        onClick={() => setDetailId(detailId === user.id ? null : user.id)}
+      >
+        {detailId === user.id ? a.hide : a.view}
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        className={adminMenuItemClass}
+        onClick={() => setEditing(user)}
+      >
+        {a.update}
+      </button>
+      {user.status === "pending" || user.status === "rejected" ? (
         <button
           type="button"
-          className={adminPrimaryActionClass}
-          onClick={() => setShowCreate((value) => !value)}
+          role="menuitem"
+          className={adminMenuItemClass}
+          onClick={() =>
+            ask({
+              message: a.confirmApproveUser(user.name),
+              action: () => adminService.approveUser(user.id),
+              successMessage: a.userApproved,
+              onDone: refresh,
+            })
+          }
         >
-          + {a.createUser}
+          {a.activate}
         </button>
-      </div>
+      ) : null}
+      {user.status === "pending" || user.status === "active" ? (
+        <button
+          type="button"
+          role="menuitem"
+          className={adminMenuDangerItemClass}
+          onClick={() =>
+            ask({
+              message: a.confirmRejectUser(user.name),
+              action: () => adminService.rejectUser(user.id),
+              successMessage: a.userRejected,
+              onDone: refresh,
+            })
+          }
+        >
+          {a.reject}
+        </button>
+      ) : null}
+      {user.status === "deleted" || user.status === "rejected" || user.status === "banned" ? (
+        <button
+          type="button"
+          role="menuitem"
+          className={adminMenuItemClass}
+          onClick={() =>
+            ask({
+              message: a.confirmRestoreUser(user.name),
+              action: () => adminService.restoreUser(user.id),
+              successMessage: a.userRestored,
+              onDone: refresh,
+            })
+          }
+        >
+          {a.restore}
+        </button>
+      ) : null}
+      {user.status === "banned" ? (
+        <button
+          type="button"
+          role="menuitem"
+          className={adminMenuItemClass}
+          onClick={() =>
+            ask({
+              message: a.confirmUnbanUser(user.name),
+              action: () => adminService.unbanUser(user.id),
+              successMessage: a.userUnbanned,
+              onDone: refresh,
+            })
+          }
+        >
+          {a.unban}
+        </button>
+      ) : user.status === "active" ? (
+        <button
+          type="button"
+          role="menuitem"
+          className={adminMenuDangerItemClass}
+          onClick={() =>
+            ask({
+              message: a.confirmBanUser(user.name),
+              action: () => adminService.banUser(user.id),
+              successMessage: a.userBanned,
+              onDone: refresh,
+            })
+          }
+        >
+          {a.ban}
+        </button>
+      ) : null}
+      {user.status !== "deleted" ? (
+        <button
+          type="button"
+          role="menuitem"
+          className={adminMenuDangerItemClass}
+          onClick={() =>
+            ask({
+              message: a.confirmDeleteUser(user.name),
+              action: () => adminService.deleteUser(user.id),
+              successMessage: a.userDeleted,
+              onDone: refresh,
+            })
+          }
+        >
+          {a.delete}
+        </button>
+      ) : null}
+    </ActionMenu>
+  );
+
+  return (
+    <div className="space-y-3">
+      <AdminHeaderPanel
+        icon={
+          <AdminIconSquare tone="blue">
+            <MenuIcon name="users" />
+          </AdminIconSquare>
+        }
+        title={t.adminList.usersPageTitle}
+        subtitle={t.adminList.usersPageSubtitle}
+        action={
+          <button
+            type="button"
+            className={adminGreenButtonClass}
+            onClick={() => setShowCreate((value) => !value)}
+          >
+            + {a.createUser}
+          </button>
+        }
+      />
 
       {showCreate ? (
         <AdminCreateUserForm
@@ -148,6 +285,27 @@ export function AdminUsers() {
           }}
         />
       ) : null}
+
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <AdminStatBox
+          label={t.adminList.totalUsers}
+          value={formatNumber(pagination.total)}
+          tone="emerald"
+        />
+        <AdminStatBox
+          label={t.adminList.activeThisPage}
+          value={formatNumber(activeThisPage)}
+          tone="blue"
+        />
+        <AdminStatBox
+          label={t.adminList.page(formatNumber(pagination.page))}
+          value={t.adminList.pageOf(
+            formatNumber(pagination.page),
+            formatNumber(pagination.pageCount),
+          )}
+          tone="amber"
+        />
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-0 flex-1">
@@ -164,7 +322,7 @@ export function AdminUsers() {
           value={roleFilter}
           onChange={(event) => setRoleFilter(event.target.value)}
           aria-label={a.role}
-          className="w-40 py-2"
+          className="w-36 py-2"
         >
           <option value="">{a.allRoles}</option>
           {roleOptions.map((role) => (
@@ -177,7 +335,7 @@ export function AdminUsers() {
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
           aria-label={a.status}
-          className="w-40 py-2"
+          className="w-36 py-2"
         >
           <option value="">{a.allStatuses}</option>
           <option value="pending">{a.statusPending}</option>
@@ -186,33 +344,6 @@ export function AdminUsers() {
           <option value="banned">{a.statusBanned}</option>
           <option value="deleted">{a.statusDeleted}</option>
         </Select>
-        <div
-          role="group"
-          aria-label={`${a.gridView} / ${a.listView}`}
-          className="flex rounded-lg bg-stone-100 p-1"
-        >
-          {(
-            [
-              { value: "grid", label: a.gridView },
-              { value: "list", label: a.listView },
-            ] as const
-          ).map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={view === option.value}
-              onClick={() => setView(option.value)}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-xs font-semibold transition sm:text-sm",
-                view === option.value
-                  ? "bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 text-white shadow-sm"
-                  : "text-stone-600 hover:text-stone-900",
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       <AdminListState
@@ -222,188 +353,98 @@ export function AdminUsers() {
         isEmpty={users.length === 0}
         emptyLabel={a.emptyUsers}
       >
-        <div className={view === "grid" ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-3" : "space-y-2"}>
-          {users.map((user) => (
-            <article key={user.id} className={adminCardClass}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex min-w-0 items-start gap-3">
+        <AdminTable
+          gridClass={USERS_GRID}
+          columns={[
+            t.adminList.columnUser,
+            t.adminList.columnEmail,
+            t.adminList.columnPhone,
+            t.adminList.columnRole,
+            t.adminList.columnStatus,
+            t.adminList.columnCreated,
+            t.adminList.actions,
+          ]}
+        >
+          {pagination.pageItems.map((user) => (
+            <div key={user.id}>
+              <AdminRow gridClass={USERS_GRID}>
+                <div className="flex min-w-0 flex-1 items-start gap-2.5 md:items-center">
                   {user.image ? (
-                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
+                    <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full">
                       <Image
                         src={user.image}
                         alt={user.name}
                         fill
-                        sizes="48px"
+                        sizes="40px"
                         className="object-cover"
                       />
                     </span>
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 via-teal-600 to-amber-600 text-base font-bold text-white"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 via-teal-600 to-emerald-600 text-sm font-bold text-white"
                     >
                       {user.name.charAt(0)}
                     </span>
                   )}
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-bold text-stone-900 sm:text-base">
-                      {user.name}
-                    </h3>
-                    <p className="mt-0.5 break-all text-xs text-stone-600 sm:text-sm">
+                    <h3 className="truncate text-sm font-bold text-stone-900">{user.name}</h3>
+                    {user.businessName ? (
+                      <p className="truncate text-xs text-stone-500">{user.businessName}</p>
+                    ) : null}
+                    <p className="mt-0.5 break-all text-xs text-stone-600 md:hidden">
                       {user.email} · {user.phone}
                     </p>
-                    <p className="mt-0.5 text-xs text-stone-600 sm:text-sm">
-                      <span className="rounded-full bg-teal-100 px-2 py-0.5 font-semibold text-teal-900">
-                        {roleLabel(user.role)}
-                      </span>
-                      {user.businessName ? ` · ${user.businessName}` : ""}
-                    </p>
-                    <p className="mt-0.5 text-xs text-stone-500">
-                      {a.joinedAt}: {formatAdminTime(user.createdAt, language)}
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 md:hidden">
+                      <AdminBadge tone="violet">{roleLabel(user.role)}</AdminBadge>
+                      <StatusBadge status={user.status} label={userStatusLabel(user.status, t)} />
                     </p>
                   </div>
                 </div>
-                <StatusBadge status={user.status} label={userStatusLabel(user.status, t)} />
-              </div>
+                <p className="hidden break-all text-sm text-stone-700 md:block">{user.email}</p>
+                <p className="hidden text-sm text-stone-700 md:block">{user.phone}</p>
+                <span className="hidden md:block">
+                  <AdminBadge tone="violet">{roleLabel(user.role)}</AdminBadge>
+                </span>
+                <span className="hidden md:block">
+                  <StatusBadge status={user.status} label={userStatusLabel(user.status, t)} />
+                </span>
+                <p className="hidden text-sm text-stone-600 md:block">
+                  {formatAdminTime(user.createdAt, language)}
+                </p>
+                {rowActions(user)}
+              </AdminRow>
               {detailId === user.id ? (
-                <dl className="mt-2 space-y-1 text-xs text-stone-600 sm:text-sm">
+                <dl className="mx-2 mb-2 space-y-1 rounded-lg border border-blue-100 bg-blue-50/60 p-3 text-xs text-stone-700 sm:text-sm md:mx-4">
                   <div>
-                    <dt className="inline font-medium text-stone-800">{a.joinedAt}: </dt>
+                    <dt className="inline font-medium text-stone-900">{a.joinedAt}: </dt>
                     <dd className="inline">{formatAdminTime(user.createdAt, language)}</dd>
                   </div>
                   {user.updatedAt ? (
                     <div>
-                      <dt className="inline font-medium text-stone-800">{a.update}: </dt>
+                      <dt className="inline font-medium text-stone-900">{a.update}: </dt>
                       <dd className="inline">{formatAdminTime(user.updatedAt, language)}</dd>
                     </div>
                   ) : null}
                   {user.permissions?.length ? (
                     <div>
-                      <dt className="inline font-medium text-stone-800">{a.permissions}: </dt>
-                      <dd className="inline">{user.permissions.join(", ")}</dd>
+                      <dt className="inline font-medium text-stone-900">{a.permissions}: </dt>
+                      <dd className="inline break-all">{user.permissions.join(", ")}</dd>
                     </div>
                   ) : null}
                   {user.menus?.length ? (
                     <div>
-                      <dt className="inline font-medium text-stone-800">{a.menus}: </dt>
-                      <dd className="inline">{user.menus.join(", ")}</dd>
+                      <dt className="inline font-medium text-stone-900">{a.menus}: </dt>
+                      <dd className="inline break-all">{user.menus.join(", ")}</dd>
                     </div>
                   ) : null}
                 </dl>
               ) : null}
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className={adminActionClass}
-                  onClick={() => setDetailId(detailId === user.id ? null : user.id)}
-                >
-                  {detailId === user.id ? a.hide : a.view}
-                </button>
-                <button type="button" className={adminActionClass} onClick={() => setEditing(user)}>
-                  {a.update}
-                </button>
-                {user.status === "pending" || user.status === "rejected" ? (
-                  <button
-                    type="button"
-                    className={adminPrimaryActionClass}
-                    onClick={() =>
-                      ask({
-                        message: a.confirmApproveUser(user.name),
-                        action: () => adminService.approveUser(user.id),
-                        successMessage: a.userApproved,
-                        onDone: refresh,
-                      })
-                    }
-                  >
-                    {a.activate}
-                  </button>
-                ) : null}
-                {user.status === "pending" || user.status === "active" ? (
-                  <button
-                    type="button"
-                    className={adminDangerActionClass}
-                    onClick={() =>
-                      ask({
-                        message: a.confirmRejectUser(user.name),
-                        action: () => adminService.rejectUser(user.id),
-                        successMessage: a.userRejected,
-                        onDone: refresh,
-                      })
-                    }
-                  >
-                    {a.reject}
-                  </button>
-                ) : null}
-                {user.status === "deleted" ||
-                user.status === "rejected" ||
-                user.status === "banned" ? (
-                  <button
-                    type="button"
-                    className={adminPrimaryActionClass}
-                    onClick={() =>
-                      ask({
-                        message: a.confirmRestoreUser(user.name),
-                        action: () => adminService.restoreUser(user.id),
-                        successMessage: a.userRestored,
-                        onDone: refresh,
-                      })
-                    }
-                  >
-                    {a.restore}
-                  </button>
-                ) : null}
-                {user.status === "banned" ? (
-                  <button
-                    type="button"
-                    className={adminActionClass}
-                    onClick={() =>
-                      ask({
-                        message: a.confirmUnbanUser(user.name),
-                        action: () => adminService.unbanUser(user.id),
-                        successMessage: a.userUnbanned,
-                        onDone: refresh,
-                      })
-                    }
-                  >
-                    {a.unban}
-                  </button>
-                ) : user.status === "active" ? (
-                  <button
-                    type="button"
-                    className={adminDangerActionClass}
-                    onClick={() =>
-                      ask({
-                        message: a.confirmBanUser(user.name),
-                        action: () => adminService.banUser(user.id),
-                        successMessage: a.userBanned,
-                        onDone: refresh,
-                      })
-                    }
-                  >
-                    {a.ban}
-                  </button>
-                ) : null}
-                {user.status !== "deleted" ? (
-                  <button
-                    type="button"
-                    className={adminDangerActionClass}
-                    onClick={() =>
-                      ask({
-                        message: a.confirmDeleteUser(user.name),
-                        action: () => adminService.deleteUser(user.id),
-                        successMessage: a.userDeleted,
-                        onDone: refresh,
-                      })
-                    }
-                  >
-                    {a.delete}
-                  </button>
-                ) : null}
-              </div>
-            </article>
+            </div>
           ))}
-        </div>
+        </AdminTable>
       </AdminListState>
+      <AdminPagination pagination={pagination} />
 
       {editing ? (
         <EditUserModal
@@ -418,6 +459,245 @@ export function AdminUsers() {
           onError={showError}
         />
       ) : null}
+      {modals}
+    </div>
+  );
+}
+
+const MANAGED_GRID = "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto_auto]";
+
+/** পণ্য/ব্যবসা/মার্কেট — admin lists with update/delete/status. */
+export function AdminManagedList({ kind }: { kind: ManagedKind }) {
+  const { t, language, formatNumber } = useLanguage();
+  const a = t.adminManage;
+  const queryClient = useQueryClient();
+  const { ask, showSuccess, showError, modals } = useAdminConfirm();
+  const [editing, setEditing] = useState<AdminManagedItem | null>(null);
+  const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+
+  const query = useQuery({
+    queryKey: ["admin-managed", kind],
+    queryFn: () => adminService.listManaged(kind),
+    retry: false,
+    staleTime: 15_000,
+  });
+  const items = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return (query.data?.items ?? []).filter((item) => {
+      if (statusFilter && item.status !== statusFilter) return false;
+      if (!needle) return true;
+      return [item.name, item.businessName, item.ownerName, item.location, item.category]
+        .filter(Boolean)
+        .some((value) => (value as string).toLowerCase().includes(needle));
+    });
+  }, [query.data, search, statusFilter]);
+  const pagination = useAdminPagination(items, [search, statusFilter, kind]);
+
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["admin-managed", kind] });
+  };
+
+  const setStatus = (item: AdminManagedItem, status: ManagedItemStatus) =>
+    ask({
+      message: a.confirmStatus(item.name, itemStatusLabel(status, t)),
+      action: () => adminService.setManagedStatus(kind, item.id, status),
+      successMessage: a.statusChanged,
+      onDone: refresh,
+    });
+
+  return (
+    <div className="space-y-4">
+      {kind === "markets" ? <MarketRequests /> : null}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <Input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t.adminList.searchManaged}
+              aria-label={t.adminList.searchManaged}
+              className="py-2"
+            />
+          </div>
+          <Select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label={a.status}
+            className="w-40 py-2"
+          >
+            <option value="">{a.allStatuses}</option>
+            <option value="active">{a.statusActive}</option>
+            <option value="approved">{a.statusApproved}</option>
+            <option value="pending">{a.statusPending}</option>
+            <option value="suspended">{a.statusSuspended}</option>
+            <option value="deleted">{a.statusDeleted}</option>
+          </Select>
+        </div>
+        <AdminListState
+          isLoading={query.isLoading}
+          isError={query.isError}
+          error={query.error}
+          isEmpty={items.length === 0}
+          emptyLabel={a.emptyList}
+        >
+          <AdminTable
+            gridClass={MANAGED_GRID}
+            columns={[
+              t.adminList.columnName,
+              t.adminList.columnOwner,
+              t.adminList.columnCreated,
+              t.adminList.columnStatus,
+              t.adminList.actions,
+            ]}
+          >
+            {pagination.pageItems.map((item) => (
+              <AdminRow key={item.id} gridClass={MANAGED_GRID}>
+                <div className="flex min-w-0 flex-1 items-start gap-2.5 md:items-center">
+                  {item.image ? (
+                    <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg sm:h-11 sm:w-11">
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        sizes="44px"
+                        className="object-cover"
+                      />
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-teal-600 via-emerald-600 to-amber-600 text-sm font-bold text-white sm:h-11 sm:w-11"
+                    >
+                      {item.name.charAt(0)}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-bold text-stone-900">{item.name}</h3>
+                    <p className="mt-0.5 truncate text-xs text-stone-600">
+                      {item.location ? `${a.location}: ${item.location}` : ""}
+                      {item.retailPrice != null
+                        ? `${item.location ? " · " : ""}${a.price}: ৳${formatNumber(item.retailPrice)}`
+                        : ""}
+                    </p>
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 md:hidden">
+                      <StatusBadge status={item.status} label={itemStatusLabel(item.status, t)} />
+                      <span className="text-[11px] text-stone-500">
+                        {formatAdminTime(item.createdAt, language)}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <p className="hidden truncate text-sm text-stone-700 md:block">
+                  {item.businessName ?? item.ownerName ?? "—"}
+                </p>
+                <p className="hidden text-sm text-stone-600 md:block">
+                  {formatAdminTime(item.createdAt, language)}
+                </p>
+                <span className="hidden md:block">
+                  <StatusBadge status={item.status} label={itemStatusLabel(item.status, t)} />
+                </span>
+                <ActionMenu label={`${t.adminList.actionMenu}: ${item.name}`}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={adminMenuItemClass}
+                    onClick={() =>
+                      setShareTarget({
+                        name: item.name,
+                        path: `/${kind}/${item.id}`,
+                        text: item.location ?? undefined,
+                        isPublic: item.status === "active" || item.status === "approved",
+                      })
+                    }
+                  >
+                    {a.share}
+                  </button>
+                  {item.status !== "deleted" ? (
+                    <>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className={adminMenuItemClass}
+                        onClick={() => setEditing(item)}
+                      >
+                        {a.update}
+                      </button>
+                      {item.status !== "active" ? (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={adminMenuItemClass}
+                          onClick={() => setStatus(item, "active")}
+                        >
+                          {a.setActive}
+                        </button>
+                      ) : null}
+                      {item.status !== "pending" ? (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={adminMenuItemClass}
+                          onClick={() => setStatus(item, "pending")}
+                        >
+                          {a.setPending}
+                        </button>
+                      ) : null}
+                      {item.status !== "suspended" ? (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={adminMenuDangerItemClass}
+                          onClick={() => setStatus(item, "suspended")}
+                        >
+                          {a.setSuspended}
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className={adminMenuDangerItemClass}
+                        onClick={() =>
+                          ask({
+                            message: a.confirmDeleteItem(item.name),
+                            action: () => adminService.deleteManaged(kind, item.id),
+                            successMessage: a.itemDeleted,
+                            onDone: refresh,
+                          })
+                        }
+                      >
+                        {a.delete}
+                      </button>
+                    </>
+                  ) : null}
+                </ActionMenu>
+              </AdminRow>
+            ))}
+          </AdminTable>
+        </AdminListState>
+        <AdminPagination pagination={pagination} />
+      </section>
+
+      {editing ? (
+        <EditManagedModal
+          kind={kind}
+          item={editing}
+          onClose={() => setEditing(null)}
+          onSaved={async () => {
+            setEditing(null);
+            showSuccess(a.itemUpdated);
+            await refresh();
+          }}
+          onError={showError}
+        />
+      ) : null}
+      <ShareModal
+        key={shareTarget?.path ?? "none"}
+        target={shareTarget}
+        onClose={() => setShareTarget(null)}
+      />
       {modals}
     </div>
   );
@@ -564,233 +844,6 @@ function EditUserModal({
         />
       </div>
     </CentreModal>
-  );
-}
-
-/** রোল ও পারমিশন — every built-in + dynamic role with permissions/menus. */
-export function AdminRoles() {
-  const { t } = useLanguage();
-  const a = t.adminManage;
-  const roleLabel = useRoleLabel();
-  const query = useAdminRoles();
-  const roles = query.data?.items ?? [];
-
-  // Built-in roles are real system roles; if the roles endpoint is
-  // not live yet, still show them honestly and say dynamic roles
-  // will appear once the backend is live.
-  const builtIns = [ROLES.CUSTOMER, ROLES.SHOPKEEPER, ROLES.EMPLOYEE, ROLES.ADMIN].map((key) => ({
-    key,
-    name: roleLabel(key),
-    isBuiltIn: true,
-    permissions: roles.find((role) => role.key === key)?.permissions ?? [],
-    menus: roles.find((role) => role.key === key)?.menus ?? [],
-  }));
-  const dynamic = roles.filter((role) => !role.isBuiltIn);
-  const all = [...builtIns, ...dynamic];
-
-  return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-base font-bold text-stone-900 sm:text-lg">{a.rolesTitle}</h2>
-        <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
-          {a.rolesDescription}
-        </p>
-        {query.isError ? (
-          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 sm:text-sm">
-            {a.dynamicRolesUnavailable}
-          </p>
-        ) : null}
-      </div>
-      <div className="grid gap-3 lg:grid-cols-2">
-        {all.map((role) => (
-          <article key={role.key} className={adminCardClass}>
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="text-sm font-bold text-stone-900 sm:text-base">{role.name}</h3>
-              <span className="rounded-full bg-teal-100 px-2.5 py-1 text-xs font-semibold text-teal-900">
-                {role.isBuiltIn ? a.builtInRole : a.dynamicRole}
-              </span>
-            </div>
-            <p className="mt-2 text-xs text-stone-600 sm:text-sm">
-              <span className="font-medium text-stone-800">{a.permissions}: </span>
-              {role.permissions.length ? role.permissions.join(", ") : a.noPermissions}
-            </p>
-            <p className="mt-1 text-xs text-stone-600 sm:text-sm">
-              <span className="font-medium text-stone-800">{a.menus}: </span>
-              {role.menus.length ? role.menus.join(", ") : a.noPermissions}
-            </p>
-          </article>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** পণ্য/ব্যবসা/মার্কেট — admin lists with update/delete/status. */
-export function AdminManagedList({ kind }: { kind: ManagedKind }) {
-  const { t, language, formatNumber } = useLanguage();
-  const a = t.adminManage;
-  const queryClient = useQueryClient();
-  const { ask, showSuccess, showError, modals } = useAdminConfirm();
-  const [editing, setEditing] = useState<AdminManagedItem | null>(null);
-  const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
-
-  const query = useQuery({
-    queryKey: ["admin-managed", kind],
-    queryFn: () => adminService.listManaged(kind),
-    retry: false,
-    staleTime: 15_000,
-  });
-  const items = query.data?.items ?? [];
-  const title =
-    kind === "products"
-      ? a.productsTitle
-      : kind === "businesses"
-        ? a.businessesTitle
-        : a.marketsTitle;
-
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["admin-managed", kind] });
-  };
-
-  const setStatus = (item: AdminManagedItem, status: ManagedItemStatus) =>
-    ask({
-      message: a.confirmStatus(item.name, itemStatusLabel(status, t)),
-      action: () => adminService.setManagedStatus(kind, item.id, status),
-      successMessage: a.statusChanged,
-      onDone: refresh,
-    });
-
-  return (
-    <div className="space-y-5">
-      {kind === "markets" ? <MarketRequests /> : null}
-      <section>
-        <h2 className="text-base font-bold text-stone-900 sm:text-lg">{title}</h2>
-        <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
-          {a.listDescription}
-        </p>
-        <div className="mt-3">
-          <AdminListState
-            isLoading={query.isLoading}
-            isError={query.isError}
-            error={query.error}
-            isEmpty={items.length === 0}
-            emptyLabel={a.emptyList}
-          >
-            <div className="grid gap-3 lg:grid-cols-2">
-              {items.map((item) => (
-                <article key={item.id} className={adminCardClass}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-bold text-stone-900 sm:text-base">
-                        {item.name}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-stone-600 sm:text-sm">
-                        {item.businessName || item.ownerName
-                          ? `${a.owner}: ${item.businessName ?? item.ownerName}`
-                          : ""}
-                        {item.location ? ` · ${a.location}: ${item.location}` : ""}
-                        {item.retailPrice != null
-                          ? ` · ${a.price}: ৳${formatNumber(item.retailPrice)}`
-                          : ""}
-                      </p>
-                      <p className="mt-0.5 text-xs text-stone-500">
-                        {a.createdAt}: {formatAdminTime(item.createdAt, language)}
-                      </p>
-                    </div>
-                    <span className="flex shrink-0 items-center gap-2">
-                      <StatusBadge status={item.status} label={itemStatusLabel(item.status, t)} />
-                      <ShareIconButton
-                        label={`${a.share}: ${item.name}`}
-                        onClick={() =>
-                          setShareTarget({
-                            name: item.name,
-                            path: `/${kind}/${item.id}`,
-                            text: item.location ?? undefined,
-                            isPublic: item.status === "active" || item.status === "approved",
-                          })
-                        }
-                      />
-                    </span>
-                  </div>
-                  {item.status !== "deleted" ? (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        className={adminActionClass}
-                        onClick={() => setEditing(item)}
-                      >
-                        {a.update}
-                      </button>
-                      {item.status !== "active" ? (
-                        <button
-                          type="button"
-                          className={adminActionClass}
-                          onClick={() => setStatus(item, "active")}
-                        >
-                          {a.setActive}
-                        </button>
-                      ) : null}
-                      {item.status !== "pending" ? (
-                        <button
-                          type="button"
-                          className={adminActionClass}
-                          onClick={() => setStatus(item, "pending")}
-                        >
-                          {a.setPending}
-                        </button>
-                      ) : null}
-                      {item.status !== "suspended" ? (
-                        <button
-                          type="button"
-                          className={adminDangerActionClass}
-                          onClick={() => setStatus(item, "suspended")}
-                        >
-                          {a.setSuspended}
-                        </button>
-                      ) : null}
-                      <button
-                        type="button"
-                        className={adminDangerActionClass}
-                        onClick={() =>
-                          ask({
-                            message: a.confirmDeleteItem(item.name),
-                            action: () => adminService.deleteManaged(kind, item.id),
-                            successMessage: a.itemDeleted,
-                            onDone: refresh,
-                          })
-                        }
-                      >
-                        {a.delete}
-                      </button>
-                    </div>
-                  ) : null}
-                </article>
-              ))}
-            </div>
-          </AdminListState>
-        </div>
-      </section>
-
-      {editing ? (
-        <EditManagedModal
-          kind={kind}
-          item={editing}
-          onClose={() => setEditing(null)}
-          onSaved={async () => {
-            setEditing(null);
-            showSuccess(a.itemUpdated);
-            await refresh();
-          }}
-          onError={showError}
-        />
-      ) : null}
-      <ShareModal
-        key={shareTarget?.path ?? "none"}
-        target={shareTarget}
-        onClose={() => setShareTarget(null)}
-      />
-      {modals}
-    </div>
   );
 }
 

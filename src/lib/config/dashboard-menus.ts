@@ -41,6 +41,7 @@ export type DashboardIconName =
   | "categories"
   | "markets"
   | "disputes"
+  | "plans"
   | "notifications"
   | "settings";
 
@@ -200,6 +201,12 @@ const admin: RoleDashboardConfig = {
     },
     { key: "categories", icon: "categories", href: section("categories"), section: "categories" },
     { key: "markets", icon: "markets", href: section("markets"), section: "markets" },
+    {
+      key: "subscriptionPlans",
+      icon: "plans",
+      href: section("subscriptionPlans"),
+      section: "subscriptionPlans",
+    },
     { key: "disputes", icon: "disputes", href: section("disputes"), section: "disputes" },
     { key: "settings", icon: "settings", href: routes.settings },
   ],

@@ -2,16 +2,20 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
+  ActionMenu,
   AdminListState,
+  AdminPagination,
+  AdminRow,
+  AdminTable,
   StatusBadge,
-  adminActionClass,
-  adminCardClass,
-  adminDangerActionClass,
-  adminPrimaryActionClass,
+  adminGreenButtonClass,
+  adminMenuDangerItemClass,
+  adminMenuItemClass,
   useAdminConfirm,
+  useAdminPagination,
 } from "@/components/admin/admin-shared";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
@@ -27,16 +31,20 @@ import { cn } from "@/lib/utils/cn";
 import type { AdminCategory } from "@/types/admin";
 
 /**
- * Admin ক্যাটাগরি section (user screenshot + instruction,
- * 2026-12-14): create/update/delete (soft)/restore categories —
- * bn/en name, slug, icon picker and/or image, description, parent
- * category, order, active/inactive. Cards show image/icon, bn/en
- * name, product/business usage count, status. Delete warns/blocks
- * with the count while in use. Categories feed business/product
- * forms and landing dynamically from the same source
- * (useCategories); inactive/deleted never appear publicly.
- * Admin-only server-side, category.* permissions enforced there.
+ * Admin ক্যাটাগরি section (user rules, 2026-12-14):
+ * create/update/delete (soft)/restore categories — bn/en name,
+ * slug, icon picker and/or image, description, parent category,
+ * order, active/inactive. Desktop rows / mobile compact cards,
+ * search + status filter, static pagination, ALL actions (incl.
+ * move up/down) inside the three-dot menu. Delete warns/blocks
+ * with the usage count while in use. Categories feed
+ * business/product forms and landing dynamically from the same
+ * source; inactive/deleted never appear publicly. Admin-only
+ * server-side, category.* permissions enforced there.
  */
+
+const GRID = "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_auto_auto_auto]";
+
 export function AdminCategories() {
   const { t, language, formatNumber } = useLanguage();
   const a = t.adminManage;
@@ -44,6 +52,8 @@ export function AdminCategories() {
   const { ask, showSuccess, showError, modals } = useAdminConfirm();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<AdminCategory | null>(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   const query = useQuery({
     queryKey: ["admin-categories"],
@@ -51,7 +61,23 @@ export function AdminCategories() {
     retry: false,
     staleTime: 30_000,
   });
-  const categories = (query.data?.items ?? []).slice().sort((x, y) => x.order - y.order);
+  const categories = useMemo(
+    () => (query.data?.items ?? []).slice().sort((x, y) => x.order - y.order),
+    [query.data],
+  );
+  const items = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return categories.filter((category) => {
+      const status =
+        category.status === "deleted" ? "deleted" : category.isActive ? "active" : "inactive";
+      if (statusFilter && status !== statusFilter) return false;
+      if (!needle) return true;
+      return [category.nameBn, category.nameEn, category.key, category.description]
+        .filter(Boolean)
+        .some((value) => (value as string).toLowerCase().includes(needle));
+    });
+  }, [categories, search, statusFilter]);
+  const pagination = useAdminPagination(items, [search, statusFilter]);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
@@ -82,18 +108,18 @@ export function AdminCategories() {
     });
   };
 
-  const move = async (index: number, direction: -1 | 1) => {
-    const current = categories[index];
+  const move = async (category: AdminCategory, direction: -1 | 1) => {
+    const index = categories.findIndex((entry) => entry.key === category.key);
     const neighbour = categories[index + direction];
-    if (!current || !neighbour) return;
+    if (index < 0 || !neighbour) return;
     try {
-      await adminService.updateCategory(current.key, {
-        ...toInput(current),
+      await adminService.updateCategory(category.key, {
+        ...toInput(category),
         order: neighbour.order,
       });
       await adminService.updateCategory(neighbour.key, {
         ...toInput(neighbour),
-        order: current.order,
+        order: category.order,
       });
       showSuccess(a.categoryUpdated);
       await refresh();
@@ -102,18 +128,19 @@ export function AdminCategories() {
     }
   };
 
+  const statusOf = (category: AdminCategory) =>
+    category.status === "deleted"
+      ? { status: "deleted", label: a.statusDeleted }
+      : category.isActive
+        ? { status: "active", label: a.statusActive }
+        : { status: "pending", label: t.adminList.filterInactive };
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-bold text-stone-900 sm:text-lg">{a.categoriesTitle}</h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
-            {a.listDescription}
-          </p>
-        </div>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
-          className={adminPrimaryActionClass}
+          className={adminGreenButtonClass}
           onClick={() => setShowForm((value) => !value)}
         >
           + {a.createCategory}
@@ -133,90 +160,126 @@ export function AdminCategories() {
         />
       ) : null}
 
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <Input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t.adminList.searchCategories}
+            aria-label={t.adminList.searchCategories}
+            className="py-2"
+          />
+        </div>
+        <Select
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+          aria-label={a.status}
+          className="w-40 py-2"
+        >
+          <option value="">{a.allStatuses}</option>
+          <option value="active">{t.adminList.filterActive}</option>
+          <option value="inactive">{t.adminList.filterInactive}</option>
+          <option value="deleted">{t.adminList.filterDeleted}</option>
+        </Select>
+      </div>
+
       <AdminListState
         isLoading={query.isLoading}
         isError={query.isError}
         error={query.error}
-        isEmpty={categories.length === 0}
+        isEmpty={items.length === 0}
         emptyLabel={a.emptyCategories}
       >
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {categories.map((category, index) => {
+        <AdminTable
+          gridClass={GRID}
+          columns={[
+            t.adminList.columnName,
+            t.adminList.columnUsage,
+            t.adminList.columnOrder,
+            t.adminList.columnStatus,
+            t.adminList.actions,
+          ]}
+        >
+          {pagination.pageItems.map((category) => {
             const deleted = category.status === "deleted";
+            const index = categories.findIndex((entry) => entry.key === category.key);
+            const status = statusOf(category);
             return (
-              <article key={category.key} className={adminCardClass}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex min-w-0 items-start gap-3">
-                    {category.imageUrl ? (
-                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
-                        <Image
-                          src={category.imageUrl}
-                          alt={category.nameBn}
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                        />
-                      </span>
-                    ) : (
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-emerald-50">
-                        <MenuIcon
-                          name={
-                            category.icon && (sidebarIconNames as string[]).includes(category.icon)
-                              ? (category.icon as DashboardIconName)
-                              : "categories"
-                          }
-                        />
-                      </span>
-                    )}
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-bold text-stone-900 sm:text-base">
-                        {language === "bn" ? category.nameBn : category.nameEn}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-stone-500">
-                        {category.key} · {a.menuOrder}: {formatNumber(category.order)}
-                      </p>
-                      <p className="mt-0.5 text-xs text-stone-600 sm:text-sm">
+              <AdminRow key={category.key} gridClass={GRID}>
+                <div className="flex min-w-0 flex-1 items-start gap-2.5 md:items-center">
+                  {category.imageUrl ? (
+                    <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg sm:h-11 sm:w-11">
+                      <Image
+                        src={category.imageUrl}
+                        alt={category.nameBn}
+                        fill
+                        sizes="44px"
+                        className="object-cover"
+                      />
+                    </span>
+                  ) : (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-100 via-teal-50 to-amber-100 ring-1 ring-emerald-200/60 sm:h-11 sm:w-11">
+                      <MenuIcon
+                        name={
+                          category.icon && (sidebarIconNames as string[]).includes(category.icon)
+                            ? (category.icon as DashboardIconName)
+                            : "categories"
+                        }
+                      />
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-bold text-stone-900">
+                      {language === "bn" ? category.nameBn : category.nameEn}
+                    </h3>
+                    <p className="mt-0.5 truncate text-xs text-stone-500">
+                      {category.key}
+                      {category.description ? ` · ${category.description}` : ""}
+                    </p>
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 md:hidden">
+                      <StatusBadge status={status.status} label={status.label} />
+                      <span className="text-[11px] text-stone-500">
                         {a.usageCount(formatNumber(usageOf(category)))}
-                      </p>
-                      {category.description ? (
-                        <p className="mt-0.5 text-xs leading-relaxed text-stone-600">
-                          {category.description}
-                        </p>
-                      ) : null}
-                    </div>
+                      </span>
+                    </p>
                   </div>
-                  <StatusBadge
-                    status={deleted ? "deleted" : category.isActive ? "active" : "pending"}
-                    label={
-                      deleted
-                        ? a.statusDeleted
-                        : category.isActive
-                          ? a.statusActive
-                          : a.statusPending
-                    }
-                  />
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <p className="hidden text-sm text-stone-700 md:block">
+                  {a.usageCount(formatNumber(usageOf(category)))}
+                </p>
+                <p className="hidden text-sm font-semibold text-teal-800 md:block">
+                  {formatNumber(category.order)}
+                </p>
+                <span className="hidden md:block">
+                  <StatusBadge status={status.status} label={status.label} />
+                </span>
+                <ActionMenu
+                  label={`${t.adminList.actionMenu}: ${language === "bn" ? category.nameBn : category.nameEn}`}
+                >
                   <button
                     type="button"
-                    className={adminActionClass}
-                    disabled={index === 0}
-                    onClick={() => void move(index, -1)}
+                    role="menuitem"
+                    className={adminMenuItemClass}
+                    disabled={index <= 0}
+                    onClick={() => void move(category, -1)}
                   >
                     ↑ {a.moveUp}
                   </button>
                   <button
                     type="button"
-                    className={adminActionClass}
-                    disabled={index === categories.length - 1}
-                    onClick={() => void move(index, 1)}
+                    role="menuitem"
+                    className={adminMenuItemClass}
+                    disabled={index < 0 || index >= categories.length - 1}
+                    onClick={() => void move(category, 1)}
                   >
                     ↓ {a.moveDown}
                   </button>
                   {!deleted ? (
                     <button
                       type="button"
-                      className={adminActionClass}
+                      role="menuitem"
+                      className={adminMenuItemClass}
                       onClick={() => setEditing(category)}
                     >
                       {a.update}
@@ -224,7 +287,8 @@ export function AdminCategories() {
                   ) : (
                     <button
                       type="button"
-                      className={adminPrimaryActionClass}
+                      role="menuitem"
+                      className={adminMenuItemClass}
                       onClick={() =>
                         ask({
                           message: a.confirmRestore(category.nameBn),
@@ -240,18 +304,20 @@ export function AdminCategories() {
                   {!deleted ? (
                     <button
                       type="button"
-                      className={adminDangerActionClass}
+                      role="menuitem"
+                      className={adminMenuDangerItemClass}
                       onClick={() => deleteCategory(category)}
                     >
                       {a.delete}
                     </button>
                   ) : null}
-                </div>
-              </article>
+                </ActionMenu>
+              </AdminRow>
             );
           })}
-        </div>
+        </AdminTable>
       </AdminListState>
+      <AdminPagination pagination={pagination} />
 
       {editing ? (
         <CentreModal

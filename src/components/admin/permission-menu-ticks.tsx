@@ -73,7 +73,7 @@ export function PermissionMenuTicks({
           {a.resetToRoleDefault}
         </button>
       ) : null}
-      <fieldset className="rounded-lg border border-stone-200 bg-stone-50 p-3 sm:p-4">
+      <fieldset className="rounded-lg border border-emerald-900/10 bg-gradient-to-br from-emerald-50/60 via-white to-amber-50/50 p-3 sm:p-4">
         <legend className="px-1 text-sm font-semibold text-stone-800">{a.permissionsTitle}</legend>
         <p className="text-xs leading-relaxed text-stone-500 sm:text-sm">{a.permissionsHint}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -90,7 +90,7 @@ export function PermissionMenuTicks({
           ))}
         </div>
       </fieldset>
-      <fieldset className="rounded-lg border border-stone-200 bg-stone-50 p-3 sm:p-4">
+      <fieldset className="rounded-lg border border-blue-900/10 bg-gradient-to-br from-blue-50/60 via-white to-teal-50/50 p-3 sm:p-4">
         <legend className="px-1 text-sm font-semibold text-stone-800">{a.menusTitle}</legend>
         <p className="text-xs leading-relaxed text-stone-500 sm:text-sm">{a.menusHint}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">

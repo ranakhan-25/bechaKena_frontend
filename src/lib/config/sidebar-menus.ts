@@ -31,8 +31,11 @@ export interface ResolvedSidebarMenu {
   labelBn: string;
   labelEn: string;
   icon: DashboardIconName;
-  href: string;
+  /** Null = parent GROUP header (collapsible, no navigation). */
+  href: string | null;
   order: number;
+  /** Nested child menus under a group header. */
+  children?: ResolvedSidebarMenu[];
 }
 
 const ICON_NAMES: DashboardIconName[] = [
@@ -52,6 +55,7 @@ const ICON_NAMES: DashboardIconName[] = [
   "categories",
   "markets",
   "disputes",
+  "plans",
   "notifications",
   "settings",
 ];
@@ -106,7 +110,9 @@ function seedForUser(user: SessionUser): ResolvedSidebarMenu[] {
 }
 
 function fromApi(items: SidebarMenu[]): ResolvedSidebarMenu[] {
-  // Backend returns menus in the user's tick order — preserve it.
+  // Backend returns a nested tree in the user's tick order —
+  // preserve it; group headers (empty route) become collapsible
+  // parents with their children nested. Flat lists are unchanged.
   return items
     .filter((item) => item.isActive)
     .map((item) => ({
@@ -114,8 +120,9 @@ function fromApi(items: SidebarMenu[]): ResolvedSidebarMenu[] {
       labelBn: item.labelBn,
       labelEn: item.labelEn,
       icon: asIconName(item.icon),
-      href: item.route,
+      href: item.route ? item.route : null,
       order: item.order,
+      children: item.children?.length ? fromApi(item.children) : undefined,
     }));
 }
 
@@ -137,8 +144,10 @@ export function useDynamicSidebarMenus(
 
 /** Real dashboard routes a menu may point at (form validation). */
 export const sidebarRouteOptions: { route: string; labelBn: string; labelEn: string }[] =
-  seedSidebarMenus.map((menu) => ({
-    route: menu.href,
-    labelBn: menu.labelBn,
-    labelEn: menu.labelEn,
-  }));
+  seedSidebarMenus
+    .filter((menu): menu is ResolvedSidebarMenu & { href: string } => Boolean(menu.href))
+    .map((menu) => ({
+      route: menu.href,
+      labelBn: menu.labelBn,
+      labelEn: menu.labelEn,
+    }));

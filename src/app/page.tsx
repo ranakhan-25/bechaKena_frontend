@@ -15,13 +15,14 @@ const BusinessSection = dynamic(() =>
 const GrowthSection = dynamic(() =>
   import("@/components/landing/audience-sections").then((m) => m.GrowthSection),
 );
+const LandingPricingSection = dynamic(() =>
+  import("@/components/landing/pricing-section").then((m) => m.LandingPricingSection),
+);
 const CollectionsSection = dynamic(() =>
   import("@/components/landing/collections-section").then((m) => m.CollectionsSection),
 );
 const CustomerBenefitsSection = dynamic(() =>
-  import("@/components/landing/customer-benefits-section").then(
-    (m) => m.CustomerBenefitsSection,
-  ),
+  import("@/components/landing/customer-benefits-section").then((m) => m.CustomerBenefitsSection),
 );
 import { HeroSection } from "@/components/landing/hero-section";
 const CategoryArchSection = dynamic(() =>
@@ -59,9 +60,11 @@ export const metadata: Metadata = pageMetadata("home");
  * customer-benefits section -> collections section ->
  * showcase collage section ->
  * trust section -> testimonials slider -> about.
- * Market/pricing/contact landing sections removed 2026-12-13 at the
- * user's request (component files kept in the repo for easy re-add;
- * their standalone pages /markets, /packages, /contact stay). The old
+ * Market/contact landing sections removed 2026-12-13 at the user's
+ * request. Pricing returned 2026-12-14 as dynamic subscription
+ * plans: the section renders only when admin ticked at least one
+ * active plan for the landing page, otherwise it stays hidden.
+ * Standalone pages /markets, /packages, /contact stay. The old
  * generic features section was merged into the customer/business
  * sections so benefits are not repeated.
  */
@@ -77,6 +80,9 @@ export default function HomePage() {
         <BusinessSection />
         <GrowthSection />
         <CustomerBenefitsSection />
+        {/* Packages: renders only when admin ticked >=1 active plan
+            for the landing page (user rule, 2026-12-14). */}
+        <LandingPricingSection />
         <CollectionsSection />
         <ShowcaseSection />
         <TrustSection />

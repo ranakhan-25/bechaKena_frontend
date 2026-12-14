@@ -14,6 +14,11 @@ import type {
 } from "@/types/public";
 import type { ContactMessageInput, ContactMessageResult } from "@/types/contact";
 import type {
+  SubscriptionPlan,
+  SubscriptionPlanInput,
+  SubscriptionPlanList,
+} from "@/types/subscription";
+import type {
   BusinessCreateInput,
   BusinessCreateResult,
   MarketRequest,
@@ -45,6 +50,7 @@ import type {
   ManagedItemStatus,
   SidebarMenu,
   SidebarMenuInput,
+  SidebarMenuReorderItem,
   SidebarMenuList,
   ManagedKind,
 } from "@/types/admin";
@@ -379,6 +385,22 @@ export const adminService = {
   updateSidebarMenu: (key: string, input: Partial<SidebarMenuInput>) =>
     api.patch<SidebarMenu>(endpoints.admin.sidebarMenu(key), input),
   deleteSidebarMenu: (key: string) => api.delete<SidebarMenu>(endpoints.admin.sidebarMenu(key)),
+  /** Drag reorder/nest: full flattened tree {key,parentKey,order}[]. */
+  reorderSidebarMenus: (items: SidebarMenuReorderItem[]) =>
+    api.post<SidebarMenuList>(endpoints.admin.sidebarMenusReorder, { items }),
+  /** Sync menu entries from backend modules. */
+  syncSidebarMenus: () => api.post<SidebarMenuList>(endpoints.admin.sidebarMenusSync),
+  listSubscriptionPlans: () => api.get<SubscriptionPlanList>(endpoints.admin.subscriptionPlans),
+  createSubscriptionPlan: (input: SubscriptionPlanInput) =>
+    api.post<SubscriptionPlan>(endpoints.admin.subscriptionPlans, input),
+  updateSubscriptionPlan: (id: string, input: Partial<SubscriptionPlanInput>) =>
+    api.patch<SubscriptionPlan>(endpoints.admin.subscriptionPlan(id), input),
+  deleteSubscriptionPlan: (id: string) =>
+    api.delete<SubscriptionPlan>(endpoints.admin.subscriptionPlan(id)),
+  restoreSubscriptionPlan: (id: string) =>
+    api.post<SubscriptionPlan>(endpoints.admin.restoreSubscriptionPlan(id)),
+  setSubscriptionPlanStatus: (id: string, isActive: boolean) =>
+    api.post<SubscriptionPlan>(endpoints.admin.subscriptionPlanStatus(id), { isActive }),
   listCategories: () => api.get<AdminCategoryList>(endpoints.admin.categories),
   createCategory: (input: AdminCategoryInput) => {
     const form = new FormData();
@@ -473,4 +495,15 @@ export interface PublicRoleOption {
 }
 export const publicRolesService = {
   list: () => api.get<{ items: PublicRoleOption[] }>(endpoints.roles),
+};
+
+/**
+ * Public subscription plans (user rule, 2026-12-14): only active
+ * plans admin ticked for that location — /packages reads
+ * location=packages, the landing section location=landing and
+ * renders only when at least one plan comes back. No dummy plans.
+ */
+export const subscriptionPlansService = {
+  list: (location: "packages" | "landing") =>
+    api.get<SubscriptionPlanList>(`${endpoints.subscriptionPlans}?location=${location}`),
 };

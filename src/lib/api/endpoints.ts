@@ -47,6 +47,8 @@ export const endpoints = {
   chat: { base: "/chat" },
   /** Dynamic sidebar menus for the logged-in user (role + per-user ticks). */
   sidebarMenus: "/sidebar-menus",
+  /** Public subscription plans (?location=packages|landing). */
+  subscriptionPlans: "/subscription-plans",
   /** Public roles (built-in + admin-created dynamic) for the login select. */
   roles: "/roles",
   files: { base: "/files" },
@@ -70,6 +72,12 @@ export const endpoints = {
     assignUserRole: (id: string) => `/admin/users/${id}/assign`,
     sidebarMenus: "/admin/sidebar-menus",
     sidebarMenu: (key: string) => `/admin/sidebar-menus/${key}`,
+    sidebarMenusReorder: "/admin/sidebar-menus/reorder",
+    sidebarMenusSync: "/admin/sidebar-menus/sync",
+    subscriptionPlans: "/admin/subscription-plans",
+    subscriptionPlan: (id: string) => `/admin/subscription-plans/${id}`,
+    restoreSubscriptionPlan: (id: string) => `/admin/subscription-plans/${id}/restore`,
+    subscriptionPlanStatus: (id: string) => `/admin/subscription-plans/${id}/status`,
     categories: "/admin/categories",
     category: (key: string) => `/admin/categories/${key}`,
     restoreCategory: (key: string) => `/admin/categories/${key}/restore`,
