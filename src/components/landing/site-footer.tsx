@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import {
   landingContentByLanguage,
   landingNavLinksByLanguage,
@@ -54,12 +55,11 @@ export function SiteFooter() {
       <div className={cn(landingContainerClass, "relative z-10 grid gap-6 py-7 sm:grid-cols-2 sm:gap-8 sm:py-8 lg:grid-cols-4")}>
         <div className="lg:col-span-2">
           <Link href={routes.home} className="flex items-center gap-2.5" aria-label={`${brand} — ${t.common.home}`}>
-            <Image
+            <BrandLogo
               src={footerLogoSrc(logoContact)}
-              alt={brand}
+              brand={brand}
               width={210}
               height={53}
-              unoptimized={footerLogoSrc(logoContact).endsWith(".svg")}
               className="h-11 w-auto max-w-[210px] object-contain sm:h-12"
             />
           </Link>
@@ -128,23 +128,23 @@ export function SiteFooter() {
           </ul>
         </nav>
       </div>
-      <div className="relative z-10 border-t border-emerald-900/10">
-        <div className={cn(landingContainerClass, "py-4 text-center text-sm text-stone-500")}>
-          {footer.note}
-        </div>
-      </div>
       {background?.showBottomImage && background.bottomImage ? (
-        <div className={cn(landingContainerClass, "relative z-10 pb-5 sm:pb-6")}>
+        <div className={cn(landingContainerClass, "relative z-10 py-5 sm:py-6")}>
           <Image
             src={background.bottomImage}
             alt={language === "bn" ? background.bottomImageAltBn : background.bottomImageAltEn}
             width={1280}
             height={220}
-            unoptimized={background.bottomImage.endsWith(".svg")}
+            unoptimized={/\.svg($|\?)/i.test(background.bottomImage)}
             className="h-auto w-full rounded-lg object-cover"
           />
         </div>
       ) : null}
+      <div className="relative z-10 border-t border-emerald-900/10">
+        <div className={cn(landingContainerClass, "py-4 text-center text-sm text-stone-500")}>
+          {footer.note}
+        </div>
+      </div>
     </footer>
   );
 }

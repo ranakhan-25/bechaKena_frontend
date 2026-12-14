@@ -698,7 +698,24 @@ export function useContactBannerContent(language: Language): {
   };
 }
 
-export const DEFAULT_LOGO_SRC = "/logo.svg";
+// Cache-busted: browsers/dev servers that 404ed /logo.svg before the
+// file was pulled must not keep serving the broken cached response.
+export const DEFAULT_LOGO_SRC = "/logo.svg?v=2";
+
+/**
+ * A saved logo value is only usable as a site path or absolute URL.
+ * Empty/invalid saved values (older/partial saves) fall back to the
+ * built-in logo instead of rendering a broken image in the navbar.
+ */
+export function normalizeLogoSrc(value: unknown): string {
+  if (typeof value !== "string") return DEFAULT_LOGO_SRC;
+  const src = value.trim();
+  if (!src) return DEFAULT_LOGO_SRC;
+  if (/^(\/|https?:\/\/)/i.test(src)) return src;
+  // Bare public filename pasted by admin, e.g. "logo.svg".
+  if (/^[\w.-]+\.(svg|png|jpe?g|webp)$/i.test(src)) return `/${src}`;
+  return DEFAULT_LOGO_SRC;
+}
 
 export function defaultLogoContactSetting(): LogoContactSetting {
   return {
@@ -715,13 +732,26 @@ export function defaultLogoContactSetting(): LogoContactSetting {
 
 export function useLogoContactContent(): LogoContactSetting {
   const saved = useLandingSetting<LogoContactSetting>("logoContact");
-  return saved ?? defaultLogoContactSetting();
+  const defaults = defaultLogoContactSetting();
+  if (!saved) return defaults;
+  // Merge over defaults + normalise logo paths: a partial/older
+  // saved value must never blank out or break the navbar logo.
+  return {
+    ...defaults,
+    ...saved,
+    navbarLogo: normalizeLogoSrc(saved.navbarLogo),
+    footerLogo: normalizeLogoSrc(saved.footerLogo),
+    phones: Array.isArray(saved.phones) ? saved.phones : defaults.phones,
+    socials: { ...defaults.socials, ...(saved.socials ?? {}) },
+  };
 }
 
 export function footerLogoSrc(setting: LogoContactSetting): string {
-  return setting.footerSameAsNavbar || !setting.footerLogo
-    ? setting.navbarLogo
-    : setting.footerLogo;
+  return normalizeLogoSrc(
+    setting.footerSameAsNavbar || !setting.footerLogo
+      ? setting.navbarLogo
+      : setting.footerLogo,
+  );
 }
 
 export function defaultFooterSetting(): FooterSetting {

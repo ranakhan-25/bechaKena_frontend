@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
@@ -10,6 +9,7 @@ import {
   landingContentByLanguage,
   landingNavLinksByLanguage,
 } from "@/components/landing/landing-content";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { DesktopNavDropdown, MobileNavSubmenu } from "@/components/layout/nav-dropdown";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { ProfileMenu } from "@/components/auth/profile-menu";
@@ -120,13 +120,12 @@ export function SiteHeader() {
           className="hidden items-center gap-2.5 lg:flex"
           aria-label={`${brand} — ${t.common.home}`}
         >
-          <Image
+          <BrandLogo
             src={logoContact.navbarLogo}
-            alt={brand}
+            brand={brand}
             width={190}
             height={48}
             priority
-            unoptimized={logoContact.navbarLogo.endsWith(".svg")}
             className="h-9 w-auto max-w-[150px] object-contain lg:h-11 lg:max-w-[190px]"
           />
         </Link>
