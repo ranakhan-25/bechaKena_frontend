@@ -86,6 +86,7 @@ export const endpoints = {
     products: "/admin/products",
     product: (id: string) => `/admin/products/${id}`,
     productStatus: (id: string) => `/admin/products/${id}/status`,
+    restoreProduct: (id: string) => `/admin/products/${id}/restore`,
     businesses: "/admin/businesses",
     business: (id: string) => `/admin/businesses/${id}`,
     businessStatus: (id: string) => `/admin/businesses/${id}/status`,

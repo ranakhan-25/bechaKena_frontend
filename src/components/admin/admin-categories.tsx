@@ -6,6 +6,8 @@ import { useMemo, useState } from "react";
 
 import {
   ActionMenu,
+  AdminHeaderPanel,
+  AdminIconSquare,
   AdminListState,
   AdminPagination,
   AdminRow,
@@ -137,15 +139,24 @@ export function AdminCategories() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <button
-          type="button"
-          className={adminGreenButtonClass}
-          onClick={() => setShowForm((value) => !value)}
-        >
-          + {a.createCategory}
-        </button>
-      </div>
+      <AdminHeaderPanel
+        icon={
+          <AdminIconSquare tone="teal">
+            <MenuIcon name="categories" />
+          </AdminIconSquare>
+        }
+        title={t.dashboards.menu.categories}
+        subtitle={t.dashboards.sections.categories}
+        action={
+          <button
+            type="button"
+            className={adminGreenButtonClass}
+            onClick={() => setShowForm((value) => !value)}
+          >
+            + {a.createCategory}
+          </button>
+        }
+      />
 
       {showForm ? (
         <CategoryForm

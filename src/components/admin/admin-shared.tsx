@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { CentreModal, type CentreModalKind } from "@/components/ui/centre-modal";
 import { isBackendNotReady, serverErrorMessage } from "@/lib/api/project-api";
@@ -299,9 +300,21 @@ export function AdminBadge({
 }
 
 /**
- * Three-dot (⋮) action menu (user rule, 2026-12-14): ALL row
+ * Three-dot (⋮) action menu (user rules, 2026-12-14): ALL row
  * actions live inside this dropdown on the row's side — never
- * spread out as separate buttons. Closes on outside click,
+ * spread out as separate buttons. The button itself is ONLY the
+ * three dots — no card-like border/gradient/shadow square (user
+ * feedback with screenshot); the invisible hit area stays large
+ * enough to tap, hover/focus only tint the dots.
+ *
+ * The dropdown renders in a portal with fixed positioning so it
+ * is never clipped by overflow-hidden table/list/card containers
+ * and never falls below the screen: it flips upward when there
+ * is not enough space below (e.g. a list with a single row, or
+ * the last row of a page — where the delete item at the bottom
+ * of the menu used to be cut off and invisible), clamps inside
+ * the viewport, and scrolls internally only if the action list
+ * itself is taller than the viewport. Closes on outside click,
  * Escape, or choosing an item. Items use adminMenuItemClass /
  * adminMenuDangerItemClass (full-width menu rows).
  */
@@ -310,6 +323,10 @@ export const adminMenuItemClass =
 
 export const adminMenuDangerItemClass =
   "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50";
+
+const MENU_WIDTH = 224; // w-56
+const MENU_GAP = 6;
+const VIEWPORT_MARGIN = 8;
 
 export function ActionMenu({
   label,
@@ -320,46 +337,104 @@ export function ActionMenu({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<{ top: number; left: number; maxHeight: number } | null>(
+    null,
+  );
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const place = useCallback(() => {
+    const button = buttonRef.current;
+    const menu = menuRef.current;
+    if (!button || !menu) return;
+    const rect = button.getBoundingClientRect();
+    const menuHeight = menu.scrollHeight;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const maxHeight = Math.max(120, viewportHeight - VIEWPORT_MARGIN * 2);
+    const height = Math.min(menuHeight, maxHeight);
+    const spaceBelow = viewportHeight - rect.bottom - MENU_GAP - VIEWPORT_MARGIN;
+    const spaceAbove = rect.top - MENU_GAP - VIEWPORT_MARGIN;
+    // Prefer below; flip above when below cannot fit the menu and
+    // above has more room (single-row / last-row lists).
+    const openAbove = spaceBelow < height && spaceAbove > spaceBelow;
+    const top = openAbove
+      ? Math.max(VIEWPORT_MARGIN, rect.top - MENU_GAP - height)
+      : Math.min(rect.bottom + MENU_GAP, viewportHeight - VIEWPORT_MARGIN - height);
+    const left = Math.min(
+      Math.max(VIEWPORT_MARGIN, rect.right - MENU_WIDTH),
+      Math.max(VIEWPORT_MARGIN, viewportWidth - VIEWPORT_MARGIN - MENU_WIDTH),
+    );
+    setPosition({ top: Math.max(VIEWPORT_MARGIN, top), left, maxHeight });
+  }, []);
+
+  // Measure + place before paint so the menu never flashes clipped.
+  useLayoutEffect(() => {
+    if (open) place();
+  }, [open, place]);
 
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (buttonRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
     };
+    const onReposition = () => place();
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onReposition);
+    window.addEventListener("scroll", onReposition, true);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onReposition);
+      window.removeEventListener("scroll", onReposition, true);
     };
-  }, [open]);
+  }, [open, place]);
 
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <div className="relative shrink-0">
       <button
+        ref={buttonRef}
         type="button"
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-900/10 bg-gradient-to-br from-emerald-50 to-amber-50 text-lg font-bold leading-none text-emerald-800 shadow-sm transition hover:from-emerald-100 hover:to-amber-100"
+        onClick={() => {
+          setPosition(null);
+          setOpen((value) => !value);
+        }}
+        className="flex h-9 w-7 items-center justify-center bg-transparent text-xl font-bold leading-none text-stone-600 transition hover:text-emerald-700 focus-visible:rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/50"
       >
         <span aria-hidden="true">⋮</span>
       </button>
-      {open ? (
-        <div
-          role="menu"
-          aria-label={label}
-          onClick={() => setOpen(false)}
-          className="absolute right-0 z-30 mt-1.5 w-56 rounded-lg border border-emerald-900/10 bg-white p-1.5 shadow-lg ring-1 ring-emerald-900/5"
-        >
-          {children}
-        </div>
-      ) : null}
+      {open
+        ? createPortal(
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-label={label}
+              onClick={() => setOpen(false)}
+              style={{
+                top: position?.top ?? 0,
+                left: position?.left ?? 0,
+                maxHeight: position?.maxHeight,
+                visibility: position ? "visible" : "hidden",
+              }}
+              className="fixed z-[80] w-56 overflow-y-auto rounded-lg border border-emerald-900/10 bg-white p-1.5 shadow-lg ring-1 ring-emerald-900/5"
+            >
+              {children}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
@@ -590,7 +665,10 @@ export function AdminHeaderPanel({
           <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">{subtitle}</p>
         ) : null}
       </div>
-      {action}
+      {/* Add/Create actions sit ONLY on the right of the title/
+          subtitle header row on desktop (user rule, 2026-12-14);
+          on mobile they wrap below without squeezing the title. */}
+      {action ? <div className="ml-auto shrink-0">{action}</div> : null}
     </div>
   );
 }

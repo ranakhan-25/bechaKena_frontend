@@ -1,13 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { useAdminConfirm } from "@/components/admin/admin-shared";
-import { PermissionMenuTicks } from "@/components/admin/permission-menu-ticks";
-import { defaultMenusForRole, defaultPermissionsForRole } from "@/lib/config/permissions";
 import { useAdminRoles } from "@/components/admin/admin-management-roles";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -18,6 +17,7 @@ import { Select } from "@/components/ui/select";
 import { adminService } from "@/lib/api/project-api";
 import { businessCategoryKeys } from "@/lib/config/business-categories";
 import { isAcceptedImageType, isWithinImageSizeLimit } from "@/lib/constants/image-upload";
+import { routes } from "@/lib/constants/routes";
 import { ROLES } from "@/lib/constants/roles";
 import { isAcceptedVideoType, isWithinVideoSizeLimit } from "@/lib/constants/video-upload";
 import { dictionaries } from "@/lib/i18n/dictionary";
@@ -140,7 +140,7 @@ type AdminUserFormValues = z.output<ReturnType<typeof createAdminUserSchema>>;
 export function AdminCreateUserForm({ onCreated }: { onCreated: () => void | Promise<void> }) {
   const { language, t } = useLanguage();
   const a = t.adminManage;
-  const { showSuccess, showError, modals } = useAdminConfirm();
+  const { showError, modals } = useAdminConfirm();
   const rolesQuery = useAdminRoles();
   const form = useForm<AdminUserFormInput, unknown, AdminUserFormValues>({
     resolver: zodResolver(useMemo(() => createAdminUserSchema(language), [language])),
@@ -165,28 +165,19 @@ export function AdminCreateUserForm({ onCreated }: { onCreated: () => void | Pro
   const selectedCategory = useWatch({ control: form.control, name: "business.category" });
 
   const dynamicRoles = (rolesQuery.data?.items ?? []).filter((role) => !role.isBuiltIn);
-  // Permission + sidebar-menu ticks (user rule, 2026-12-14): role
-  // defaults prefilled on role select, admin overrides per user.
-  const [permissions, setPermissions] = useState<string[]>([]);
-  const [menus, setMenus] = useState<string[]>([]);
-  const applyRoleDefaults = (roleKey: string) => {
-    const dynamic = dynamicRoles.find((role) => role.key === roleKey);
-    setPermissions(
-      dynamic?.permissions.length ? dynamic.permissions : defaultPermissionsForRole(roleKey),
-    );
-    setMenus(dynamic?.menus.length ? dynamic.menus : defaultMenusForRole(roleKey));
-  };
+  const router = useRouter();
 
   const submit = async (values: AdminUserFormValues) => {
     try {
-      await adminService.createUser({
+      const created = await adminService.createUser({
         name: values.name,
         email: values.email,
         phone: values.phone,
         password: values.password,
         role: values.role,
-        permissions,
-        menus,
+        // No permission ticks in this form (user rule, 2026-12-14):
+        // role defaults apply until admin ticks on the new user's
+        // own permission page, which opens right after creation.
         image: values.image,
         ...(values.role === ROLES.SHOPKEEPER
           ? {
@@ -213,10 +204,8 @@ export function AdminCreateUserForm({ onCreated }: { onCreated: () => void | Pro
           : {}),
       });
       form.reset();
-      setPermissions([]);
-      setMenus([]);
-      showSuccess(a.userCreated);
       await onCreated();
+      router.push(`${routes.userPermissions(created.id)}?created=1`);
     } catch (error) {
       showError(error);
     }
@@ -245,7 +234,6 @@ export function AdminCreateUserForm({ onCreated }: { onCreated: () => void | Pro
                   shouldValidate: true,
                   shouldDirty: true,
                 });
-                applyRoleDefaults(event.target.value);
               }}
               {...fieldErrorProps("admin-user-role", errors.role?.message)}
             >
@@ -388,12 +376,9 @@ export function AdminCreateUserForm({ onCreated }: { onCreated: () => void | Pro
         ) : null}
 
         {selectedRole ? (
-          <PermissionMenuTicks
-            permissions={permissions}
-            menus={menus}
-            onPermissionsChange={setPermissions}
-            onMenusChange={setMenus}
-          />
+          <p className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900 sm:text-sm">
+            {a.createUserPermissionHint}
+          </p>
         ) : null}
 
         <button

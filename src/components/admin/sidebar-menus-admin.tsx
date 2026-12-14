@@ -293,17 +293,46 @@ export function SidebarMenusAdmin() {
 
   return (
     <section className="space-y-3">
-      <div>
-        <h2 className="text-base font-bold text-stone-900 sm:text-lg">{a.sidebarMenusTitle}</h2>
-        <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
-          {a.sidebarMenusHint}
-        </p>
-        {usingSeed ? (
-          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 sm:text-sm">
-            {a.backendNotReady}
+      {/* Title/subtitle left, actions grouped ONLY on the right of
+          the header row on desktop (user rule, 2026-12-14), with
+          the primary + New Menu button rightmost/most prominent. */}
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-base font-bold text-stone-900 sm:text-lg">{a.sidebarMenusTitle}</h2>
+          <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
+            {a.sidebarMenusHint}
           </p>
-        ) : null}
+        </div>
+        <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="rounded-lg border border-emerald-900/15 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 shadow-sm transition hover:bg-emerald-50 sm:text-sm"
+          >
+            ↻ {m.refresh}
+          </button>
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={() => void sync()}
+            className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-900 shadow-sm transition hover:bg-blue-100 disabled:opacity-50 sm:text-sm"
+          >
+            ⇄ {syncing ? t.common.loading : m.syncFromModules}
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditingKey(null)}
+            className={adminGreenButtonClass}
+          >
+            + {m.newMenuLinkGroup}
+          </button>
+        </div>
       </div>
+      {usingSeed ? (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 sm:text-sm">
+          {a.backendNotReady}
+        </p>
+      ) : null}
 
       <div className="space-y-2.5 rounded-lg border border-emerald-900/10 bg-gradient-to-r from-emerald-50/70 via-white to-amber-50/70 p-3 shadow-sm">
         <div className="flex flex-wrap items-end gap-2.5">
@@ -338,30 +367,8 @@ export function SidebarMenusAdmin() {
               ))}
             </Select>
           </label>
-          <button
-            type="button"
-            onClick={() => void refresh()}
-            className="rounded-lg border border-emerald-900/15 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 shadow-sm transition hover:bg-emerald-50 sm:text-sm"
-          >
-            ↻ {m.refresh}
-          </button>
-          <button
-            type="button"
-            disabled={syncing}
-            onClick={() => void sync()}
-            className="rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-900 shadow-sm transition hover:bg-blue-100 disabled:opacity-50 sm:text-sm"
-          >
-            ⇄ {syncing ? t.common.loading : m.syncFromModules}
-          </button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setEditingKey(null)}
-            className="rounded-lg border border-emerald-900/15 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 shadow-sm transition hover:bg-emerald-50 sm:text-sm"
-          >
-            + {m.newMenuLinkGroup}
-          </button>
           <div className="min-w-0 flex-1 sm:max-w-64">
             <Input
               type="search"

@@ -12,6 +12,14 @@ export const routes = {
   dashboard: "/dashboard",
   /** A dashboard section page, e.g. dashboardSection("products"). */
   dashboardSection: (section: string) => `/dashboard/${section}`,
+  /**
+   * Per-user permission assignment has its OWN page route (user
+   * rule, 2026-12-14 — never a modal): admin users list three-dot
+   * "পারমিশন" opens this page for that user.
+   */
+  userPermissions: (id: string) => `/dashboard/users/${id}/permissions`,
+  /** Per-role permission assignment page (same rule, per role). */
+  rolePermissions: (key: string) => `/dashboard/roles/${key}/permissions`,
   notifications: "/notifications",
   /** Product search results: /search?q=<product>&location=<typed area/market> */
   search: "/search",

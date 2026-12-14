@@ -5,7 +5,11 @@ import type { NextConfig } from "next";
  * http://localhost:5000/uploads/...) — next/image refuses hosts
  * not listed here, which crashed pages showing uploaded business/
  * profile photos. Allow the API origin from NEXT_PUBLIC_API_URL
- * plus the local dev backend hosts, /uploads/** only.
+ * plus the local dev backend hosts, /uploads/** only. Google
+ * sign-in profile photos come from lh3.googleusercontent.com and
+ * appear in the navbar profile, profile page/card and the admin
+ * users list — allow that exact host too (no wildcard), or those
+ * pages crash with "hostname is not configured" for Google users.
  */
 function uploadRemotePatterns() {
   const patterns: {
@@ -47,7 +51,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Serve modern image formats; next/image resizes the user's photos
   // per device instead of shipping full-size JPGs (performance).
-  images: { formats: ["image/avif", "image/webp"], remotePatterns: uploadRemotePatterns() },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      ...uploadRemotePatterns(),
+      { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
+    ],
+  },
   // Dev only: allow opening the dev server from a phone on the same
   // Wi-Fi via the PC's LAN IP (pnpm dev:host), including hot-reload
   // (HMR) requests. Patterns are hostnames; "*" = one label.

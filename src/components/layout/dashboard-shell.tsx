@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
@@ -28,12 +28,66 @@ import { cn } from "@/lib/utils/cn";
  * the dashboard content area, opening the sidebar drawer — so the
  * navbar itself never changes between landing and dashboard.
  */
+/**
+ * Sidebar minimize/maximize (user rule, 2026-12-14 — EVERY role's
+ * dashboard, not only admin): the desktop sidebar collapses to a
+ * slim icon-only rail and expands back; the choice persists in
+ * localStorage across reload/navigation (default expanded).
+ * External-store pattern like the language choice: server snapshot
+ * is expanded, so hydration never mismatches. The mobile drawer is
+ * unaffected and always shows the full sidebar.
+ */
+const SIDEBAR_COLLAPSED_KEY = "bechakena-sidebar-collapsed";
+let sidebarCollapsed: boolean | null = null;
+const sidebarListeners = new Set<() => void>();
+
+function readSidebarCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function subscribeSidebar(onChange: () => void): () => void {
+  sidebarListeners.add(onChange);
+  const onStorage = () => {
+    sidebarCollapsed = readSidebarCollapsed();
+    onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    sidebarListeners.delete(onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getSidebarSnapshot(): boolean {
+  sidebarCollapsed ??= readSidebarCollapsed();
+  return sidebarCollapsed;
+}
+
+function setSidebarCollapsed(next: boolean) {
+  sidebarCollapsed = next;
+  try {
+    window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
+  } catch {
+    // Storage unavailable (private mode): choice lasts this session.
+  }
+  sidebarListeners.forEach((listener) => listener());
+}
+
 export function DashboardShell({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   const { user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeGradientId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const menus = useDynamicSidebarMenus(user);
+  const sidebarCollapsedState = useSyncExternalStore(
+    subscribeSidebar,
+    getSidebarSnapshot,
+    () => false,
+  );
   const drawerButtonRef = useRef<HTMLButtonElement>(null);
 
   // Escape closes the drawer and returns focus to its trigger button.
@@ -65,9 +119,62 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           sidebar is a drawer there and content needs its padding.
         */}
         <div className="mx-auto flex w-full max-w-7xl items-start px-4 sm:px-6 lg:px-4">
-          {/* Desktop: this role's own sidebar */}
-          <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto overscroll-contain border-r border-emerald-900/10 bg-white/70 py-5 pr-3 lg:block">
-            <DashboardSidebar menus={menus} />
+          {/*
+            Desktop: this role's own sidebar, minimizable to a slim
+            icon-only rail (all roles). Width animates smoothly
+            (reduced-motion respected) and the content area takes
+            the freed space — no gaps, no horizontal scrollbar.
+          */}
+          <aside
+            id="dashboard-sidebar"
+            className={cn(
+              "sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 overflow-y-auto overscroll-contain border-r border-emerald-900/10 bg-white/70 py-4 transition-[width,padding] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none lg:block",
+              sidebarCollapsedState ? "w-[4.5rem] px-1.5" : "w-64 pr-3",
+            )}
+          >
+            <div
+              className={cn(
+                "mb-3 flex items-center",
+                sidebarCollapsedState ? "justify-center" : "justify-between pl-3.5",
+              )}
+            >
+              {sidebarCollapsedState ? null : (
+                <span className="truncate text-xs font-bold uppercase tracking-wide text-emerald-800">
+                  {t.dashboards.sidebarLabel}
+                </span>
+              )}
+              <button
+                type="button"
+                aria-label={
+                  sidebarCollapsedState ? t.dashboards.sidebarExpand : t.dashboards.sidebarMinimize
+                }
+                aria-expanded={!sidebarCollapsedState}
+                aria-controls="dashboard-sidebar"
+                title={
+                  sidebarCollapsedState ? t.dashboards.sidebarExpand : t.dashboards.sidebarMinimize
+                }
+                onClick={() => setSidebarCollapsed(!sidebarCollapsedState)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-900/10 bg-white text-emerald-800 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className={cn(
+                    "h-5 w-5 transition-transform duration-300 motion-reduce:transition-none",
+                    sidebarCollapsedState && "rotate-180",
+                  )}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m14 6-6 6 6 6" />
+                  <path d="M20 6v12" opacity="0.45" />
+                </svg>
+              </button>
+            </div>
+            <DashboardSidebar menus={menus} collapsed={sidebarCollapsedState} />
           </aside>
 
           {/*

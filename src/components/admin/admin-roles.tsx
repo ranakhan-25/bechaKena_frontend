@@ -1,6 +1,8 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import {
@@ -21,8 +23,6 @@ import {
   useAdminPagination,
 } from "@/components/admin/admin-shared";
 import { useAdminRoles, useRoleLabel } from "@/components/admin/admin-management-roles";
-import { PermissionMenuTicks } from "@/components/admin/permission-menu-ticks";
-import { SidebarMenusAdmin } from "@/components/admin/sidebar-menus-admin";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { CentreModal } from "@/components/ui/centre-modal";
@@ -34,6 +34,7 @@ import {
   defaultPermissionsForRole,
   permissionCatalog,
 } from "@/lib/config/permissions";
+import { routes } from "@/lib/constants/routes";
 import { ROLES } from "@/lib/constants/roles";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
@@ -44,8 +45,11 @@ import type { AdminPermission, AdminRole } from "@/types/admin";
  * 2026-12-14): Role Management header panel + Add Role,
  * Configured Roles table (ROLE|DESCRIPTION|PERMISSIONS|CREATED|
  * ACTIONS), Permission Management with Custom / System Built-in
- * tabs, search + action/context filters and its table, then the
- * menu manager and user assign section. Desktop rows / mobile
+ * tabs, search + action/context filters and its table. The
+ * sidebar-menu manager has its OWN admin sidebar page
+ * (/dashboard/sidebarMenus) and permission ticks live on the
+ * per-user / per-role permission pages — never in a modal here.
+ * Desktop rows / mobile
  * compact cards, static pagination, ALL row actions in the
  * three-dot menu. Built-in roles/permissions are protected from
  * deletion; a role with assigned users cannot be deleted until
@@ -144,10 +148,6 @@ export function AdminRolesPage() {
     role.userCount ?? users.filter((user) => user.role === role.key).length;
 
   const apiPermissions = useMemo(() => permissionsQuery.data?.items ?? [], [permissionsQuery.data]);
-  const extraPermissions = apiPermissions.map((permission) => ({
-    key: permission.key,
-    label: { bn: permission.nameBn, en: permission.nameEn },
-  }));
   const permissionAction = (permission: AdminPermission) =>
     permission.key.includes(".") ? permission.key.split(".").slice(1).join(".") : permission.key;
   const permissionResource = (permission: AdminPermission) =>
@@ -243,7 +243,6 @@ export function AdminRolesPage() {
         ) : null}
         {showRoleForm ? (
           <RoleForm
-            extraPermissions={extraPermissions}
             onDone={async () => {
               setShowRoleForm(false);
               showSuccess(a.roleCreated);
@@ -342,16 +341,21 @@ export function AdminRolesPage() {
                         >
                           {a.update}
                         </button>
-                        {!role.isBuiltIn ? (
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className={adminMenuDangerItemClass}
-                            onClick={() => deleteRole(role)}
-                          >
-                            {a.delete}
-                          </button>
-                        ) : null}
+                        <Link
+                          role="menuitem"
+                          href={routes.rolePermissions(role.key)}
+                          className={adminMenuItemClass}
+                        >
+                          {a.permissionAction}
+                        </Link>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={adminMenuDangerItemClass}
+                          onClick={() => deleteRole(role)}
+                        >
+                          {a.delete}
+                        </button>
                       </ActionMenu>
                     </AdminRow>
                     {detailKey === role.key ? (
@@ -391,15 +395,24 @@ export function AdminRolesPage() {
       </section>
 
       <section className="space-y-3">
-        <div>
-          <h2 className="text-base font-bold text-stone-900 sm:text-xl">
-            {t.adminList.permissionManagementTitle}
-          </h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
-            {t.adminList.permissionManagementSubtitle}
-          </p>
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-bold text-stone-900 sm:text-xl">
+              {t.adminList.permissionManagementTitle}
+            </h2>
+            <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
+              {t.adminList.permissionManagementSubtitle}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={`${adminGreenButtonClass} ml-auto shrink-0`}
+            onClick={() => setShowPermissionForm((value) => !value)}
+          >
+            + {a.addPermission}
+          </button>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             role="tablist"
             aria-label={t.adminList.permissionManagementTitle}
@@ -428,13 +441,6 @@ export function AdminRolesPage() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            className={adminGreenButtonClass}
-            onClick={() => setShowPermissionForm((value) => !value)}
-          >
-            + {a.addPermission}
-          </button>
         </div>
 
         {showPermissionForm ? (
@@ -557,23 +563,25 @@ export function AdminRolesPage() {
                     >
                       {a.update}
                     </button>
-                    {!permission.isBuiltIn ? (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className={adminMenuDangerItemClass}
-                        onClick={() =>
-                          ask({
-                            message: a.confirmDeletePermission(name),
-                            action: () => adminService.deletePermission(permission.key),
-                            successMessage: a.permissionDeleted,
-                            onDone: refresh,
-                          })
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={adminMenuDangerItemClass}
+                      onClick={() => {
+                        if (permission.isBuiltIn) {
+                          showError(new Error(a.builtInPermissionProtected));
+                          return;
                         }
-                      >
-                        {a.delete}
-                      </button>
-                    ) : null}
+                        ask({
+                          message: a.confirmDeletePermission(name),
+                          action: () => adminService.deletePermission(permission.key),
+                          successMessage: a.permissionDeleted,
+                          onDone: refresh,
+                        });
+                      }}
+                    >
+                      {a.delete}
+                    </button>
                   </ActionMenu>
                 </AdminRow>
               );
@@ -583,17 +591,34 @@ export function AdminRolesPage() {
         <AdminPagination pagination={permissionsPagination} />
       </section>
 
-      <SidebarMenusAdmin />
-
-      <AssignRoleSection
-        roles={allRoles}
-        extraPermissions={extraPermissions}
-        onDone={async () => {
-          showSuccess(a.assignedSaved);
-          await refresh();
-        }}
-        onError={showError}
-      />
+      <section className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-teal-50 p-3 shadow-sm sm:p-4">
+          <h2 className="text-sm font-bold text-stone-900 sm:text-base">
+            {t.dashboards.menu.sidebarMenus}
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-stone-600 sm:text-sm">
+            {a.sidebarMenusMovedHint}
+          </p>
+          <Link
+            href={routes.dashboardSection("sidebarMenus")}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-700 via-sky-600 to-teal-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:shadow-md sm:text-sm"
+          >
+            {a.openSidebarMenus} <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+        <div className="rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-3 shadow-sm sm:p-4">
+          <h2 className="text-sm font-bold text-stone-900 sm:text-base">{a.assignTitle}</h2>
+          <p className="mt-1 text-xs leading-relaxed text-stone-600 sm:text-sm">
+            {a.assignMovedHint}
+          </p>
+          <Link
+            href={routes.dashboardSection("users")}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:shadow-md sm:text-sm"
+          >
+            {a.openUsersList} <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
 
       {editingRole ? (
         <CentreModal
@@ -607,7 +632,6 @@ export function AdminRolesPage() {
           <div className="mt-4 text-left">
             <RoleForm
               initial={editingRole}
-              extraPermissions={extraPermissions}
               onDone={async () => {
                 setEditingRole(null);
                 showSuccess(a.roleUpdated);
@@ -653,12 +677,10 @@ export function AdminRolesPage() {
 
 function RoleForm({
   initial,
-  extraPermissions,
   onDone,
   onError,
 }: {
   initial?: AdminRole;
-  extraPermissions: { key: string; label: { bn: string; en: string } }[];
   onDone: () => void | Promise<void>;
   onError: (error: unknown) => void;
 }) {
@@ -669,8 +691,7 @@ function RoleForm({
   const [key, setKey] = useState(initial?.key ?? "");
   const [keyTouched, setKeyTouched] = useState(Boolean(initial));
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [permissions, setPermissions] = useState<string[]>(initial?.permissions ?? []);
-  const [menus, setMenus] = useState<string[]>(initial?.menus ?? ["dashboard", "settings"]);
+  const router = useRouter();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
@@ -682,17 +703,29 @@ function RoleForm({
     if (Object.keys(nextErrors).length) return;
     setSaving(true);
     try {
+      // Permission/menu ticks are NOT in this form (user rule,
+      // 2026-12-14) — they live on the role's own permission
+      // page. Editing here therefore never overwrites the ticks;
+      // a new role starts with dashboard/settings menus and the
+      // permission page opens right after creation.
       const input = {
         key,
         nameBn: nameBn.trim() || nameEn.trim(),
         nameEn: nameEn.trim() || nameBn.trim(),
         description: description.trim() || undefined,
-        permissions,
-        menus,
       };
-      if (initial) await adminService.updateRole(initial.key, input);
-      else await adminService.createRole(input);
-      await onDone();
+      if (initial) {
+        await adminService.updateRole(initial.key, input);
+        await onDone();
+      } else {
+        await adminService.createRole({
+          ...input,
+          permissions: [],
+          menus: ["dashboard", "settings"],
+        });
+        await onDone();
+        router.push(routes.rolePermissions(key));
+      }
     } catch (error) {
       onError(error);
     } finally {
@@ -751,13 +784,17 @@ function RoleForm({
             />
           </FormField>
         </div>
-        <PermissionMenuTicks
-          permissions={permissions}
-          menus={menus}
-          onPermissionsChange={setPermissions}
-          onMenusChange={setMenus}
-          extraPermissions={extraPermissions}
-        />
+        <p className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900 sm:text-sm">
+          {a.rolePermissionPageHint}{" "}
+          {initial ? (
+            <Link
+              href={routes.rolePermissions(initial.key)}
+              className="font-bold text-emerald-800 underline"
+            >
+              {a.permissionAction}
+            </Link>
+          ) : null}
+        </p>
         <button
           type="button"
           disabled={saving}
@@ -899,150 +936,6 @@ function PermissionForm({
           className="inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:text-base"
         >
           {saving ? t.common.loading : initial ? a.save : a.addPermission}
-        </button>
-      </div>
-    </section>
-  );
-}
-
-/** Assign role + per-user permission/menu ticks from this page. */
-function AssignRoleSection({
-  roles,
-  extraPermissions,
-  onDone,
-  onError,
-}: {
-  roles: AdminRole[];
-  extraPermissions: { key: string; label: { bn: string; en: string } }[];
-  onDone: () => void | Promise<void>;
-  onError: (error: unknown) => void;
-}) {
-  const { t } = useLanguage();
-  const a = t.adminManage;
-  const roleLabel = useRoleLabel();
-  const [search, setSearch] = useState("");
-  const [userId, setUserId] = useState("");
-  const [role, setRole] = useState("");
-  const [permissions, setPermissions] = useState<string[]>([]);
-  const [menus, setMenus] = useState<string[]>([]);
-  const [error, setError] = useState<string>();
-  const [saving, setSaving] = useState(false);
-
-  const usersQuery = useQuery({
-    queryKey: ["admin-users", "", "", search],
-    queryFn: () => adminService.listUsers({ search: search.trim() || undefined }),
-    retry: false,
-    staleTime: 15_000,
-  });
-  const users = usersQuery.data?.items ?? [];
-
-  const pickUser = (id: string) => {
-    setUserId(id);
-    const user = users.find((item) => item.id === id);
-    if (user) {
-      setRole(user.role);
-      setPermissions(
-        user.permissions?.length ? user.permissions : defaultPermissionsForRole(user.role),
-      );
-      setMenus(user.menus?.length ? user.menus : defaultMenusForRole(user.role));
-    }
-  };
-
-  const pickRole = (roleKey: string) => {
-    setRole(roleKey);
-    const definition = roles.find((item) => item.key === roleKey);
-    setPermissions(
-      definition?.permissions.length ? definition.permissions : defaultPermissionsForRole(roleKey),
-    );
-    setMenus(definition?.menus.length ? definition.menus : defaultMenusForRole(roleKey));
-  };
-
-  const submit = async () => {
-    if (!userId || !role) {
-      setError(a.validationUser);
-      return;
-    }
-    setError(undefined);
-    setSaving(true);
-    try {
-      await adminService.assignUserRole(userId, { role, permissions, menus });
-      await onDone();
-    } catch (submitError) {
-      onError(submitError);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <section className="rounded-lg border border-emerald-100 bg-white p-3 shadow-sm sm:p-4">
-      <h2 className="text-base font-bold text-stone-900 sm:text-lg">{a.assignTitle}</h2>
-      <p className="mt-0.5 text-xs leading-relaxed text-stone-600 sm:text-sm">{a.assignHint}</p>
-      <div className="mt-3 space-y-3.5">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <FormField id="assign-search" label={a.searchPlaceholder}>
-            <Input
-              id="assign-search"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={a.searchPlaceholder}
-              className="py-2"
-            />
-          </FormField>
-          <FormField id="assign-user" label={a.selectUser} error={error}>
-            <Select
-              id="assign-user"
-              value={userId}
-              onChange={(e) => pickUser(e.target.value)}
-              className="py-2"
-              {...fieldErrorProps("assign-user", error)}
-            >
-              <option value="" disabled>
-                {a.selectUser}
-              </option>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.name} ({user.email}) — {roleLabel(user.role)}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-          <FormField id="assign-role" label={a.role}>
-            <Select
-              id="assign-role"
-              value={role}
-              onChange={(e) => pickRole(e.target.value)}
-              className="py-2"
-            >
-              <option value="" disabled>
-                {a.selectRole}
-              </option>
-              {roles.map((roleOption) => (
-                <option key={roleOption.key} value={roleOption.key}>
-                  {roleLabel(roleOption.key)}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-        </div>
-        {role ? (
-          <PermissionMenuTicks
-            permissions={permissions}
-            menus={menus}
-            onPermissionsChange={setPermissions}
-            onMenusChange={setMenus}
-            extraPermissions={extraPermissions}
-            onResetToRoleDefault={() => pickRole(role)}
-          />
-        ) : null}
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => void submit()}
-          className="inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:text-base"
-        >
-          {saving ? t.common.loading : a.assignSave}
         </button>
       </div>
     </section>

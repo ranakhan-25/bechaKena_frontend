@@ -199,6 +199,12 @@ const admin: RoleDashboardConfig = {
       href: section("rolesPermissions"),
       section: "rolesPermissions",
     },
+    {
+      key: "sidebarMenus",
+      icon: "roles",
+      href: section("sidebarMenus"),
+      section: "sidebarMenus",
+    },
     { key: "categories", icon: "categories", href: section("categories"), section: "categories" },
     { key: "markets", icon: "markets", href: section("markets"), section: "markets" },
     {

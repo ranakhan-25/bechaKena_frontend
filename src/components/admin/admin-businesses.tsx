@@ -6,6 +6,8 @@ import { useMemo, useState } from "react";
 
 import {
   ActionMenu,
+  AdminHeaderPanel,
+  AdminIconSquare,
   AdminListState,
   AdminPagination,
   AdminRow,
@@ -18,6 +20,7 @@ import {
   useAdminConfirm,
   useAdminPagination,
 } from "@/components/admin/admin-shared";
+import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { FormField } from "@/components/auth/form-field";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
 import { BusinessInfoFields } from "@/components/business/business-info-fields";
@@ -232,15 +235,24 @@ export function AdminBusinesses() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <button
-          type="button"
-          className={adminGreenButtonClass}
-          onClick={() => setShowCreate((value) => !value)}
-        >
-          + {a.createBusinessAdmin}
-        </button>
-      </div>
+      <AdminHeaderPanel
+        icon={
+          <AdminIconSquare>
+            <MenuIcon name="businesses" />
+          </AdminIconSquare>
+        }
+        title={t.dashboards.menu.businesses}
+        subtitle={t.dashboards.sections.businesses}
+        action={
+          <button
+            type="button"
+            className={adminGreenButtonClass}
+            onClick={() => setShowCreate((value) => !value)}
+          >
+            + {a.createBusinessAdmin}
+          </button>
+        }
+      />
 
       {showCreate ? (
         <AdminCreateBusinessForm

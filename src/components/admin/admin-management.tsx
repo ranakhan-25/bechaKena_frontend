@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import {
@@ -23,9 +24,7 @@ import {
   useAdminPagination,
 } from "@/components/admin/admin-shared";
 import { AdminCreateUserForm } from "@/components/admin/admin-create-user-form";
-import { PermissionMenuTicks } from "@/components/admin/permission-menu-ticks";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
-import { defaultMenusForRole, defaultPermissionsForRole } from "@/lib/config/permissions";
 import { useAdminRoles, useRoleLabel } from "@/components/admin/admin-management-roles";
 import { MarketRequests } from "@/components/admin/market-requests";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
@@ -34,6 +33,7 @@ import { CentreModal } from "@/components/ui/centre-modal";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { adminService } from "@/lib/api/project-api";
+import { routes } from "@/lib/constants/routes";
 import { ROLES } from "@/lib/constants/roles";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { AdminManagedItem, AdminUser, ManagedItemStatus, ManagedKind } from "@/types/admin";
@@ -152,6 +152,9 @@ export function AdminUsers() {
       >
         {a.update}
       </button>
+      <Link role="menuitem" href={routes.userPermissions(user.id)} className={adminMenuItemClass}>
+        {a.permissionAction}
+      </Link>
       {user.status === "pending" || user.status === "rejected" ? (
         <button
           type="button"
@@ -615,6 +618,23 @@ export function AdminManagedList({ kind }: { kind: ManagedKind }) {
                   >
                     {a.share}
                   </button>
+                  {item.status === "deleted" || item.status === "suspended" ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={adminMenuItemClass}
+                      onClick={() =>
+                        ask({
+                          message: a.confirmRestoreItem(item.name),
+                          action: () => adminService.restoreManaged(kind, item.id),
+                          successMessage: a.itemRestored,
+                          onDone: refresh,
+                        })
+                      }
+                    >
+                      {a.restore}
+                    </button>
+                  ) : null}
                   {item.status !== "deleted" ? (
                     <>
                       <button
@@ -723,27 +743,16 @@ function EditUserModal({
   const [phone, setPhone] = useState(user.phone);
   const [role, setRole] = useState(user.role);
   const [status, setStatus] = useState<AdminUser["status"]>(user.status);
-  const [permissions, setPermissions] = useState<string[]>(
-    user.permissions?.length ? user.permissions : defaultPermissionsForRole(user.role),
-  );
-  const [menus, setMenus] = useState<string[]>(
-    user.menus?.length ? user.menus : defaultMenusForRole(user.role),
-  );
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
     setSaving(true);
     try {
       // Never a password here — admin update cannot set/read one.
-      await adminService.updateUser(user.id, {
-        name,
-        email,
-        phone,
-        role,
-        status,
-        permissions,
-        menus,
-      });
+      // Permissions/menus are NOT edited here — they live on the
+      // user's own permission page (user rule, 2026-12-14), so an
+      // update here can never silently overwrite the ticks.
+      await adminService.updateUser(user.id, { name, email, phone, role, status });
       await onSaved();
     } catch (error) {
       onClose();
@@ -800,11 +809,7 @@ function EditUserModal({
             <Select
               id="edit-user-role"
               value={role}
-              onChange={(e) => {
-                setRole(e.target.value);
-                setPermissions(defaultPermissionsForRole(e.target.value));
-                setMenus(defaultMenusForRole(e.target.value));
-              }}
+              onChange={(e) => setRole(e.target.value)}
               className="py-2"
             >
               {roleOptions.map((option) => (
@@ -832,16 +837,15 @@ function EditUserModal({
             </Select>
           </FormField>
         </div>
-        <PermissionMenuTicks
-          permissions={permissions}
-          menus={menus}
-          onPermissionsChange={setPermissions}
-          onMenusChange={setMenus}
-          onResetToRoleDefault={() => {
-            setPermissions(defaultPermissionsForRole(role));
-            setMenus(defaultMenusForRole(role));
-          }}
-        />
+        <p className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900 sm:text-sm">
+          {a.assignMovedHint}{" "}
+          <Link
+            href={routes.userPermissions(user.id)}
+            className="font-bold text-emerald-800 underline"
+          >
+            {a.permissionAction}
+          </Link>
+        </p>
       </div>
     </CentreModal>
   );

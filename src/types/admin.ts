@@ -147,14 +147,14 @@ export interface AdminCreateUserInput {
   /** Business link — only when role is EMPLOYEE (either one). */
   employee?: { businessEmail?: string; businessPhone?: string };
   /**
-   * Permission tick selection for this user (keys from
-   * lib/config/permissions.ts; role defaults prefilled in the
-   * form, admin override per user). Server enforces these on
-   * every action — sidebar hiding alone is not security.
+   * Optional initial permission/menu ticks. The create form no
+   * longer collects them (user rule, 2026-12-14 — permission
+   * ticks live on the user's own permission page); omitted =
+   * role defaults apply until admin ticks on that page.
    */
-  permissions: string[];
+  permissions?: string[];
   /** Sidebar menu tick selection (menu keys) for this user's dashboard. */
-  menus: string[];
+  menus?: string[];
 }
 
 export interface AdminUpdateUserInput {
@@ -258,8 +258,9 @@ export interface AdminPermissionInput {
 
 export interface AdminAssignInput {
   role: string;
-  permissions: string[];
-  menus: string[];
+  /** Null clears the per-user override — role defaults apply. */
+  permissions: string[] | null;
+  menus: string[] | null;
 }
 
 export interface AdminRoleList {

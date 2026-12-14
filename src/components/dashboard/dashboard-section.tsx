@@ -9,6 +9,7 @@ import { AdminMarkets } from "@/components/admin/admin-markets";
 import { AdminManagedList, AdminUsers } from "@/components/admin/admin-management";
 import { AdminRolesPage } from "@/components/admin/admin-roles";
 import { AdminSubscriptionPlans } from "@/components/admin/admin-subscription-plans";
+import { SidebarMenusAdmin } from "@/components/admin/sidebar-menus-admin";
 import { CreateEntryButton } from "@/components/create/business-gate";
 import { DashboardEmptyState } from "@/components/dashboard/empty-state";
 import { EmployeeJoinRequests } from "@/components/dashboard/employee-join-requests";
@@ -52,24 +53,27 @@ export function DashboardSection({ section }: { section: string }) {
   const ownHeader =
     sectionKey === "users" ||
     sectionKey === "rolesPermissions" ||
-    sectionKey === "subscriptionPlans";
+    sectionKey === "sidebarMenus" ||
+    sectionKey === "subscriptionPlans" ||
+    (user.role === "ADMIN" &&
+      (sectionKey === "businesses" || sectionKey === "categories" || sectionKey === "markets"));
   return (
     <div>
       {ownHeader ? null : (
         <PageHeader
           title={item ? t.dashboards.menu[item.key] : section}
           description={t.dashboards.sections[sectionKey] ?? t.dashboards.emptyDescription}
+          action={
+            user.role === "SHOPKEEPER" && sectionKey === "products" ? (
+              <CreateEntryButton kind="product" href={routes.productCreate} />
+            ) : undefined
+          }
         />
       )}
       {user.role === "SHOPKEEPER" && sectionKey === "employees" ? (
         <EmployeeJoinRequests />
       ) : user.role === "SHOPKEEPER" && sectionKey === "products" ? (
-        <div className="space-y-4">
-          {/* Same product create form as the /products hero button
-              (user rule, 2026-12-14) — never a duplicate form. */}
-          <CreateEntryButton kind="product" href={routes.productCreate} />
-          <DashboardEmptyState description={t.dashboards.emptyDescription} />
-        </div>
+        <DashboardEmptyState description={t.dashboards.emptyDescription} />
       ) : user.role === "ADMIN" && sectionKey === "businesses" ? (
         <AdminBusinesses />
       ) : user.role === "ADMIN" && sectionKey === "products" ? (
@@ -82,6 +86,8 @@ export function DashboardSection({ section }: { section: string }) {
         <AdminUsers />
       ) : user.role === "ADMIN" && sectionKey === "rolesPermissions" ? (
         <AdminRolesPage />
+      ) : user.role === "ADMIN" && sectionKey === "sidebarMenus" ? (
+        <SidebarMenusAdmin />
       ) : (user.role === "ADMIN" || dynamicAllowed) && sectionKey === "subscriptionPlans" ? (
         <AdminSubscriptionPlans />
       ) : (

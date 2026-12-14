@@ -9,6 +9,8 @@ import { useForm, useWatch } from "react-hook-form";
 
 import {
   ActionMenu,
+  AdminHeaderPanel,
+  AdminIconSquare,
   AdminListState,
   AdminPagination,
   AdminRow,
@@ -23,6 +25,7 @@ import {
 } from "@/components/admin/admin-shared";
 import { useRoleLabel } from "@/components/admin/admin-management-roles";
 import { MarketRequests } from "@/components/admin/market-requests";
+import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
 import { CentreModal } from "@/components/ui/centre-modal";
@@ -212,9 +215,15 @@ export function AdminMarkets() {
 
   return (
     <div className="space-y-5">
-      <MarketRequests />
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-end gap-2">
+      <AdminHeaderPanel
+        icon={
+          <AdminIconSquare tone="amber">
+            <MenuIcon name="markets" />
+          </AdminIconSquare>
+        }
+        title={t.dashboards.menu.markets}
+        subtitle={t.dashboards.sections.markets}
+        action={
           <button
             type="button"
             className={adminGreenButtonClass}
@@ -222,19 +231,20 @@ export function AdminMarkets() {
           >
             + {a.createMarketAdmin}
           </button>
-        </div>
-
-        {showCreate ? (
-          <AdminCreateMarketForm
-            onCreated={async () => {
-              setShowCreate(false);
-              showSuccess(a.marketCreatedAdmin);
-              await refresh();
-            }}
-            onError={showError}
-          />
-        ) : null}
-
+        }
+      />
+      {showCreate ? (
+        <AdminCreateMarketForm
+          onCreated={async () => {
+            setShowCreate(false);
+            showSuccess(a.marketCreatedAdmin);
+            await refresh();
+          }}
+          onError={showError}
+        />
+      ) : null}
+      <MarketRequests />
+      <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-0 flex-1">
             <Input

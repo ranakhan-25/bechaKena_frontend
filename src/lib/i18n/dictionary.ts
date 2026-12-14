@@ -399,6 +399,34 @@ const bn = {
     permissionsHint: "রোল অনুযায়ী ডিফল্ট পারমিশন টিক করা আছে — এই ব্যবহারকারীর জন্য বদলে দিতে পারবেন।",
     menusTitle: "ড্যাশবোর্ডের সাইডবার মেনু",
     menusHint: "টিক করা মেনুগুলোই এই ব্যবহারকারীর ড্যাশবোর্ড সাইডবারে দেখা যাবে।",
+    permissionAction: "পারমিশন",
+    backToUsers: "ব্যবহারকারীর তালিকায় ফিরুন",
+    backToRoles: "রোল ও পারমিশনে ফিরুন",
+    userPermissionsTitle: (name: string) => `${name}-এর পারমিশন`,
+    userPermissionsHint:
+      "কোন ব্যবহারকারী কোন পারমিশন পাবেন আর কোন সাইডবার মেনু দেখবেন — টিক করে সেভ করুন। রোল ডিফল্ট থেকে বদলালে সেটা শুধু এই ব্যবহারকারীর জন্য হবে।",
+    rolePermissionsTitle: (name: string) => `${name} রোলের পারমিশন`,
+    rolePermissionsHint:
+      "এই রোলের সব ব্যবহারকারীর ডিফল্ট পারমিশন ও সাইডবার মেনু টিক করে সেভ করুন। আলাদা করে দেওয়া ব্যবহারকারীর নিজের টিক এর চেয়ে প্রাধান্য পাবে।",
+    permissionsSaved: "পারমিশন সেভ হয়েছে।",
+    userNotFound: "এই ব্যবহারকারী পাওয়া যায়নি — হয়তো মুছে ফেলা হয়েছে।",
+    roleNotFound: "এই রোল পাওয়া যায়নি — হয়তো মুছে ফেলা হয়েছে।",
+    noAccessMessage: "এই পেজ দেখার অনুমতি আপনার নেই।",
+    searchPermissions: "পারমিশন খুঁজুন (নাম বা key)",
+    roleDefaultBadge: "রোল ডিফল্ট",
+    overrideBadge: "আলাদা দেওয়া",
+    defaultRemovedBadge: "ডিফল্ট বাদ",
+    selectedCount: (selected: string, total: string) => `${selected}/${total}টি বেছে নেওয়া`,
+    createUserPermissionHint:
+      "পারমিশন এখানে টিক করতে হবে না — ব্যবহারকারী তৈরি হলেই তার আলাদা পারমিশন পেজ খুলবে, সেখানে টিক করে সেভ করবেন। ততক্ষণ রোলের ডিফল্ট পারমিশনই থাকবে।",
+    rolePermissionPageHint:
+      "পারমিশন ও সাইডবার মেনুর টিক এই ফর্মে নেই — রোল তৈরি/সেভের পর তার আলাদা পারমিশন পেজে গিয়ে টিক করবেন।",
+    assignMovedHint:
+      "কোন ব্যবহারকারী কোন পারমিশন পাবেন তা এখন আলাদা পেজে ঠিক হয়: ব্যবহারকারী তালিকায় গিয়ে ওই ব্যবহারকারীর থ্রি-ডট মেনু থেকে “পারমিশন” বেছে নিন।",
+    sidebarMenusMovedHint:
+      "রোল অনুযায়ী সাইডবার মেনু যোগ/সাজানোর সিস্টেম এখন বাম পাশের “সাইডবার মেনু” মেনুতে আলাদা পেজে আছে।",
+    openSidebarMenus: "সাইডবার মেনু পেজ খুলুন",
+    openUsersList: "ব্যবহারকারীর তালিকা খুলুন",
     confirmRejectUser: (name: string) => `${name}-কে প্রত্যাখ্যান করতে চান? তিনি লগইন করতে পারবেন না।`,
     addRole: "নতুন রোল যোগ করুন",
     sidebarMenusTitle: "সাইডবার মেনু",
@@ -427,7 +455,7 @@ const bn = {
     categoryDeleted: "ক্যাটাগরি মুছে ফেলা হয়েছে।",
     categoryRestored: "ক্যাটাগরি রিস্টোর করা হয়েছে।",
     confirmDeleteCategory: (name: string) =>
-      `${name} ক্যাটাগরি মুছে ফেলতে চান? এটি আর ফর্ম/পাবলিক পেজে দেখা যাবে না।`,
+      `${name} ক্যাটাগরি মুছে ফেলতে চান? এটি soft delete হবে — ডেটা থাকবে, পরে রিস্টোর করা যাবে; ফর্ম/পাবলিক পেজে আর দেখা যাবে না।`,
     categoryInUse: (name: string, count: string) =>
       `${name} ক্যাটাগরি ${count}টি পণ্য/ব্যবসায় ব্যবহৃত হচ্ছে। আগে সেগুলোর ক্যাটাগরি বদলান — ব্যবহৃত অবস্থায় মোছা যাবে না।`,
     emptyCategories: "এখনো কিছু নেই — ক্যাটাগরি তৈরি হলে এখানে দেখা যাবে।",
@@ -449,7 +477,7 @@ const bn = {
     menuUpdated: "মেনু আপডেট হয়েছে।",
     menuDeleted: "মেনুটি মুছে ফেলা হয়েছে।",
     confirmDeleteMenu: (name: string) =>
-      `${name} মেনুটি মুছে ফেলতে চান? সব রোল/ব্যবহারকারীর টিক থেকে এটি সরে যাবে।`,
+      `${name} মেনুটি মুছে ফেলতে চান? এটি soft delete হবে; সব রোল/ব্যবহারকারীর টিক থেকে এটি সরে যাবে।`,
     validationMenuLabel: "মেনুর নাম দিন",
     validationMenuRoute: "সঠিক রুট বেছে নিন",
     addPermission: "নতুন পারমিশন যোগ করুন",
@@ -478,12 +506,18 @@ const bn = {
     roleDeleted: "রোলটি মুছে ফেলা হয়েছে।",
     permissionDeleted: "পারমিশনটি মুছে ফেলা হয়েছে।",
     assignedSaved: "ব্যবহারকারীর রোল ও পারমিশন সংরক্ষণ করা হয়েছে।",
-    confirmDeleteRole: (name: string) => `${name} রোলটি মুছে ফেলতে চান?`,
+    confirmDeleteRole: (name: string) =>
+      `${name} রোলটি মুছে ফেলতে চান? এটি soft delete হবে — ডেটা সংরক্ষিত থাকবে।`,
     confirmDeletePermission: (name: string) =>
-      `${name} পারমিশনটি মুছে ফেলতে চান? সব রোল/ব্যবহারকারীর টিক থেকে এটি সরে যাবে।`,
+      `${name} পারমিশনটি মুছে ফেলতে চান? এটি soft delete হবে; সব রোল/ব্যবহারকারীর টিক থেকে এটি সরে যাবে।`,
     roleHasUsers: (name: string, count: string) =>
       `${name} রোলে ${count} জন ব্যবহারকারী আছেন। আগে তাদের অন্য রোলে সরান — ব্যবহারকারী থাকা অবস্থায় রোল মোছা যাবে না।`,
     builtInProtected: "মূল রোল (বিশেষ করে অ্যাডমিন) মোছা যাবে না।",
+    builtInPermissionProtected:
+      "সিস্টেমের মূল পারমিশন মোছা যাবে না। নিজের তৈরি করা পারমিশন মুছতে পারবেন।",
+    confirmRestoreItem: (name: string) =>
+      `${name} রিস্টোর করতে চান? এটি আবার সক্রিয় হয়ে পাবলিক তালিকায় দেখা যাবে।`,
+    itemRestored: "রিস্টোর করা হয়েছে।",
     allPermissionsTitle: "সব পারমিশন",
     validationRoleName: "রোলের নাম দিন",
     validationRoleKey: "সঠিক রোল কি দিন (ইংরেজি ছোট হাতের অক্ষর, সংখ্যা, হাইফেন)",
@@ -725,7 +759,7 @@ const bn = {
     restored: "প্ল্যানটি রিস্টোর করা হয়েছে।",
     statusChanged: "প্ল্যানের অবস্থা বদলে দেওয়া হয়েছে।",
     confirmDelete: (name: string) =>
-      `${name} প্ল্যানটি মুছে ফেলতে চান? এটি আর পাবলিক পেজে দেখা যাবে না।`,
+      `${name} প্ল্যানটি মুছে ফেলতে চান? এটি soft delete হবে — পরে রিস্টোর করা যাবে; পাবলিক পেজে আর দেখা যাবে না।`,
     confirmRestore: (name: string) => `${name} প্ল্যানটি রিস্টোর করতে চান?`,
     confirmStatus: (name: string, status: string) => `${name} প্ল্যানটি “${status}” করতে চান?`,
     validationName: "প্ল্যানের নাম দিন",
@@ -846,6 +880,8 @@ const bn = {
     emptyDescription:
       "এই অংশের কাজ চালু হলে আপনার আসল তথ্য এখানে দেখা যাবে। কোনো ডেমো তথ্য দেখানো হয় না।",
     sidebarLabel: "ড্যাশবোর্ড মেনু",
+    sidebarMinimize: "সাইডবার ছোট করুন",
+    sidebarExpand: "সাইডবার বড় করুন",
     summaryTitle: "আপনার কাজের অংশগুলো",
     cardEmpty: "এখনো তথ্য নেই",
     cardEmptyHint: "কাজ চালু হলে আসল হিসাব এখানে আসবে",
@@ -875,6 +911,7 @@ const bn = {
       businesses: "ব্যবসা",
       users: "ব্যবহারকারী",
       rolesPermissions: "রোল ও পারমিশন",
+      sidebarMenus: "সাইডবার মেনু",
       categories: "ক্যাটাগরি",
       markets: "মার্কেট",
       subscriptionPlans: "সাবস্ক্রিপশন প্ল্যান",
@@ -922,7 +959,8 @@ const bn = {
         "কোন ব্যবসায় আপনার কত লেনদেন ও কত বাকি, তা এখানে দেখা যাবে। ভুল মনে হলে জানাতে পারবেন।",
       businesses: "ব্যবসা অনুমোদন, সাসপেন্ড ও ব্যবসার তালিকা এখানে থাকবে।",
       users: "ক্রেতা, ব্যবসায়ী ও কর্মচারীদের অ্যাকাউন্ট এখানে থাকবে।",
-      rolesPermissions: "নতুন রোল তৈরি, পারমিশন ও সাইডবার মেনু অ্যাডমিন এখান থেকে ঠিক করতে পারবেন।",
+      rolesPermissions: "নতুন রোল তৈরি ও পারমিশন অ্যাডমিন এখান থেকে ঠিক করতে পারবেন।",
+      sidebarMenus: "রোল অনুযায়ী ড্যাশবোর্ডের সাইডবার মেনু যোগ, সাজানো ও মুছুন এখান থেকে।",
       categories: "পণ্যের ক্যাটাগরি এখান থেকে পরিচালনা করা যাবে।",
       markets: "মার্কেট তৈরি ও মার্কেট অনুযায়ী ব্যবসা সাজানো এখানে থাকবে।",
       subscriptionPlans:
@@ -1337,6 +1375,34 @@ const en: Dictionary = {
     permissionsHint: "Default permissions for the role are ticked — adjust them for this user.",
     menusTitle: "Dashboard sidebar menus",
     menusHint: "Only the ticked menus will show in this user's dashboard sidebar.",
+    permissionAction: "Permissions",
+    backToUsers: "Back to users list",
+    backToRoles: "Back to roles & permissions",
+    userPermissionsTitle: (name) => `Permissions for ${name}`,
+    userPermissionsHint:
+      "Tick which permissions this user gets and which sidebar menus they see, then save. Changes from the role default apply to this user only.",
+    rolePermissionsTitle: (name) => `Permissions for the ${name} role`,
+    rolePermissionsHint:
+      "Tick the default permissions and sidebar menus for everyone with this role, then save. A user's own ticks take priority over these defaults.",
+    permissionsSaved: "Permissions saved.",
+    userNotFound: "This user was not found — they may have been deleted.",
+    roleNotFound: "This role was not found — it may have been deleted.",
+    noAccessMessage: "You do not have permission to view this page.",
+    searchPermissions: "Search permissions (name or key)",
+    roleDefaultBadge: "Role default",
+    overrideBadge: "Given separately",
+    defaultRemovedBadge: "Default removed",
+    selectedCount: (selected, total) => `${selected}/${total} selected`,
+    createUserPermissionHint:
+      "No permission ticks here — as soon as the user is created, their own permissions page opens where you tick and save. Until then the role defaults apply.",
+    rolePermissionPageHint:
+      "Permission and sidebar-menu ticks are not in this form — after creating/saving the role, tick them on its own permissions page.",
+    assignMovedHint:
+      "Which user gets which permissions is now set on its own page: go to the users list and choose “Permissions” from that user's three-dot menu.",
+    sidebarMenusMovedHint:
+      "Adding/arranging sidebar menus per role now has its own page under the “Sidebar Menus” menu on the left.",
+    openSidebarMenus: "Open the Sidebar Menus page",
+    openUsersList: "Open the users list",
     confirmRejectUser: (name) => `Reject ${name}? They will not be able to log in.`,
     addRole: "Add new role",
     sidebarMenusTitle: "Sidebar menus",
@@ -1365,7 +1431,7 @@ const en: Dictionary = {
     categoryDeleted: "The category has been deleted.",
     categoryRestored: "The category has been restored.",
     confirmDeleteCategory: (name) =>
-      `Delete the ${name} category? It will no longer show in forms/public pages.`,
+      `Delete the ${name} category? This is a soft delete — data stays and it can be restored; it will no longer show in forms/public pages.`,
     categoryInUse: (name, count) =>
       `The ${name} category is used by ${count} product(s)/business(es). Change their category first — it cannot be deleted while in use.`,
     emptyCategories: "Nothing yet — categories will show here once created.",
@@ -1387,7 +1453,7 @@ const en: Dictionary = {
     menuUpdated: "The menu has been updated.",
     menuDeleted: "The menu has been deleted.",
     confirmDeleteMenu: (name) =>
-      `Delete the ${name} menu? It will be removed from every role/user tick list.`,
+      `Delete the ${name} menu? This is a soft delete; it will be removed from every role/user tick list.`,
     validationMenuLabel: "Write the menu label",
     validationMenuRoute: "Choose a valid route",
     addPermission: "Add new permission",
@@ -1416,12 +1482,18 @@ const en: Dictionary = {
     roleDeleted: "The role has been deleted.",
     permissionDeleted: "The permission has been deleted.",
     assignedSaved: "The user's role and permissions have been saved.",
-    confirmDeleteRole: (name) => `Delete the ${name} role?`,
+    confirmDeleteRole: (name) =>
+      `Delete the ${name} role? This is a soft delete — the record stays saved.`,
     confirmDeletePermission: (name) =>
-      `Delete the ${name} permission? It will be removed from every role/user tick list.`,
+      `Delete the ${name} permission? This is a soft delete; it will be removed from every role/user tick list.`,
     roleHasUsers: (name, count) =>
       `${count} user(s) have the ${name} role. Move them to another role first — a role with users cannot be deleted.`,
     builtInProtected: "Built-in roles (especially admin) cannot be deleted.",
+    builtInPermissionProtected:
+      "System built-in permissions cannot be deleted. Permissions you created can be deleted.",
+    confirmRestoreItem: (name) =>
+      `Restore ${name}? It will be active again and show in the public list.`,
+    itemRestored: "Restored.",
     allPermissionsTitle: "All permissions",
     validationRoleName: "Write the role name",
     validationRoleKey: "Write a valid role key (lowercase letters, numbers, hyphens)",
@@ -1663,7 +1735,8 @@ const en: Dictionary = {
     deleted: "Plan deleted.",
     restored: "Plan restored.",
     statusChanged: "Plan status changed.",
-    confirmDelete: (name) => `Delete the ${name} plan? It will no longer show on public pages.`,
+    confirmDelete: (name) =>
+      `Delete the ${name} plan? This is a soft delete — it can be restored; it will no longer show on public pages.`,
     confirmRestore: (name) => `Restore the ${name} plan?`,
     confirmStatus: (name, status) => `Set the ${name} plan to “${status}”?`,
     validationName: "Write the plan name",
@@ -1785,6 +1858,8 @@ const en: Dictionary = {
     emptyDescription:
       "Your real information will appear here once this part is live. No demo data is shown.",
     sidebarLabel: "Dashboard menu",
+    sidebarMinimize: "Minimize sidebar",
+    sidebarExpand: "Expand sidebar",
     summaryTitle: "Your work areas",
     cardEmpty: "No data yet",
     cardEmptyHint: "Real figures will appear here once this is live",
@@ -1814,6 +1889,7 @@ const en: Dictionary = {
       businesses: "Businesses",
       users: "Users",
       rolesPermissions: "Roles & permissions",
+      sidebarMenus: "Sidebar Menus",
       categories: "Categories",
       markets: "Markets",
       subscriptionPlans: "Subscription Plans",
@@ -1862,7 +1938,8 @@ const en: Dictionary = {
         "Your transactions and balance with each business will show here. You can flag anything that looks wrong.",
       businesses: "Business approval, suspension and the business list will be here.",
       users: "Customer, business owner and employee accounts will be here.",
-      rolesPermissions: "Admin will create roles and set permissions and sidebar menus here.",
+      rolesPermissions: "Admin will create roles and set permissions here.",
+      sidebarMenus: "Add, arrange and delete dashboard sidebar menus per role here.",
       categories: "Product categories will be managed here.",
       markets: "Creating markets and grouping businesses by market will be here.",
       subscriptionPlans:

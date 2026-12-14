@@ -342,8 +342,8 @@ export const adminService = {
     form.append("password", input.password);
     form.append("role", input.role);
     form.append("status", "active");
-    form.append("permissions", JSON.stringify(input.permissions));
-    form.append("menus", JSON.stringify(input.menus));
+    if (input.permissions) form.append("permissions", JSON.stringify(input.permissions));
+    if (input.menus) form.append("menus", JSON.stringify(input.menus));
     if (input.image) form.append("image", input.image);
     if (input.business) {
       appendBusinessInfo(form, input.business);
@@ -452,6 +452,15 @@ export const adminService = {
     api.post<AdminManagedItem>(managedEndpoints[kind].status(id), { status }),
   deleteManaged: (kind: ManagedKind, id: string) =>
     api.delete<AdminManagedItem>(managedEndpoints[kind].item(id)),
+  /** Soft-deleted managed item back to active/approved (audit-logged). */
+  restoreManaged: (kind: ManagedKind, id: string) =>
+    api.post<AdminManagedItem>(
+      kind === "products"
+        ? endpoints.admin.restoreProduct(id)
+        : kind === "businesses"
+          ? endpoints.admin.restoreBusiness(id)
+          : endpoints.admin.restoreMarket(id),
+    ),
   /** Admin ব্যবসা section: create / details / approve / restore. */
   createBusiness: (input: AdminCreateBusinessInput) => {
     const form = new FormData();
