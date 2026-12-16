@@ -23,7 +23,7 @@ export function chatSocket(userId?: string | null): Socket {
     socketUserId = null;
   }
   if (socket) return socket;
-  const origin = env.NEXT_PUBLIC_API_URL.replace(/\/api\/v1\/?$/, "");
+  const origin = (process.env.NEXT_PUBLIC_SOCKET_URL || env.NEXT_PUBLIC_API_URL).replace(/\/api\/v1\/?$/, "");
   socket = io(`${origin}/chat`, {
     withCredentials: true,
     transports: ["websocket", "polling"],

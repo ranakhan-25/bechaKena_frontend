@@ -117,6 +117,22 @@ const nextConfig: NextConfig = {
   // (HMR) requests. Patterns are hostnames; "*" = one label.
   // No effect on production builds.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
+  // Same-origin proxy when BACKEND_PROXY_URL is set (e.g. Vercel -> Render)
+  // so httpOnly auth cookies are first-party and never blocked by browsers.
+  async rewrites() {
+    const backend = process.env.BACKEND_PROXY_URL?.replace(/\/$/, "");
+    if (!backend) return [];
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${backend}/api/v1/:path*`,
+      },
+      {
+        source: "/uploads/:path*",
+        destination: `${backend}/uploads/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
