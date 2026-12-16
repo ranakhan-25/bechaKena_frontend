@@ -1,5 +1,6 @@
 "use client";
 
+import { publicService } from "@/lib/api/project-api";
 import { useState } from "react";
 
 import { CentreModal } from "@/components/ui/centre-modal";
@@ -124,7 +125,15 @@ export function ShareModal({
     },
   ];
 
+  // Real share count for products (2026-12-16): any share
+  // channel or copy from this modal counts once per action.
+  const recordShare = () => {
+    const match = target.path.match(/^\/products\?id=([^&]+)/);
+    if (match) publicService.recordProductShare(match[1]).catch(() => undefined);
+  };
+
   const copyLink = async () => {
+    recordShare();
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
@@ -150,6 +159,7 @@ export function ShareModal({
 
   const deviceShare = async () => {
     try {
+      recordShare();
       await navigator.share({ title: target.name, text: shareText, url });
     } catch {
       // User cancelled the device share sheet — nothing to report.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Image from "next/image";
 import { useState } from "react";
 
 import { CentreModal } from "@/components/ui/centre-modal";
@@ -22,8 +23,16 @@ export function OrdersSection() {
   const [bkash, setBkash] = useState("");
   const [nagad, setNagad] = useState("");
 
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(5);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [payment, setPayment] = useState("");
+  const [detail, setDetail] = useState<OrderItem | null>(null);
   const ordersQuery = useQuery({
-    queryKey: ["my-orders"], queryFn: () => orderService.mine(), retry: false,
+    queryKey: ["my-orders", page, perPage, search, status, payment],
+    queryFn: () => orderService.mine({ page, perPage, search, status, payment }),
+    retry: false,
   });
   const businessesQuery = useQuery({
     queryKey: ["my-businesses"], queryFn: () => orderService.myBusinesses(),
@@ -31,6 +40,16 @@ export function OrdersSection() {
   });
   const orders = ordersQuery.data?.items ?? [];
   const isSellerSide = user?.role === "SHOPKEEPER" || user?.role === "EMPLOYEE";
+
+  const changeStatus = async (order: OrderItem, next: "packed" | "delivered" | "cancelled") => {
+    try {
+      await orderService.setStatus(order.id, next);
+      setDetail(null);
+      await queryClient.invalidateQueries({ queryKey: ["my-orders"] });
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : c.orders);
+    }
+  };
 
   const act = async (order: OrderItem, decision: "confirm" | "reject") => {
     try {
@@ -73,6 +92,28 @@ export function OrdersSection() {
           </div>
         </section>
       ) : null}
+      <div className="flex flex-wrap gap-2">
+        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+          placeholder={c.searchOrder} className="min-w-40 flex-1 rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm" />
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+          className="rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm">
+          <option value="">{c.allStatus}</option>
+          {["pending_payment", "pending_verification", "confirmed", "packed", "delivered", "rejected", "cancelled"]
+            .map((st) => <option key={st} value={st}>{st}</option>)}
+        </select>
+        <select value={payment} onChange={(e) => { setPayment(e.target.value); setPage(1); }}
+          className="rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm">
+          <option value="">bKash / Nagad</option>
+          <option value="bkash">bKash</option>
+          <option value="nagad">Nagad</option>
+        </select>
+        <label className="flex items-center gap-1 text-sm text-stone-600">{c.perPage}
+          <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }}
+            className="rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm">
+            {[5, 10, 20, 50].map((n) => <option key={n} value={n}>{formatNumber(n)}</option>)}
+          </select>
+        </label>
+      </div>
       {ordersQuery.isLoading ? (
         <p className="py-8 text-center text-stone-600">{t.common.loading}</p>
       ) : orders.length === 0 ? (
@@ -82,10 +123,16 @@ export function OrdersSection() {
       ) : (
         <ul className="space-y-2">
           {orders.map((order) => (
-            <li key={order.id}
-              className="rounded-lg border border-emerald-900/10 bg-white p-3 shadow-sm transition hover:bg-emerald-50/70 sm:p-4">
+            <li key={order.id} tabIndex={0} role="button" onClick={() => setDetail(order)}
+              onKeyDown={(e) => { if (e.key === "Enter") setDetail(order); }}
+              className="cursor-pointer rounded-lg border border-emerald-900/10 bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-emerald-50/70 hover:shadow-md active:scale-[0.99] sm:p-4">
               <div className="flex flex-wrap items-center gap-2">
+                {order.productImage ? (
+                  <Image src={order.productImage} alt="" width={48} height={48} unoptimized className="h-11 w-11 rounded-lg object-cover" />
+                ) : null}
                 <span className="font-bold text-stone-900">{order.productName}</span>
+                {order.customerName ? <span className="text-sm text-stone-600">{c.buyerLabel}: {order.customerName}</span> : null}
+                {order.deliveryLocation ? <span className="text-sm text-stone-600">{order.deliveryLocation}</span> : null}
                 <span className="text-sm text-stone-600">× {formatNumber(order.quantity)}</span>
                 <span className="ml-auto font-bold text-emerald-800">৳{formatNumber(order.totalPrice)}</span>
               </div>
@@ -112,6 +159,39 @@ export function OrdersSection() {
           ))}
         </ul>
       )}
+      {(ordersQuery.data?.total ?? 0) > 0 ? (
+        <div className="flex items-center justify-center gap-2 text-sm">
+          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
+            className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-40">‹</button>
+          <span>{formatNumber(page)} / {formatNumber(Math.max(1, Math.ceil((ordersQuery.data?.total ?? 0) / perPage)))}</span>
+          <button type="button" disabled={page * perPage >= (ordersQuery.data?.total ?? 0)}
+            onClick={() => setPage(page + 1)}
+            className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-40">›</button>
+        </div>
+      ) : null}
+      {detail ? (
+        <CentreModal open kind="info" title={`${c.orderNo}: ${detail.productName}`}
+          message={[
+            detail.customerName ? `${c.buyerLabel}: ${detail.customerName}` : "",
+            `${c.quantity}: ${formatNumber(detail.quantity)}`,
+            [detail.variantColour, detail.variantSize].filter(Boolean).join(" / "),
+            `${c.total}: ৳${formatNumber(detail.totalPrice)}`,
+            `${detail.paymentMethod === "bkash" ? "bKash" : "Nagad"}${detail.paymentTrxId ? ` · TrxID: ${detail.paymentTrxId}` : ""}${detail.paymentSenderNumber ? ` · ${detail.paymentSenderNumber}` : ""}`,
+            detail.deliveryLocation ?? "", detail.phone,
+            `${c.status}: ${detail.status}`,
+            new Date(detail.createdAt).toLocaleString(language === "bn" ? "bn-BD" : "en-GB"),
+          ].filter(Boolean).join("\n")}
+          onClose={() => setDetail(null)}
+          actions={[
+            ...(isSellerSide && detail.status === "confirmed"
+              ? [{ label: c.pack, primary: true, onClick: () => void changeStatus(detail, "packed") }] : []),
+            ...(isSellerSide && detail.status === "packed"
+              ? [{ label: c.delivered, primary: true, onClick: () => void changeStatus(detail, "delivered") }] : []),
+            ...(isSellerSide && !["delivered", "rejected", "cancelled"].includes(detail.status)
+              ? [{ label: c.cancelOrder, onClick: () => void changeStatus(detail, "cancelled") }] : []),
+            { label: t.createForms.modalOk, onClick: () => setDetail(null) },
+          ]} />
+      ) : null}
       {notice ? (
         <CentreModal open kind="info" title={c.orders} message={notice}
           onClose={() => setNotice(null)}

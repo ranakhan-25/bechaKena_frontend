@@ -32,7 +32,13 @@ export const endpoints = {
     rejectRequest: (id: string) => `/markets/requests/${id}/reject`,
   },
   categories: { base: "/categories" },
-  products: { base: "/products" },
+  products: {
+    base: "/products", mine: "/products/mine",
+    view: (id: string) => `/products/${id}/view`,
+    share: (id: string) => `/products/${id}/share`,
+    wishlist: (id: string) => `/products/${id}/wishlist`,
+    myWishlist: "/products/wishlist/mine",
+  },
   orders: {
     base: "/orders",
     mine: "/orders/mine",

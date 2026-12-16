@@ -253,6 +253,39 @@ export const publicService = {
   },
   /** All products (no search/location filter) for /products. */
   listProducts: () => publicService.searchProducts(""),
+  recordProductView: (id: string) =>
+    api.post<{ viewCount: number }>(endpoints.products.view(id), {}),
+  recordProductShare: (id: string) =>
+    api.post<{ shareCount: number }>(endpoints.products.share(id), {}),
+  toggleWishlist: (id: string) =>
+    api.post<{ wishlisted: boolean; wishlistCount: number }>(endpoints.products.wishlist(id), {}),
+  myWishlistIds: () => api.get<{ productIds: string[] }>(endpoints.products.myWishlist),
+  myStock: (q: { page: number; perPage: number; search?: string; category?: string; stock?: string }) => {
+    const params = new URLSearchParams({ page: String(q.page), perPage: String(q.perPage) });
+    if (q.search) params.set("search", q.search);
+    if (q.category) params.set("category", q.category);
+    if (q.stock) params.set("stock", q.stock);
+    return api.get<{
+      items: Array<{ id: string; name: string; image: string | null; category: string;
+        stockQuantity: number; status: string;
+        variants: Array<{ size: string | null; colour: string | null; stockQuantity: number }> }>;
+      total: number; page: number; perPage: number;
+      summary: { totalProducts: number; inStock: number; stockOut: number; lowStock: number };
+    }>(`/products/stock/mine?${params.toString()}`);
+  },
+  adjustStock: (id: string, delta: number) =>
+    api.post<{ id: string; stockQuantity: number }>(`/products/${id}/stock`, { delta }),
+  myProducts: (q: { page: number; perPage: number; search?: string; category?: string; status?: string; stock?: string }) => {
+    const params = new URLSearchParams({ page: String(q.page), perPage: String(q.perPage) });
+    if (q.search) params.set("search", q.search);
+    if (q.category) params.set("category", q.category);
+    if (q.status) params.set("status", q.status);
+    if (q.stock) params.set("stock", q.stock);
+    return api.get<{
+      items: Array<Record<string, unknown>>; total: number; page: number; perPage: number;
+      canAnalytics: boolean;
+    }>(`${endpoints.products.mine}?${params.toString()}`);
+  },
   listBusinesses: () => api.get<BusinessListResult>(`${endpoints.businesses.base}${firstPage}`),
   listMarkets: () => api.get<MarketListResult>(`${endpoints.markets.base}${firstPage}`),
   productDetails: (id: string) =>
@@ -722,6 +755,7 @@ export interface OrderItem {
   paymentSenderNumber: string | null; paymentTrxId: string | null;
   status: string; createdAt: string;
   businessName?: string | null; paymentNumber?: string | null;
+  customerName?: string | null; productImage?: string | null;
 }
 export interface CreateOrderInput {
   productId: string; quantity: number;
@@ -730,9 +764,158 @@ export interface CreateOrderInput {
   phone: string; paymentMethod: "bkash" | "nagad";
   paymentSenderNumber?: string; paymentTrxId?: string;
 }
+export interface SaleRow {
+  id: string; source: "counter" | "online"; productId: string; productName: string;
+  productImage: string | null; quantity: number; totalPrice: number;
+  buyerName: string | null; location: string | null; paymentMethod: string;
+  paymentTrxId: string | null; createdByName: string | null; createdAt: string;
+}
+export const saleService = {
+  list: (q: { page?: number; perPage?: number; search?: string; payment?: string; period?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (q.page) params.set("page", String(q.page));
+    if (q.perPage) params.set("perPage", String(q.perPage));
+    if (q.search) params.set("search", q.search);
+    if (q.payment) params.set("payment", q.payment);
+    if (q.period) params.set("period", q.period);
+    const qs = params.toString();
+    return api.get<{
+      items: SaleRow[]; total: number; page: number; perPage: number;
+      summary: Record<"today" | "month" | "year", { products: number; amount: number }>;
+    }>(qs ? `/sales?${qs}` : "/sales");
+  },
+  create: (input: {
+    items: Array<{ productId: string; quantity: number; unitPrice?: number }>;
+    buyerName?: string; buyerPhone?: string;
+    paymentMethod: "cash" | "bkash" | "nagad" | "baki";
+  }) => api.post<{ items: Array<{ id: string }> }>("/sales", input),
+};
+
+export interface ExpenseRow {
+  id: string; category: string; amount: number; expenseDate: string;
+  description: string | null; productId: string | null; productName: string | null;
+  productImage: string | null; paymentMethod: string; createdAt: string;
+}
+export const expenseService = {
+  list: (q: { page?: number; perPage?: number; search?: string; category?: string; period?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (q.page) params.set("page", String(q.page));
+    if (q.perPage) params.set("perPage", String(q.perPage));
+    if (q.search) params.set("search", q.search);
+    if (q.category) params.set("category", q.category);
+    if (q.period) params.set("period", q.period);
+    const qs = params.toString();
+    return api.get<{
+      items: ExpenseRow[]; total: number; page: number; perPage: number;
+      summary: { today: number; month: number; year: number;
+        byCategory: Record<string, number>; byProduct: Record<string, number> };
+    }>(qs ? `/expenses?${qs}` : "/expenses");
+  },
+  create: (input: { category: string; amount: number; expenseDate: string;
+    description?: string; productId?: string; paymentMethod: string }) =>
+    api.post<ExpenseRow>("/expenses", input),
+  remove: (id: string) => api.delete<{ id: string }>(`/expenses/${id}`),
+};
+
+export interface BakiCustomerRow {
+  id: string; name: string; phone: string | null; location: string | null;
+  imageUrl: string | null; balance: number; lastTransactionAt: string | null;
+}
+export const bakiService = {
+  customers: (q: { page?: number; perPage?: number; search?: string; filter?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (q.page) params.set("page", String(q.page));
+    if (q.perPage) params.set("perPage", String(q.perPage));
+    if (q.search) params.set("search", q.search);
+    if (q.filter) params.set("filter", q.filter);
+    const qs = params.toString();
+    return api.get<{ items: BakiCustomerRow[]; total: number; page: number; perPage: number;
+      summary: { totalDue: number; customersWithDue: number }; canUpdateDetails: boolean }>(
+      qs ? `/baki/customers?${qs}` : "/baki/customers");
+  },
+  createCustomer: (input: { name: string; phone?: string; location?: string }) =>
+    api.post<{ id: string }>("/baki/customers", input),
+  details: (id: string) => api.get<BakiCustomerRow & { canUpdateDetails: boolean;
+    entries: Array<{ id: string; type: string; amount: number; balanceAfter: number;
+      description: string | null; flagged: boolean; createdAt: string }> }>(`/baki/customers/${id}`),
+  updateCustomer: (id: string, input: { name?: string; phone?: string; location?: string }) =>
+    api.patch<{ id: string }>(`/baki/customers/${id}`, input),
+  addEntry: (id: string, input: { type: "due" | "payment" | "correction"; amount: number; description?: string }) =>
+    api.post<{ id: string; balanceAfter: number }>(`/baki/customers/${id}/entries`, input),
+};
+
+export interface CreditorRow {
+  id: string; name: string; phone: string | null; location: string | null;
+  reason: string; description: string | null; dueDate: string | null;
+  settlementDate: string | null; totalDue: number; totalPaid: number;
+  balance: number; lastTransactionAt: string | null; createdAt: string;
+}
+export const creditorService = {
+  list: (q: { page?: number; perPage?: number; search?: string; filter?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (q.page) params.set("page", String(q.page));
+    if (q.perPage) params.set("perPage", String(q.perPage));
+    if (q.search) params.set("search", q.search);
+    if (q.filter) params.set("filter", q.filter);
+    const qs = params.toString();
+    return api.get<{ items: CreditorRow[]; total: number; page: number; perPage: number;
+      summary: { creditorCount: number; totalBalance: number; settlingSoon: number } }>(
+      qs ? `/creditors?${qs}` : "/creditors");
+  },
+  create: (input: { name: string; phone?: string; location?: string; reason: string;
+    amount: number; dueDate?: string; settlementDate?: string; description?: string }) =>
+    api.post<{ id: string }>("/creditors", input),
+  details: (id: string) => api.get<CreditorRow & {
+    entries: Array<{ id: string; type: string; amount: number; balanceAfter: number;
+      description: string | null; createdAt: string }> }>(`/creditors/${id}`),
+  addEntry: (id: string, input: { type: "due" | "payment" | "correction"; amount: number; description?: string }) =>
+    api.post<{ id: string; balanceAfter: number }>(`/creditors/${id}/entries`, input),
+};
+
+export interface EmployeeRow {
+  id: string; name: string; phone: string; email: string;
+  imageUrl: string | null; designation: string | null; status: string;
+  joinedAt: string; permissions: string[];
+}
+export const employeeService = {
+  list: (q: { page?: number; perPage?: number; search?: string; status?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (q.page) params.set("page", String(q.page));
+    if (q.perPage) params.set("perPage", String(q.perPage));
+    if (q.search) params.set("search", q.search);
+    if (q.status) params.set("status", q.status);
+    const qs = params.toString();
+    return api.get<{ items: EmployeeRow[]; total: number; page: number; perPage: number;
+      summary: { total: number; active: number; pendingRequests: number } }>(
+      qs ? `/employees?${qs}` : "/employees");
+  },
+  performance: (id: string) => api.get<EmployeeRow & {
+    performance: Record<"today" | "month" | "year",
+      { salesAmount: number; productsSold: number; profit: number | null }>;
+    shopDeliveredOrders: number;
+  }>(`/employees/${id}/performance`),
+  create: (input: { name: string; phone: string; email: string; password: string;
+    designation?: string; salary?: number; permissions?: string[] }) =>
+    api.post<{ id: string }>("/employees", input),
+  setDesignation: (id: string, designation: string) =>
+    api.patch<{ id: string; designation: string }>(`/employees/${id}/designation`, { designation }),
+};
+
 export const orderService = {
   create: (input: CreateOrderInput) => api.post<OrderItem>(endpoints.orders.base, input),
-  mine: () => api.get<{ items: OrderItem[] }>(endpoints.orders.mine),
+  mine: (q: { page?: number; perPage?: number; search?: string; status?: string; payment?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (q.page) params.set("page", String(q.page));
+    if (q.perPage) params.set("perPage", String(q.perPage));
+    if (q.search) params.set("search", q.search);
+    if (q.status) params.set("status", q.status);
+    if (q.payment) params.set("payment", q.payment);
+    const qs = params.toString();
+    return api.get<{ items: OrderItem[]; total: number; page: number; perPage: number }>(
+      qs ? `${endpoints.orders.mine}?${qs}` : endpoints.orders.mine);
+  },
+  setStatus: (id: string, status: "packed" | "delivered" | "cancelled") =>
+    api.patch<OrderItem>(`${endpoints.orders.base}/${id}/status`, { status }),
   confirm: (id: string) => api.post<OrderItem>(endpoints.orders.confirm(id)),
   reject: (id: string) => api.post<OrderItem>(endpoints.orders.reject(id)),
   setPaymentNumbers: (businessId: string, input: { bkashNumber?: string; nagadNumber?: string }) =>

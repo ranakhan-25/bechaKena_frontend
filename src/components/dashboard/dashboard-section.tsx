@@ -13,8 +13,14 @@ import { AdminSubscriptionPlans } from "@/components/admin/admin-subscription-pl
 import { SidebarMenusAdmin } from "@/components/admin/sidebar-menus-admin";
 import { CreateEntryButton } from "@/components/create/business-gate";
 import { DashboardEmptyState } from "@/components/dashboard/empty-state";
-import { EmployeeJoinRequests } from "@/components/dashboard/employee-join-requests";
+import { EmployeesSection } from "@/components/dashboard/employees-section";
+import { MyProductsSection } from "@/components/dashboard/my-products-section";
 import { OrdersSection } from "@/components/dashboard/orders-section";
+import { BakiSection } from "@/components/dashboard/baki-section";
+import { CreditorsSection } from "@/components/dashboard/creditors-section";
+import { ExpensesSection } from "@/components/dashboard/expenses-section";
+import { SalesSection } from "@/components/dashboard/sales-section";
+import { StockSection } from "@/components/dashboard/stock-section";
 import { SettingsPageContent } from "@/components/settings/settings-page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -39,7 +45,10 @@ export function DashboardSection({ section }: { section: string }) {
     : undefined;
   // Dynamic-role users reach a section when admin ticked its menu
   // for them (menu key = section slug for the shared sections).
-  const dynamicAllowed = Boolean(user && !item && user.menus?.includes(section));
+  // Admin Settings is strictly admin-only (user rule, 2026-12-16):
+  // no permission tick or dynamic menu can grant it.
+  const dynamicAllowed = Boolean(
+    user && !item && section !== "adminSettings" && user.menus?.includes(section));
 
   useEffect(() => {
     if (user && !item && !dynamicAllowed) router.replace(routes.dashboard);
@@ -76,10 +85,20 @@ export function DashboardSection({ section }: { section: string }) {
       )}
       {sectionKey === "orders" ? (
         <OrdersSection />
+      ) : sectionKey === "stock" ? (
+        <StockSection />
+      ) : sectionKey === "sales" ? (
+        <SalesSection />
+      ) : sectionKey === "expenses" ? (
+        <ExpensesSection />
+      ) : sectionKey === "customerLedger" ? (
+        <BakiSection />
+      ) : sectionKey === "creditors" ? (
+        <CreditorsSection />
       ) : user.role === "SHOPKEEPER" && sectionKey === "employees" ? (
-        <EmployeeJoinRequests />
-      ) : user.role === "SHOPKEEPER" && sectionKey === "products" ? (
-        <DashboardEmptyState description={t.dashboards.emptyDescription} />
+        <EmployeesSection />
+      ) : (user.role === "SHOPKEEPER" || user.role === "EMPLOYEE") && sectionKey === "products" ? (
+        <MyProductsSection />
       ) : user.role === "ADMIN" && sectionKey === "businesses" ? (
         <AdminBusinesses />
       ) : user.role === "ADMIN" && sectionKey === "products" ? (
@@ -98,8 +117,7 @@ export function DashboardSection({ section }: { section: string }) {
         <SidebarMenusAdmin />
       ) : (user.role === "ADMIN" || dynamicAllowed) && sectionKey === "subscriptionPlans" ? (
         <AdminSubscriptionPlans />
-      ) : sectionKey === "adminSettings" &&
-        (user.role === "ADMIN" || (user.permissions ?? []).includes("settings.update")) ? (
+      ) : sectionKey === "adminSettings" && user.role === "ADMIN" ? (
         <SettingsPageContent variant="admin" />
       ) : (
         <DashboardEmptyState description={t.dashboards.emptyDescription} />

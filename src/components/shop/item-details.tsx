@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { CompareIconButton, type CompareItem } from "@/components/shop/compare";
 import { GalleryViewer } from "@/components/shop/gallery-viewer";
@@ -28,6 +28,7 @@ export interface ShopItem {
   stockQuantity?: number;
   description?: string;
   businessCount?: number;
+  analytics?: { viewCount: number; shareCount: number; wishlistCount: number };
 }
 
 /** Previous price ONLY from real history (user rule, 2026-12-16):
