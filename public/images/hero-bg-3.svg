@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0fdfa"/>
+      <stop offset="0.55" stop-color="#fefce8"/>
+      <stop offset="1" stop-color="#fff7ed"/>
+    </linearGradient>
+    <pattern id="arches" width="180" height="180" patternUnits="userSpaceOnUse">
+      <path d="M30 170 V85 a60 60 0 0 1 120 0 V170" fill="none" stroke="#047857" stroke-opacity="0.09" stroke-width="10"/>
+      <circle cx="90" cy="85" r="7" fill="#f59e0b" fill-opacity="0.18"/>
+    </pattern>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="2.4" fill="#047857" fill-opacity="0.11"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="810" fill="url(#bg)"/>
+  <rect width="1440" height="810" fill="url(#arches)"/>
+  <rect width="1440" height="810" fill="url(#dots)"/>
+  <circle cx="1260" cy="120" r="230" fill="#99f6e4" fill-opacity="0.45"/>
+  <circle cx="140" cy="700" r="210" fill="#fde68a" fill-opacity="0.45"/>
+  <path d="M-40 660 C 320 560, 560 740, 900 640 S 1320 560, 1500 650 L1500 810 L-40 810 Z" fill="#ffffff" fill-opacity="0.35"/>
+</svg>

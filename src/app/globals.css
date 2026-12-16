@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+:root {
+  /* Site font stack (user choice, 2026-12-13): system UI stack with
+     Nirmala UI so Bangla renders in Nirmala UI on Windows; other
+     devices fall back to their own system Bangla font. No webfont
+     download, so text renders immediately. */
+  --bk-font-stack:
+    ui-sans-serif, system-ui, "Nirmala UI", sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+@theme inline {
+  --font-sans: var(--bk-font-stack);
+  --font-display: var(--bk-font-stack);
+}
+
+/* No horizontal scrollbar from any wide decorative element;
+   clip (unlike hidden) keeps the sticky navbar working. Nothing
+   breaks out of the main layout's max-w-7xl width (user rule,
+   2026-12-13). */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  /* Bangla typography: generous line-height so conjuncts/matras never clip. */
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  /* No negative tracking on Bangla headings — it breaks glyph joins. */
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* BechaKena signature pattern: soft dot grid (light backgrounds only).
+   Never combine with a Tailwind bg-gradient-* class: this unlayered
+   background-image overrides the gradient (white text on white bug,
+   dashboard welcome banner, 2026-12-13). */
+.bg-bk-dots {
+  background-image: radial-gradient(circle, rgb(4 120 87 / 0.14) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+/* BechaKena signature shape: market arch window. */
+.bk-arch {
+  /* Arch top kept (signature shape); bottom corners rounded-lg
+     (0.5rem) per user rule 2026-12-13 — no larger rounding. */
+  border-radius: 999px 999px 0.5rem 0.5rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keep anchored sections clear of the sticky landing header. */
+  scroll-padding-top: 5rem;
+}
+
+/* Unique section-title treatment: display font + brand gradient text.
+   Deep gradient stops keep contrast readable on light backgrounds. */
+.bk-display {
+  font-family: var(--font-display);
+}
+
+.bk-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+  background: linear-gradient(92deg, #065f46 0%, #047857 45%, #b45309 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.7s ease-out both;
+}
+
+/* Popup (toast) entry: slide down + fade, same easing family as fade-up. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast-in {
+  animation: toast-in 0.3s ease-out both;
+}
+
+/* Infinite image slider (hero -> slider section): right -> left loop.
+   Track content is duplicated once, so -50% loops seamlessly. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+
+/* Hero floating side images (user design, 2026-12-13): gentle up/down
+   drift. The tilt lives in --float-rotate so rotation survives the
+   animation transform. */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: rotate(var(--float-rotate, 0deg)) translateY(0);
+  }
+  50% {
+    transform: rotate(var(--float-rotate, 0deg)) translateY(-10px);
+  }
+}
+
+.animate-float {
+  /* Base transform keeps the tilt when animation is off (reduced motion). */
+  transform: rotate(var(--float-rotate, 0deg));
+  animation: float-y 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-up,
+  .animate-toast-in,
+  .animate-marquee,
+  .animate-float {
+    animation: none;
+  }
+}
