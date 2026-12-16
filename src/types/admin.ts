@@ -289,7 +289,8 @@ export interface AdminManagedItem {
   businessName?: string | null;
   /** লোকেশন for business/market rows. */
   location?: string | null;
-  /** Retail price for product rows, taka. */
+  videoUrl?: string | null;
+  /** মূল্য/price for product rows, taka. */
   retailPrice?: number | null;
   /** Category key for business/product rows. */
   category?: string | null;

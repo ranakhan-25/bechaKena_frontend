@@ -26,7 +26,6 @@ import {
 import { AdminCreateUserForm } from "@/components/admin/admin-create-user-form";
 import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { useAdminRoles, useRoleLabel } from "@/components/admin/admin-management-roles";
-import { LocalizedKeyChips } from "@/components/admin/localized-key-chips";
 import { MarketRequests } from "@/components/admin/market-requests";
 import { SendNotificationModal } from "@/components/admin/send-notification-modal";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
@@ -104,7 +103,6 @@ export function AdminUsers() {
   const [roleFilter, setRoleFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [showCreate, setShowCreate] = useState(false);
-  const [detailId, setDetailId] = useState<string | null>(null);
   const [editing, setEditing] = useState<AdminUser | null>(null);
   const [notifyTarget, setNotifyTarget] = useState<AdminUser | null>(null);
   const rolesQuery = useAdminRoles();
@@ -141,14 +139,10 @@ export function AdminUsers() {
 
   const rowActions = (user: AdminUser) => (
     <ActionMenu label={`${t.adminList.actionMenu}: ${user.name}`}>
-      <button
-        type="button"
-        role="menuitem"
-        className={adminMenuItemClass}
-        onClick={() => setDetailId(detailId === user.id ? null : user.id)}
-      >
-        {detailId === user.id ? a.hide : a.view}
-      </button>
+      <Link role="menuitem" href={routes.dashboardDetails("users", user.id)}
+        className={adminMenuItemClass}>
+        {a.details}
+      </Link>
       <button
         type="button"
         role="menuitem"
@@ -432,36 +426,6 @@ export function AdminUsers() {
                 </p>
                 {rowActions(user)}
               </AdminRow>
-              {detailId === user.id ? (
-                <dl className="mx-2 mb-2 space-y-1 rounded-lg border border-blue-100 bg-blue-50/60 p-3 text-xs text-stone-700 sm:text-sm md:mx-4">
-                  <div>
-                    <dt className="inline font-medium text-stone-900">{a.joinedAt}: </dt>
-                    <dd className="inline">{formatAdminTime(user.createdAt, language)}</dd>
-                  </div>
-                  {user.updatedAt ? (
-                    <div>
-                      <dt className="inline font-medium text-stone-900">{a.update}: </dt>
-                      <dd className="inline">{formatAdminTime(user.updatedAt, language)}</dd>
-                    </div>
-                  ) : null}
-                  {user.permissions?.length ? (
-                    <div>
-                      <dt className="font-medium text-stone-900">{a.permissions}:</dt>
-                      <dd>
-                        <LocalizedKeyChips kind="permissions" keys={user.permissions} />
-                      </dd>
-                    </div>
-                  ) : null}
-                  {user.menus?.length ? (
-                    <div>
-                      <dt className="font-medium text-stone-900">{a.menus}:</dt>
-                      <dd>
-                        <LocalizedKeyChips kind="menus" keys={user.menus} />
-                      </dd>
-                    </div>
-                  ) : null}
-                </dl>
-              ) : null}
             </div>
           ))}
         </AdminTable>
@@ -628,6 +592,11 @@ export function AdminManagedList({ kind }: { kind: ManagedKind }) {
                   <StatusBadge status={item.status} label={itemStatusLabel(item.status, t)} />
                 </span>
                 <ActionMenu label={`${t.adminList.actionMenu}: ${item.name}`}>
+                  <Link role="menuitem"
+                    href={routes.dashboardDetails(kind, item.id)}
+                    className={adminMenuItemClass}>
+                    {a.details}
+                  </Link>
                   <button
                     type="button"
                     role="menuitem"
@@ -635,7 +604,7 @@ export function AdminManagedList({ kind }: { kind: ManagedKind }) {
                     onClick={() =>
                       setShareTarget({
                         name: item.name,
-                        path: `/${kind}?id=${item.id}`,
+                        path: routes.shopDetails(kind, item.id),
                         text: item.location ?? undefined,
                         isPublic: item.status === "active" || item.status === "approved",
                       })

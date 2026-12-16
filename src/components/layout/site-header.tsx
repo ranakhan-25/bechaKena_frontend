@@ -14,6 +14,7 @@ import { DesktopNavDropdown, MobileNavSubmenu } from "@/components/layout/nav-dr
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { ProfileMenu } from "@/components/auth/profile-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
+import { MessageIcon } from "@/components/messages/message-icon";
 import { buttonClassName } from "@/components/ui/button";
 import { GradientDefs } from "@/components/ui/gradient-defs";
 import { menuMotionClass } from "@/components/ui/motion";
@@ -63,7 +64,7 @@ export function SiteHeader() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
-        menuButtonRef.current?.focus();
+        menuButtonRef.current?.focus({ preventScroll: true });
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -157,7 +158,7 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-2 lg:flex">
           <LanguageToggle />
-          <NotificationBell />
+          <MessageIcon /><NotificationBell />
           {user ? (
             <ProfileMenu user={user} />
           ) : (
@@ -171,7 +172,7 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
-          <NotificationBell className="h-9 w-9" iconClassName="h-5 w-5" />
+          <MessageIcon className="h-9 w-9 text-base" /><NotificationBell className="h-9 w-9" iconClassName="h-5 w-5" />
           <button
             ref={menuButtonRef}
             type="button"
@@ -307,13 +308,15 @@ export function SiteHeader() {
                   >
                     {t.common.dashboard}
                   </Link>
-                  <Link
-                    href={settingsRouteForRole(user.role)}
-                    onClick={closeMenu}
-                    className={mobileItemClass}
-                  >
-                    {user.role === "ADMIN" ? t.dashboards.menu.adminSettings : t.common.settings}
-                  </Link>
+                  {user.role === "ADMIN" ? (
+                    <Link
+                      href={settingsRouteForRole(user.role)}
+                      onClick={closeMenu}
+                      className={mobileItemClass}
+                    >
+                      {t.dashboards.menu.adminSettings}
+                    </Link>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => {

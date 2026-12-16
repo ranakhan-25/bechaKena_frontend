@@ -36,6 +36,7 @@ export const permissionCatalog: PermissionDefinition[] = [
   { key: "product.restore", label: { bn: "পণ্য রিস্টোর", en: "Restore product" } },
   { key: "employee.add", label: { bn: "নতুন কর্মচারী যোগ করা", en: "Add new employee" } },
   { key: "baki.customer.update", label: { bn: "বাকির খাতায় ক্রেতার details update", en: "Update baki customer details" } },
+  { key: "message.reply", label: { bn: "ক্রেতার মেসেজের reply দেওয়া (কর্মচারী)", en: "Reply to customer messages (employee)" } },
   { key: "product.analytics", label: { bn: "পণ্যের analytics (view/share/wishlist) দেখা", en: "View product analytics (views/shares/wishlist)" } },
   { key: "product.price", label: { bn: "দাম বদলানো/ডিসকাউন্ট", en: "Change price/discount" } },
   { key: "market.view", label: { bn: "মার্কেট দেখা", en: "View markets" } },
@@ -132,8 +133,6 @@ export const defaultPermissionsByRole: Record<Role, string[]> = {
     "order.view",
     "baki.view",
     "account.view",
-    "settings.view",
-    "settings.update",
   ],
   [ROLES.SHOPKEEPER]: [
     "seller.access",
@@ -176,8 +175,6 @@ export const defaultPermissionsByRole: Record<Role, string[]> = {
     "employee.salary",
     "category.view",
     "account.view",
-    "settings.view",
-    "settings.update",
   ],
   [ROLES.EMPLOYEE]: [
     "product.view",
@@ -195,8 +192,6 @@ export const defaultPermissionsByRole: Record<Role, string[]> = {
     "baki.create",
     "baki.collect",
     "account.view",
-    "settings.view",
-    "settings.update",
   ],
   [ROLES.ADMIN]: permissionCatalog.map((permission) => permission.key),
 };
@@ -211,12 +206,12 @@ export const allMenuKeys: string[] = Array.from(
 /** Default sidebar menus for a built-in role (its own dashboard). */
 export function defaultMenusForRole(role: string): string[] {
   const config = dashboardConfigByRole[role as Role];
-  return config ? config.menus.map((menu) => menu.key) : ["dashboard", "settings"];
+  return config ? config.menus.map((menu) => menu.key) : ["dashboard"];
 }
 
 /** Default permissions for a role key (dynamic roles: from API). */
 export function defaultPermissionsForRole(role: string): string[] {
-  return defaultPermissionsByRole[role as Role] ?? ["account.view", "settings.update"];
+  return defaultPermissionsByRole[role as Role] ?? ["account.view"];
 }
 
 /**

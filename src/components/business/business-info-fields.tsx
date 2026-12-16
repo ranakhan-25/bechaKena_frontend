@@ -26,7 +26,9 @@ export interface BusinessInfoFormShape {
     category: string;
     ownerName: string;
     phone: string;
+    email?: string;
     location: string;
+    latitude?: string; longitude?: string;
   };
   businessImages?: File[];
   businessVideo?: File;
@@ -125,6 +127,21 @@ export function BusinessInfoFields<T extends BusinessInfoFormShape & FieldValues
           {...register("business.phone")}
         />
       </FormField>
+      <FormField
+        id="businessEmail"
+        label={t.authForm.businessEmail}
+        error={errors.business?.email?.message}
+      >
+        <Input
+          id="businessEmail"
+          type="email"
+          autoComplete="email"
+          placeholder="shop@example.com"
+          className="py-2"
+          {...fieldErrorProps("businessEmail", errors.business?.email?.message)}
+          {...register("business.email")}
+        />
+      </FormField>
       <div className="sm:col-span-2">
         <FormField
           id="businessLocation"
@@ -141,6 +158,26 @@ export function BusinessInfoFields<T extends BusinessInfoFormShape & FieldValues
           />
         </FormField>
       </div>
+      <div className="sm:col-span-2">
+        <button type="button"
+          onClick={() => {
+            navigator.geolocation?.getCurrentPosition((pos) => {
+              setValue("business.latitude", String(pos.coords.latitude), { shouldDirty: true });
+              setValue("business.longitude", String(pos.coords.longitude), { shouldDirty: true });
+            });
+          }}
+          className="rounded-lg bg-gradient-to-r from-sky-600 to-teal-600 px-4 py-2 text-sm font-bold text-white shadow">
+          📍 {t.compareBuy.useMyLocation}
+        </button>
+      </div>
+      <FormField id="businessLatitude" label={t.compareBuy.latitude}>
+        <Input id="businessLatitude" inputMode="decimal" className="py-2"
+          {...register("business.latitude")} />
+      </FormField>
+      <FormField id="businessLongitude" label={t.compareBuy.longitude}>
+        <Input id="businessLongitude" inputMode="decimal" className="py-2"
+          {...register("business.longitude")} />
+      </FormField>
       <MultiImageUpload
         id="businessImages"
         label={t.authForm.businessPhoto}

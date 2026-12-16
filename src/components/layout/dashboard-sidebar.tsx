@@ -166,7 +166,7 @@ export function DashboardSidebar({
   const linkClass = (active: boolean, nested: boolean) =>
     cn(
       "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition motion-reduce:transition-none",
-      nested && "py-2 pl-10 text-[13px]",
+      nested && "py-2 text-[13px]",
       active
         ? "bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-600 text-white shadow-sm [&_svg]:brightness-0 [&_svg]:invert"
         : "text-stone-700 hover:bg-emerald-50 hover:text-emerald-800",
@@ -230,6 +230,7 @@ export function DashboardSidebar({
                   aria-current={isActive(item) && !childActive ? "page" : undefined}
                   className={linkClass(isActive(item) && !childActive, true)}
                 >
+                  <MenuIcon name={item.icon} />
                   <span>{label}</span>
                 </Link>
               ) : null}

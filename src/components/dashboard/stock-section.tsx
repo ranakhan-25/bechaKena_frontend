@@ -60,14 +60,14 @@ export function StockSection() {
       ) : null}
       <div className="flex flex-wrap gap-2">
         <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          placeholder={c.searchProduct} className={cn(selectClass, "min-w-40 flex-1")} />
+          placeholder={c.searchStock} className={cn(selectClass, "min-w-40 flex-1")} />
         <select value={stock} onChange={(e) => { setStock(e.target.value); setPage(1); }} className={selectClass}>
           <option value="">{c.allStock}</option>
           <option value="in">{c.inStock}</option>
           <option value="low">{c.lowStock}</option>
           <option value="out">{c.stockOut}</option>
         </select>
-        <label className="flex items-center gap-1 text-sm text-stone-600">{c.perPage}
+        <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-stone-600">{c.perPage}
           <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }} className={selectClass}>
             {[5, 10, 20, 50].map((n) => <option key={n} value={n}>{localizeNumber(n, language)}</option>)}
           </select>

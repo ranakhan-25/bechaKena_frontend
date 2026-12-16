@@ -2,11 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { CentreModal } from "@/components/ui/centre-modal";
 import { Calculator } from "@/components/ui/calculator";
-import { publicService, saleService, type SaleRow } from "@/lib/api/project-api";
+import { publicService, saleService } from "@/lib/api/project-api";
+import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -24,7 +26,7 @@ export function SalesSection() {
   const [search, setSearch] = useState("");
   const [payment, setPayment] = useState("");
   const [period, setPeriod] = useState("");
-  const [detail, setDetail] = useState<SaleRow | null>(null);
+  const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [items, setItems] = useState<Array<{ productId: string; quantity: number }>>([{ productId: "", quantity: 1 }]);
@@ -125,7 +127,7 @@ export function SalesSection() {
 
       <div className="flex flex-wrap gap-2">
         <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          placeholder={c.searchOrder} className={cn(inputClass, "min-w-40 flex-1")} />
+          placeholder={c.searchSale} className={cn(inputClass, "min-w-40 flex-1")} />
         <select value={period} onChange={(e) => { setPeriod(e.target.value); setPage(1); }} className={cn(inputClass, "w-auto")}>
           <option value="">{c.thisYear}</option>
           <option value="today">{c.today}</option>
@@ -139,7 +141,7 @@ export function SalesSection() {
           <option value="nagad">Nagad</option>
           <option value="baki">{c.baki}</option>
         </select>
-        <label className="flex items-center gap-1 text-sm text-stone-600">{c.perPage}
+        <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-stone-600">{c.perPage}
           <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }} className={cn(inputClass, "w-auto")}>
             {[5, 10, 20, 50].map((n) => <option key={n} value={n}>{formatNumber(n)}</option>)}
           </select>
@@ -152,8 +154,9 @@ export function SalesSection() {
       ) : (
         <ul className="space-y-2">
           {salesQuery.data?.items.map((sale) => (
-            <li key={`${sale.source}-${sale.id}`} tabIndex={0} role="button" onClick={() => setDetail(sale)}
-              onKeyDown={(e) => { if (e.key === "Enter") setDetail(sale); }}
+            <li key={`${sale.source}-${sale.id}`} tabIndex={0} role="button"
+              onClick={() => router.push(routes.dashboardDetails("sales", sale.id))}
+              onKeyDown={(e) => { if (e.key === "Enter") router.push(routes.dashboardDetails("sales", sale.id)); }}
               className="flex cursor-pointer flex-wrap items-center gap-3 rounded-lg border border-emerald-900/10 bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-emerald-50/70 hover:shadow-md active:scale-[0.99]">
               {sale.productImage ? <Image src={sale.productImage} alt="" width={48} height={48} unoptimized className="h-11 w-11 rounded-lg object-cover" /> : null}
               <span className="min-w-0 flex-1">
@@ -182,17 +185,6 @@ export function SalesSection() {
         </div>
       ) : null}
 
-      {detail ? (
-        <CentreModal open kind="info" title={detail.productName}
-          message={[
-            `${detail.source === "counter" ? c.counter : c.online} · ${payLabel(detail.paymentMethod)}${detail.paymentTrxId ? ` · TrxID: ${detail.paymentTrxId}` : ""}`,
-            `${c.quantity}: ${formatNumber(detail.quantity)} · ${c.total}: ৳${formatNumber(detail.totalPrice)}`,
-            detail.buyerName ?? "", detail.location ?? "",
-            new Date(detail.createdAt).toLocaleString(language === "bn" ? "bn-BD" : "en-GB"),
-          ].filter(Boolean).join("\n")}
-          onClose={() => setDetail(null)}
-          actions={[{ label: t.createForms.modalOk, primary: true, onClick: () => setDetail(null) }]} />
-      ) : null}
       {notice ? (
         <CentreModal open kind="info" title={c.addSale} message={notice}
           onClose={() => setNotice(null)}

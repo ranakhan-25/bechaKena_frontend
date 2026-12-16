@@ -84,14 +84,18 @@ export interface ProductCreateInput {
   /** Stable category key (lib/config/business-categories.ts). */
   category: string;
   description: string;
-  /** খুচরা দাম, taka. */
+  /** মূল্য (single price), taka. */
   retailPrice: number;
-  /** পাইকারি দাম, taka. */
-  wholesalePrice: number;
+  /** Legacy column kept in sync with retailPrice; never shown. */
+  wholesalePrice?: number;
   stockQuantity: number;
   variants: ProductVariantInput[];
   /** 1–10 product photos; sent as repeated multipart `images` parts. */
   images: File[];
+  /** Optional product video; multipart `video`. */
+  video?: File;
+  offerPrice?: number; offerPercent?: number;
+  offerStartsAt?: string; offerEndsAt?: string;
 }
 
 export interface ProductCreateResult {
@@ -123,6 +127,8 @@ export interface MarketRequestInput {
   contactPhone: string;
   /** Market photos 1–10, first = cover; multipart `images` parts. */
   images: File[];
+  /** Optional market video; multipart `video`. */
+  video?: File;
 }
 
 export interface MarketRequest {

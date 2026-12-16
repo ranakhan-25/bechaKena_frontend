@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
 import { CompareProvider } from "@/components/shop/compare";
-import { ItemDetailsModal, type ShopItem } from "@/components/shop/item-details";
+import type { ShopItem } from "@/components/shop/item-details";
 import { ShopCard } from "@/components/shop/shop-card";
 import { publicService } from "@/lib/api/project-api";
 import { routes } from "@/lib/constants/routes";
@@ -26,7 +26,6 @@ import { cn } from "@/lib/utils/cn";
 export function LandingProductsSection() {
   const { t } = useLanguage();
   const c = t.compareBuy;
-  const [details, setDetails] = useState<ShopItem | null>(null);
   const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
   const [visible, setVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -52,7 +51,7 @@ export function LandingProductsSection() {
     kind: "products", id: item.id, name: item.name,
     images: item.images?.length ? item.images : item.imageUrl ? [item.imageUrl] : [],
     price: item.price, previousPrice: item.previousPrice,
-    wholesalePrice: item.wholesalePrice, category: item.categoryName,
+    wholesalePrice: item.wholesalePrice, videoUrl: item.videoUrl, category: item.categoryName,
     businessName: item.businessName, location: item.location,
     stockQuantity: item.stockQuantity, description: item.description,
   }));
@@ -81,7 +80,7 @@ export function LandingProductsSection() {
               {products.map((item, index) => (
                 <ShopCard key={item.id} item={item}
                   meta={[item.businessName, item.category].filter(Boolean) as string[]}
-                  onDetails={setDetails} onShare={setShareTarget}
+                  onShare={setShareTarget}
                   style={{
                     opacity: visible ? 1 : 0,
                     transform: visible ? undefined : "translateY(14px)",
@@ -98,7 +97,6 @@ export function LandingProductsSection() {
           </div>
         </div>
       </section>
-      {details ? <ItemDetailsModal item={details} onClose={() => setDetails(null)} /> : null}
       <ShareModal key={shareTarget?.path ?? "none"} target={shareTarget} onClose={() => setShareTarget(null)} />
     </CompareProvider>
   );

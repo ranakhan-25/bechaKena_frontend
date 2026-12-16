@@ -116,7 +116,7 @@ export function DesktopNavDropdown({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         close();
-        buttonRef.current?.focus();
+        buttonRef.current?.focus({ preventScroll: true });
       }
     };
     document.addEventListener("mousedown", onPointerDown);
@@ -134,7 +134,7 @@ export function DesktopNavDropdown({
       event.preventDefault();
       setOpen(true);
       requestAnimationFrame(() => {
-        panelRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+        panelRef.current?.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
       });
     }
   };

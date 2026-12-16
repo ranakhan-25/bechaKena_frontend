@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode,
 } from "react";
 
 import { CentreModal } from "@/components/ui/centre-modal";
 import { GradientDefs } from "@/components/ui/gradient-defs";
+import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -97,7 +99,6 @@ export function CompareProvider({ children }: { children: ReactNode }) {
   const rows: Array<{ label: string; get: (i: CompareItem) => string; highlight?: (i: CompareItem) => boolean }> = [
     { label: c.price, get: (i: CompareItem) => (i.price != null ? `৳${i.price}` : "—"),
       highlight: (i: CompareItem) => i.price != null && i.price === lowest },
-    { label: c.wholesalePrice, get: (i: CompareItem) => (i.wholesalePrice ? `৳${i.wholesalePrice}` : "—") },
     { label: c.category, get: (i: CompareItem) => i.category ?? "—" },
     { label: c.business, get: (i: CompareItem) => i.businessName ?? "—" },
     { label: c.location, get: (i: CompareItem) => i.location ?? "—" },
@@ -120,7 +121,10 @@ export function CompareProvider({ children }: { children: ReactNode }) {
                 {item.imageUrl ? (
                   <Image src={item.imageUrl} alt="" width={24} height={24} unoptimized className="h-6 w-6 rounded-lg object-cover" />
                 ) : null}
-                <span className="max-w-24 truncate">{item.name}</span>
+                <Link href={routes.shopDetails(item.kind, item.id)}
+                  className="max-w-24 truncate font-bold text-emerald-800 underline decoration-emerald-300 underline-offset-2">
+                  {item.name}
+                </Link>
                 <button type="button" aria-label={`${c.remove}: ${item.name}`}
                   onClick={() => value.remove(item.id)} className="font-bold text-red-700">×</button>
               </span>
@@ -156,7 +160,11 @@ export function CompareProvider({ children }: { children: ReactNode }) {
                         <Image src={item.imageUrl} alt="" width={160} height={110} unoptimized
                           className="mb-1.5 h-20 w-full rounded-lg object-cover" />
                       ) : null}
-                      <span className="block font-bold text-stone-900">{item.name}</span>
+                      <Link href={routes.shopDetails(item.kind, item.id)}
+                        onClick={() => setOpen(false)}
+                        className="block font-bold text-emerald-800 underline decoration-emerald-300 underline-offset-2">
+                        {item.name}
+                      </Link>
                       <button type="button" onClick={() => value.remove(item.id)}
                         className="mt-1 text-xs font-semibold text-red-700">{c.remove}</button>
                     </th>

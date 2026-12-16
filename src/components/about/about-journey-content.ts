@@ -54,7 +54,7 @@ export const aboutJourneyContentByLanguage: Record<Language, AboutJourneyContent
         icon: "users",
         title: "কর্মচারী আর মার্কেট নিয়ে বড় হওয়া",
         description:
-          "ব্যবসা বড় হলে কর্মচারীদের আলাদা অ্যাকাউন্ট আর মালিকের দেওয়া অনুমতি অনুযায়ী কাজের সুযোগ থাকবে। পাইকারি দাম আর মার্কেট অনুযায়ী ব্যবসা সাজানোও হবে, যাতে বড় মার্কেটও একসাথে চলতে পারে।",
+          "ব্যবসা বড় হলে কর্মচারীদের আলাদা অ্যাকাউন্ট আর মালিকের দেওয়া অনুমতি অনুযায়ী কাজের সুযোগ থাকবে। মার্কেট অনুযায়ী ব্যবসা সাজানোও হবে, যাতে বড় মার্কেটও একসাথে চলতে পারে।",
         image: { src: "/images/dukan8.jpg", alt: "ব্যস্ত মার্কেটের ভেতরের দৃশ্য" },
       },
       {
@@ -97,7 +97,7 @@ export const aboutJourneyContentByLanguage: Record<Language, AboutJourneyContent
         icon: "users",
         title: "Growing with employees and markets",
         description:
-          "As a business grows, employees get their own accounts and work within permissions the owner grants. Wholesale prices and market-wise grouping help large markets run together too.",
+          "As a business grows, employees get their own accounts and work within permissions the owner grants. Market-wise grouping helps large markets run together too.",
         image: { src: "/images/dukan8.jpg", alt: "Inside a busy market" },
       },
       {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { AdminBusinesses } from "@/components/admin/admin-businesses";
 import { AdminCategories } from "@/components/admin/admin-categories";
@@ -22,6 +22,8 @@ import { ExpensesSection } from "@/components/dashboard/expenses-section";
 import { SalesSection } from "@/components/dashboard/sales-section";
 import { StockSection } from "@/components/dashboard/stock-section";
 import { SettingsPageContent } from "@/components/settings/settings-page-content";
+import { PersonalSettingsPage } from "@/components/settings/personal-settings";
+import { CentreModal } from "@/components/ui/centre-modal";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAuth } from "@/lib/auth/auth-context";
 import { dashboardConfigByRole, type DashboardSectionKey } from "@/lib/config/dashboard-menus";
@@ -48,11 +50,32 @@ export function DashboardSection({ section }: { section: string }) {
   // Admin Settings is strictly admin-only (user rule, 2026-12-16):
   // no permission tick or dynamic menu can grant it.
   const dynamicAllowed = Boolean(
-    user && !item && section !== "adminSettings" && user.menus?.includes(section));
+    user && !item && section !== "adminSettings" &&
+    user.menus?.includes(section));
+  // Settings strictly admin-only (user rule, 2026-12-16): direct
+  // /dashboard/settings or /dashboard/adminSettings by a non-admin
+  // shows a centre modal, then returns to their own dashboard.
+  const settingsBlocked = Boolean(
+    user && user.role !== "ADMIN" && section === "adminSettings");
+  const [settingsModalSeen, setSettingsModalSeen] = useState(false);
 
   useEffect(() => {
-    if (user && !item && !dynamicAllowed) router.replace(routes.dashboard);
-  }, [dynamicAllowed, item, router, user]);
+    if (user && !item && !dynamicAllowed && !settingsBlocked)
+      router.replace(routes.dashboard);
+  }, [dynamicAllowed, item, router, settingsBlocked, user]);
+
+  if (settingsBlocked && !settingsModalSeen) {
+    return (
+      <CentreModal open kind="error"
+        title={t.compareBuy.settingsAdminOnly}
+        message={t.compareBuy.settingsAdminOnlyBody}
+        onClose={() => { setSettingsModalSeen(true); router.replace(routes.dashboard); }}
+        actions={[{
+          label: t.createForms.modalOk, primary: true,
+          onClick: () => { setSettingsModalSeen(true); router.replace(routes.dashboard); },
+        }]} />
+    );
+  }
 
   if (!user || (!item?.section && !dynamicAllowed)) {
     return <p className="py-12 text-center font-medium text-stone-600">{t.common.loading}</p>;
@@ -117,6 +140,8 @@ export function DashboardSection({ section }: { section: string }) {
         <SidebarMenusAdmin />
       ) : (user.role === "ADMIN" || dynamicAllowed) && sectionKey === "subscriptionPlans" ? (
         <AdminSubscriptionPlans />
+      ) : sectionKey === "settings" ? (
+        <PersonalSettingsPage />
       ) : sectionKey === "adminSettings" && user.role === "ADMIN" ? (
         <SettingsPageContent variant="admin" />
       ) : (

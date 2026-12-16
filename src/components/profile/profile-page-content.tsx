@@ -202,12 +202,14 @@ function ProfileDetails() {
             >
               {t.common.dashboard}
             </Link>
-            <Link
-              href={settingsRouteForRole(user.role)}
-              className={buttonClassName("secondary", "px-5 py-2.5 font-semibold")}
-            >
-              {user.role === "ADMIN" ? t.dashboards.menu.adminSettings : t.common.settings}
-            </Link>
+            {user.role === "ADMIN" ? (
+              <Link
+                href={settingsRouteForRole(user.role)}
+                className={buttonClassName("secondary", "px-5 py-2.5 font-semibold")}
+              >
+                {t.dashboards.menu.adminSettings}
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>

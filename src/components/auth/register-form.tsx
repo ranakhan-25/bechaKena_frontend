@@ -71,7 +71,7 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
       confirmPassword: "",
       role: isAdmin ? ROLES.ADMIN : "",
       image: undefined,
-      business: { name: "", category: "", ownerName: "", phone: "", location: "" },
+      business: { name: "", category: "", ownerName: "", phone: "", email: "", location: "" },
       employee: { businessEmail: "", businessPhone: "", businessPassword: "" },
       businessImages: [],
       businessVideo: undefined,

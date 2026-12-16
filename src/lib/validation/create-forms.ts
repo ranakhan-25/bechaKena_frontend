@@ -59,7 +59,9 @@ function businessInfoSchema(language: Language) {
     category: z.string().min(1, validation.businessCategory),
     ownerName: z.string().trim().min(2, validation.ownerName),
     phone: bdPhoneSchema(language),
+    email: z.string().trim().email(validation.emailInvalid).optional().or(z.literal("")),
     location: z.string().trim().min(2, validation.businessLocation),
+    latitude: z.string().optional(), longitude: z.string().optional(),
   });
 }
 
@@ -76,17 +78,20 @@ export function createBusinessCreateSchema(language: Language) {
 export type BusinessCreateFormInput = z.input<ReturnType<typeof createBusinessCreateSchema>>;
 export type BusinessCreateFormValues = z.output<ReturnType<typeof createBusinessCreateSchema>>;
 
-/** /products/create — variants, wholesale/retail price, stock, images. */
+/** /products/create — variants, single মূল্য/price, stock, images, optional video. */
 export function createProductCreateSchema(language: Language) {
   const { validation, create } = messages(language);
   const price = (message: string) => z.coerce.number({ message }).positive(message);
-  return z
-    .object({
+  return z.object({
       name: z.string().trim().min(2, create.productName),
       category: z.string().min(1, create.category),
       description: z.string().trim().min(10, create.description),
+      // One price only — মূল্য (user rule, 2026-12-16).
       retailPrice: price(create.retailPrice),
-      wholesalePrice: price(create.wholesalePrice),
+      offerPrice: z.coerce.number().min(0).optional(),
+      offerPercent: z.coerce.number().min(0).max(90).optional(),
+      offerStartsAt: z.string().optional(),
+      offerEndsAt: z.string().optional(),
       stockQuantity: z.coerce
         .number({ message: create.stockQuantity })
         .int(create.stockQuantity)
@@ -112,10 +117,7 @@ export function createProductCreateSchema(language: Language) {
         )
         .min(1, create.productImagesRequired)
         .max(10, create.productImagesMax),
-    })
-    .refine((values) => values.wholesalePrice <= values.retailPrice, {
-      message: create.wholesaleAboveRetail,
-      path: ["wholesalePrice"],
+      video: optionalVideoSchema(language),
     });
 }
 
@@ -131,6 +133,7 @@ export function createMarketRequestSchema(language: Language) {
     description: z.string().trim().min(10, create.description),
     contactPhone: bdPhoneSchema(language),
     images: requiredImagesSchema(language, create.marketImageRequired),
+    video: optionalVideoSchema(language),
   });
 }
 

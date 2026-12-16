@@ -38,7 +38,10 @@ export interface ProductSearchItem {
   /** Selling price in taka (retail). */
   price: number;
   wholesalePrice?: number;
+  videoUrl?: string | null;
   previousPrice?: number | null;
+  offerActive?: boolean; offerPrice?: number | null; offerPercent?: number | null;
+  offerStartsAt?: string | null; offerEndsAt?: string | null; effectivePrice?: number;
   stockQuantity?: number;
   description?: string;
   category?: string;
@@ -47,6 +50,7 @@ export interface ProductSearchItem {
   images?: string[];
   businessName?: string;
   categoryName?: string;
+  latitude?: number | null; longitude?: number | null;
 }
 
 export interface ProductDetails {
@@ -55,6 +59,8 @@ export interface ProductDetails {
   category: string; description: string; stockQuantity: number;
   images: string[]; imageUrl: string | null;
   previousPrice: number | null;
+  offerActive?: boolean; offerPrice?: number | null; offerPercent?: number | null;
+  offerStartsAt?: string | null; offerEndsAt?: string | null; effectivePrice?: number;
   priceHistory: Array<{
     oldRetailPrice: number | null; newRetailPrice: number;
     oldWholesalePrice: number | null; newWholesalePrice: number;
@@ -64,10 +70,38 @@ export interface ProductDetails {
     id: string; name: string; location: string;
     imageUrl: string | null; images: string[];
     bkashNumber: string | null; nagadNumber: string | null;
+    phone?: string | null; email?: string | null;
   } | null;
   variants: Array<{
     id: string; size: string | null; colour: string | null;
     stockQuantity: number | null; imageUrl: string | null;
+  }>;
+  categoryName?: string;
+  videoUrl?: string | null;
+  viewCount?: number; shareCount?: number; wishlistCount?: number;
+  relatedProducts?: ProductSearchItem[];
+}
+
+export interface BusinessDetails {
+  id: string; name: string; category: string; categoryName?: string;
+  phone?: string | null; email?: string | null; ownerName?: string;
+  location: string; imageUrl: string | null; images: string[];
+  videoUrl?: string | null;
+  market: { id: string; name: string; location: string } | null;
+  productCount: number;
+  products: ProductSearchItem[];
+}
+
+export interface MarketDetails {
+  id: string; name: string; location: string;
+  description: string | null;
+  imageUrl: string | null; images: string[];
+  videoUrl?: string | null;
+  businessCount: number;
+  businesses: Array<{
+    id: string; name: string; location: string;
+    imageUrl: string | null; images: string[]; videoUrl?: string | null;
+    category: string; categoryName?: string;
   }>;
 }
 
@@ -84,6 +118,7 @@ export interface BusinessListItem {
   marketName?: string;
   area?: string;
   categoryName?: string;
+  videoUrl?: string | null;
 }
 
 export type BusinessListResult = PublicListResult<BusinessListItem>;
@@ -98,6 +133,7 @@ export interface MarketListItem {
   area?: string;
   /** How many businesses are in this market, when known. */
   businessCount?: number;
+  videoUrl?: string | null;
 }
 
 export type MarketListResult = PublicListResult<MarketListItem>;

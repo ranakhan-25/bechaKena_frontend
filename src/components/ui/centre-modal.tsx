@@ -96,7 +96,7 @@ export function CentreModal({
 
   useEffect(() => {
     if (!open) return;
-    cardRef.current?.focus();
+    cardRef.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose?.();
     };
@@ -121,7 +121,7 @@ export function CentreModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-stone-900/55 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-stone-900/55 p-3 backdrop-blur-[2px] sm:p-4"
       onClick={onClose}
     >
       <div
@@ -131,7 +131,7 @@ export function CentreModal({
         aria-label={title}
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className="animate-toast-in w-full max-w-md rounded-lg border-2 border-emerald-100 bg-white p-5 text-center shadow-2xl shadow-emerald-900/25 outline-none sm:max-w-lg sm:p-7"
+        className="animate-toast-in max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-lg border-2 border-emerald-100 bg-white p-4 text-center shadow-2xl shadow-emerald-900/25 outline-none sm:max-w-lg sm:p-7"
       >
         <ModalIcon kind={kind} />
         <h2 className="bk-title mt-4 pb-1 text-xl font-extrabold leading-[1.3] sm:text-2xl">

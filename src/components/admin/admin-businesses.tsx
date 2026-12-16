@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import {
@@ -30,6 +31,7 @@ import { Select } from "@/components/ui/select";
 import { adminService } from "@/lib/api/project-api";
 import { businessCategories } from "@/lib/config/business-categories";
 import { ROLES } from "@/lib/constants/roles";
+import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import {
   createBusinessCreateSchema,
@@ -82,7 +84,6 @@ export function AdminBusinesses() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [showCreate, setShowCreate] = useState(false);
-  const [details, setDetails] = useState<AdminManagedItem | null>(null);
   const [editing, setEditing] = useState<AdminManagedItem | null>(null);
   const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
 
@@ -114,14 +115,10 @@ export function AdminBusinesses() {
 
   const rowActions = (item: AdminManagedItem) => (
     <ActionMenu label={`${t.adminList.actionMenu}: ${item.name}`}>
-      <button
-        type="button"
-        role="menuitem"
-        className={adminMenuItemClass}
-        onClick={() => setDetails(item)}
-      >
+      <Link role="menuitem" href={routes.dashboardDetails("businesses", item.id)}
+        className={adminMenuItemClass}>
         {a.details}
-      </button>
+      </Link>
       <button
         type="button"
         role="menuitem"
@@ -129,7 +126,7 @@ export function AdminBusinesses() {
         onClick={() =>
           setShareTarget({
             name: item.name,
-            path: `/businesses?id=${item.id}`,
+            path: routes.businessDetails(item.id),
             text: [categoryLabel(item.category), item.location].filter(Boolean).join(" · "),
             isPublic: item.status === "approved" || item.status === "active",
           })
@@ -376,64 +373,6 @@ export function AdminBusinesses() {
       </AdminListState>
       <AdminPagination pagination={pagination} />
 
-      {details ? (
-        <CentreModal
-          open
-          kind="info"
-          title={details.name}
-          message={details.description ?? a.listDescription}
-          onClose={() => setDetails(null)}
-          actions={[
-            {
-              label: t.createForms.modalOk,
-              primary: true,
-              onClick: () => setDetails(null),
-            },
-          ]}
-        >
-          <dl className="mt-4 space-y-1.5 text-left text-sm text-stone-700">
-            <div>
-              <dt className="inline font-medium text-stone-900">{a.status}: </dt>
-              <dd className="inline">{businessStatusLabel(details.status, t)}</dd>
-            </div>
-            {details.category ? (
-              <div>
-                <dt className="inline font-medium text-stone-900">{a.category}: </dt>
-                <dd className="inline">{categoryLabel(details.category)}</dd>
-              </div>
-            ) : null}
-            {details.ownerName ? (
-              <div>
-                <dt className="inline font-medium text-stone-900">{a.owner}: </dt>
-                <dd className="inline">{details.ownerName}</dd>
-              </div>
-            ) : null}
-            {details.ownerEmail ? (
-              <div>
-                <dt className="inline font-medium text-stone-900">{a.email}: </dt>
-                <dd className="inline break-all">{details.ownerEmail}</dd>
-              </div>
-            ) : null}
-            {details.ownerPhone ? (
-              <div>
-                <dt className="inline font-medium text-stone-900">{a.phone}: </dt>
-                <dd className="inline">{details.ownerPhone}</dd>
-              </div>
-            ) : null}
-            {details.location ? (
-              <div>
-                <dt className="inline font-medium text-stone-900">{a.location}: </dt>
-                <dd className="inline">{details.location}</dd>
-              </div>
-            ) : null}
-            <div>
-              <dt className="inline font-medium text-stone-900">{a.createdAt}: </dt>
-              <dd className="inline">{formatAdminTime(details.createdAt, language)}</dd>
-            </div>
-          </dl>
-        </CentreModal>
-      ) : null}
-
       {editing ? (
         <EditBusinessModal
           item={editing}
@@ -556,7 +495,7 @@ function AdminCreateBusinessForm({ onCreated }: { onCreated: () => void | Promis
   const form = useForm<BusinessCreateFormInput, unknown, BusinessCreateFormValues>({
     resolver: zodResolver(createBusinessCreateSchema(language)),
     defaultValues: {
-      business: { name: "", category: "", ownerName: "", phone: "", location: "" },
+      business: { name: "", category: "", ownerName: "", phone: "", email: "", location: "" },
       businessImages: [],
       businessVideo: undefined,
     },

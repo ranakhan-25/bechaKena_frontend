@@ -30,6 +30,7 @@ import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
 import { CentreModal } from "@/components/ui/centre-modal";
 import { MultiImageUpload } from "@/components/ui/multi-image-upload";
+import { VideoUpload } from "@/components/ui/video-upload";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { adminService } from "@/lib/api/project-api";
@@ -70,7 +71,6 @@ export function AdminMarkets() {
   const [statusFilter, setStatusFilter] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [tab, setTab] = useState<"requests" | "all">("requests");
-  const [details, setDetails] = useState<AdminManagedItem | null>(null);
   const [editing, setEditing] = useState<AdminManagedItem | null>(null);
   const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
 
@@ -121,14 +121,10 @@ export function AdminMarkets() {
 
   const rowActions = (item: AdminManagedItem) => (
     <ActionMenu label={`${t.adminList.actionMenu}: ${item.name}`}>
-      <button
-        type="button"
-        role="menuitem"
-        className={adminMenuItemClass}
-        onClick={() => setDetails(item)}
-      >
+      <Link role="menuitem" href={routes.dashboardDetails("markets", item.id)}
+        className={adminMenuItemClass}>
         {a.details}
-      </button>
+      </Link>
       <button
         type="button"
         role="menuitem"
@@ -136,7 +132,7 @@ export function AdminMarkets() {
         onClick={() =>
           setShareTarget({
             name: item.name,
-            path: `/markets?id=${item.id}`,
+            path: routes.marketDetails(item.id),
             text: item.location ?? undefined,
             isPublic: item.status === "approved" || item.status === "active",
           })
@@ -401,17 +397,6 @@ export function AdminMarkets() {
       </section>
       ) : null}
 
-      {details ? (
-        <MarketDetailsModal
-          item={details}
-          onClose={() => setDetails(null)}
-          onSaved={async () => {
-            showSuccess(a.assignSavedMarket);
-            await refresh();
-          }}
-          onError={showError}
-        />
-      ) : null}
       {editing ? (
         <EditMarketModal
           item={editing}
@@ -431,135 +416,6 @@ export function AdminMarkets() {
       />
       {modals}
     </div>
-  );
-}
-
-function MarketDetailsModal({
-  item,
-  onClose,
-  onSaved,
-  onError,
-}: {
-  item: AdminManagedItem;
-  onClose: () => void;
-  onSaved: () => void | Promise<void>;
-  onError: (error: unknown) => void;
-}) {
-  const { t, language } = useLanguage();
-  const a = t.adminManage;
-  const roleLabel = useRoleLabel();
-  const detailsQuery = useQuery({
-    queryKey: ["admin-market", item.id],
-    queryFn: () => adminService.getMarket(item.id),
-    retry: false,
-  });
-  const businessesQuery = useQuery({
-    queryKey: ["admin-managed", "businesses"],
-    queryFn: () => adminService.listManaged("businesses"),
-    retry: false,
-    staleTime: 30_000,
-  });
-  const assigned = detailsQuery.data?.businesses ?? [];
-  const [ticked, setTicked] = useState<string[] | null>(null);
-  const [saving, setSaving] = useState(false);
-  const selected = ticked ?? assigned.map((business) => business.id);
-  const allBusinesses = businessesQuery.data?.items ?? [];
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      await adminService.assignMarketBusinesses(item.id, selected);
-      onClose();
-      await onSaved();
-    } catch (error) {
-      onClose();
-      onError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <CentreModal
-      open
-      kind="info"
-      title={item.name}
-      message={item.description ?? a.listDescription}
-      onClose={onClose}
-      actions={[
-        {
-          label: saving ? t.common.loading : a.assignSave,
-          primary: true,
-          onClick: () => void save(),
-        },
-      ]}
-    >
-      <div className="mt-4 space-y-3 text-left">
-        <dl className="space-y-1.5 text-sm text-stone-700">
-          {item.location ? (
-            <div>
-              <dt className="inline font-medium text-stone-900">{a.location}: </dt>
-              <dd className="inline">{item.location}</dd>
-            </div>
-          ) : null}
-          <div>
-            <dt className="inline font-medium text-stone-900">{a.creator}: </dt>
-            <dd className="inline">
-              {item.creatorName ?? "—"}
-              {item.creatorRole ? ` (${roleLabel(item.creatorRole)})` : ""}
-              {item.creatorId ? (
-                <>
-                  {" · "}
-                  <Link
-                    href={routes.dashboardSection("users")}
-                    className="font-semibold text-emerald-700 hover:text-emerald-900"
-                  >
-                    {a.viewCreator}
-                  </Link>
-                </>
-              ) : null}
-            </dd>
-          </div>
-          <div>
-            <dt className="inline font-medium text-stone-900">{a.createdAt}: </dt>
-            <dd className="inline">{formatAdminTime(item.createdAt, language)}</dd>
-          </div>
-        </dl>
-        <fieldset className="rounded-lg border border-stone-200 bg-stone-50 p-3">
-          <legend className="px-1 text-sm font-semibold text-stone-800">
-            {a.businessesInMarket}
-          </legend>
-          <p className="text-xs text-stone-500">{a.assignBusinesses}</p>
-          <div className="mt-2 space-y-2">
-            {allBusinesses.length === 0 ? (
-              <p className="text-sm text-stone-600">{a.emptyList}</p>
-            ) : (
-              allBusinesses.map((business) => (
-                <label
-                  key={business.id}
-                  className="flex cursor-pointer items-center gap-2 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-800 has-checked:border-emerald-400 has-checked:bg-emerald-50 sm:text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(business.id)}
-                    onChange={() =>
-                      setTicked(
-                        selected.includes(business.id)
-                          ? selected.filter((id) => id !== business.id)
-                          : [...selected, business.id],
-                      )
-                    }
-                    className="h-4 w-4 shrink-0 accent-emerald-700"
-                  />
-                  {business.name}
-                  {business.location ? ` · ${business.location}` : ""}
-                </label>
-              ))
-            )}
-          </div>
-        </fieldset>
-      </div>
-    </CentreModal>
   );
 }
 
@@ -656,10 +512,11 @@ function AdminCreateMarketForm({
   const c = t.createForms;
   const form = useForm<MarketRequestFormInput, unknown, MarketRequestFormValues>({
     resolver: zodResolver(createMarketRequestSchema(language)),
-    defaultValues: { name: "", location: "", description: "", contactPhone: "", images: [] },
+    defaultValues: { name: "", location: "", description: "", contactPhone: "", images: [], video: undefined },
   });
   const errors = form.formState.errors;
   const selectedImages = useWatch({ control: form.control, name: "images" });
+  const selectedVideo = useWatch({ control: form.control, name: "video" });
 
   const submit = async (values: MarketRequestFormValues) => {
     try {
@@ -733,6 +590,20 @@ function AdminCreateMarketForm({
             }
           />
         </div>
+        <VideoUpload
+          id="admin-market-video"
+          label={c.marketVideo}
+          hint={c.marketVideoHint}
+          chooseLabel={c.chooseMarketVideo}
+          changeLabel={t.authForm.changeVideo}
+          removeLabel={t.authForm.removeVideo}
+          value={selectedVideo}
+          error={errors.video?.message}
+          onChange={(file) =>
+            form.setValue("video", file ?? undefined, {
+              shouldValidate: true, shouldDirty: true,
+            })}
+        />
         <FormField
           id="admin-market-details"
           label={c.marketDetails}

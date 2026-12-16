@@ -139,7 +139,17 @@ export function useDynamicSidebarMenus(
   });
   if (!user) return [];
   const apiMenus = query.data?.items ? fromApi(query.data.items) : [];
-  return apiMenus.length ? apiMenus : seedForUser(user);
+  const menus = apiMenus.length ? apiMenus : seedForUser(user);
+  // Settings is strictly admin-only (user rule, 2026-12-16): even
+  // if an old database tick still contains it, a non-admin never
+  // sees a সেটিংস menu.
+  if (user.role === "ADMIN") return menus;
+  const strip = (items: ResolvedSidebarMenu[]): ResolvedSidebarMenu[] =>
+    items
+      .filter((m) => m.key !== "adminSettings" &&
+        m.href !== "/dashboard/adminSettings")
+      .map((m) => ({ ...m, children: m.children ? strip(m.children) : undefined }));
+  return strip(menus);
 }
 
 /** Real dashboard routes a menu may point at (form validation). */

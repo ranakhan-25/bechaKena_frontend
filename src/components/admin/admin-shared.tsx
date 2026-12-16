@@ -385,7 +385,7 @@ export function ActionMenu({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
-        buttonRef.current?.focus();
+        buttonRef.current?.focus({ preventScroll: true });
       }
     };
     const onReposition = () => place();
@@ -526,7 +526,7 @@ export function AdminPagination<T>({ pagination }: { pagination: AdminPagination
         {t.adminList.showing(formatNumber(from), formatNumber(to), formatNumber(total))}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
-        <label className="flex items-center gap-1.5 text-xs text-stone-600 sm:text-sm">
+        <label className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-stone-600 sm:text-sm">
           {t.adminList.perPage}
           <select
             value={pageSize}

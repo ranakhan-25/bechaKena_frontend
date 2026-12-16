@@ -16,6 +16,7 @@ import {
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { CentreModal, type CentreModalKind } from "@/components/ui/centre-modal";
 import { MultiImageUpload } from "@/components/ui/multi-image-upload";
+import { VideoUpload } from "@/components/ui/video-upload";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { createService, isBackendNotReady, serverErrorMessage } from "@/lib/api/project-api";
@@ -192,15 +193,17 @@ export function ProductCreateForm() {
       category: "",
       description: "",
       retailPrice: "",
-      wholesalePrice: "",
+      offerPrice: "", offerPercent: "", offerStartsAt: "", offerEndsAt: "",
       stockQuantity: "",
       variants: [],
       images: [],
+      video: undefined,
     },
   });
   const errors = form.formState.errors;
   const variants = useFieldArray({ control: form.control, name: "variants" });
   const images = useWatch({ control: form.control, name: "images" }) ?? [];
+  const selectedVideo = useWatch({ control: form.control, name: "video" });
   const selectedCategory = useWatch({ control: form.control, name: "category" });
   const categories = useCategories();
 
@@ -215,7 +218,13 @@ export function ProductCreateForm() {
           category: values.category,
           description: values.description,
           retailPrice: values.retailPrice,
-          wholesalePrice: values.wholesalePrice,
+          // Legacy column mirrors the single মূল্য; never shown.
+          wholesalePrice: values.retailPrice,
+          offerPrice: values.offerPrice || undefined,
+          offerPercent: values.offerPercent || undefined,
+          offerStartsAt: values.offerStartsAt || undefined,
+          offerEndsAt: values.offerEndsAt || undefined,
+          video: values.video,
           stockQuantity: values.stockQuantity,
           variants: values.variants
             .map((variant) => ({
@@ -296,7 +305,7 @@ export function ProductCreateForm() {
               {...form.register("description")}
             />
           </FormField>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <FormField id="retailPrice" label={c.retailPrice} error={errors.retailPrice?.message}>
               <Input
                 id="retailPrice"
@@ -307,22 +316,6 @@ export function ProductCreateForm() {
                 className="py-2"
                 {...fieldErrorProps("retailPrice", errors.retailPrice?.message)}
                 {...form.register("retailPrice")}
-              />
-            </FormField>
-            <FormField
-              id="wholesalePrice"
-              label={c.wholesalePrice}
-              error={errors.wholesalePrice?.message}
-            >
-              <Input
-                id="wholesalePrice"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                placeholder={c.pricePlaceholder}
-                className="py-2"
-                {...fieldErrorProps("wholesalePrice", errors.wholesalePrice?.message)}
-                {...form.register("wholesalePrice")}
               />
             </FormField>
             <FormField
@@ -343,6 +336,24 @@ export function ProductCreateForm() {
             </FormField>
           </div>
 
+          <div className="grid gap-3 rounded-lg border border-rose-200 bg-rose-50/50 p-3 sm:grid-cols-2 sm:p-4">
+            <FormField id="offerPrice" label={t.compareBuy.offerPrice}>
+              <Input id="offerPrice" type="number" min="0" className="py-2"
+                {...form.register("offerPrice")} />
+            </FormField>
+            <FormField id="offerPercent" label={t.compareBuy.offerPercent}>
+              <Input id="offerPercent" type="number" min="0" max="90" className="py-2"
+                {...form.register("offerPercent")} />
+            </FormField>
+            <FormField id="offerStartsAt" label={t.compareBuy.offerStarts}>
+              <Input id="offerStartsAt" type="datetime-local" className="py-2"
+                {...form.register("offerStartsAt")} />
+            </FormField>
+            <FormField id="offerEndsAt" label={t.compareBuy.offerEnds}>
+              <Input id="offerEndsAt" type="datetime-local" className="py-2"
+                {...form.register("offerEndsAt")} />
+            </FormField>
+          </div>
           <fieldset className="rounded-lg border border-stone-200 bg-stone-50 p-3 sm:p-4">
             <legend className="px-1 text-sm font-semibold text-stone-800">{c.variantsTitle}</legend>
             <p className="text-xs leading-relaxed text-stone-500 sm:text-sm">
@@ -432,6 +443,20 @@ export function ProductCreateForm() {
             error={errors.images?.message ?? errors.images?.[0]?.message}
             onChange={setImages}
           />
+          <VideoUpload
+            id="productVideo"
+            label={c.productVideo}
+            hint={c.productVideoHint}
+            chooseLabel={c.chooseProductVideo}
+            changeLabel={t.authForm.changeVideo}
+            removeLabel={t.authForm.removeVideo}
+            value={selectedVideo}
+            error={errors.video?.message}
+            onChange={(file) =>
+              form.setValue("video", file ?? undefined, {
+                shouldValidate: true, shouldDirty: true,
+              })}
+          />
 
           <button type="submit" disabled={submitting} className={submitClass}>
             {submitting ? c.creatingProduct : c.createProduct}
@@ -457,6 +482,7 @@ export function BusinessCreateForm() {
         category: "",
         ownerName: user?.name ?? "",
         phone: "",
+        email: "",
         location: "",
       },
       businessImages: [],
@@ -520,10 +546,12 @@ export function MarketRequestForm() {
       description: "",
       contactPhone: "",
       images: [],
+      video: undefined,
     },
   });
   const errors = form.formState.errors;
   const selectedImages = useWatch({ control: form.control, name: "images" });
+  const selectedVideo = useWatch({ control: form.control, name: "video" });
 
   const submit = (values: MarketRequestFormValues) =>
     run(
@@ -534,6 +562,7 @@ export function MarketRequestForm() {
           description: values.description,
           contactPhone: values.contactPhone,
           images: values.images,
+          video: values.video,
         }),
       { message: c.marketRequestSent, href: routes.markets, actionLabel: c.backToMarkets },
     );
@@ -605,6 +634,20 @@ export function MarketRequestForm() {
               }
             />
           </div>
+          <VideoUpload
+            id="marketVideo"
+            label={c.marketVideo}
+            hint={c.marketVideoHint}
+            chooseLabel={c.chooseMarketVideo}
+            changeLabel={t.authForm.changeVideo}
+            removeLabel={t.authForm.removeVideo}
+            value={selectedVideo}
+            error={errors.video?.message}
+            onChange={(file) =>
+              form.setValue("video", file ?? undefined, {
+                shouldValidate: true, shouldDirty: true,
+              })}
+          />
           <FormField id="marketDetails" label={c.marketDetails} error={errors.description?.message}>
             <textarea
               id="marketDetails"

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 
 import { AuthGuard } from "@/components/auth/auth-guard";
+import { CentreModal } from "@/components/ui/centre-modal";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import {
   AboutPageSettingForm,
@@ -52,7 +53,6 @@ interface SettingsItem {
 }
 
 const SETTINGS_ITEMS: SettingsItem[] = [
-  { key: "account", labelBn: "অ্যাকাউন্ট সেটিংস", labelEn: "Account settings", adminOnly: false },
   {
     key: "landingHero",
     labelBn: "ল্যান্ডিং পেজ — হিরো সেকশন",
@@ -185,14 +185,15 @@ export function SettingsPageContent({ variant = "account" }: { variant?: "accoun
   const { t, language } = useLanguage();
   const { user } = useAuth();
   const router = useRouter();
-  // Admin settings have their own route (user rule, 2026-12-14):
-  // an admin landing on plain /settings goes to
-  // /dashboard/adminSettings; other roles stay on /settings.
+  // Settings is strictly ADMIN-only (user rule, 2026-12-16): an
+  // admin landing on plain /settings goes to
+  // /dashboard/adminSettings; a non-admin sees a centre modal and
+  // returns to their own dashboard. No permission tick grants it.
+  const [blockedSeen, setBlockedSeen] = useState(false);
   useEffect(() => {
     if (variant === "account" && user?.role === "ADMIN") router.replace(routes.adminSettings);
   }, [router, user?.role, variant]);
-  const canManageSite =
-    user?.role === "ADMIN" || (user?.permissions ?? []).includes("settings.update");
+  const canManageSite = user?.role === "ADMIN";
   const items = SETTINGS_ITEMS.filter((item) => !item.adminOnly || canManageSite);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [audienceKey, setAudienceKey] = useState("guest");
@@ -243,12 +244,25 @@ export function SettingsPageContent({ variant = "account" }: { variant?: "accoun
     items[0];
   const SelectedForm = selected?.Form;
 
+  if (user && !canManageSite && !blockedSeen) {
+    return (
+      <CentreModal open kind="error"
+        title={t.compareBuy.settingsAdminOnly}
+        message={t.compareBuy.settingsAdminOnlyBody}
+        onClose={() => { setBlockedSeen(true); router.replace(routes.dashboard); }}
+        actions={[{
+          label: t.createForms.modalOk, primary: true,
+          onClick: () => { setBlockedSeen(true); router.replace(routes.dashboard); },
+        }]} />
+    );
+  }
+
   return (
     <main className="bg-stone-50">
       <AuthGuard>
         <div className={cn(landingContainerClass, "max-w-4xl py-6 sm:py-10")}>
           <h1 className="bk-title text-2xl font-extrabold sm:text-3xl">
-            {variant === "admin" ? t.dashboards.menu.adminSettings : t.settingsPage.title}
+            {t.dashboards.menu.adminSettings}
           </h1>
           {canManageSite ? (
             <div className="mt-4 sm:mt-6">

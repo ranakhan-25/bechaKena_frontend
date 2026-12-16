@@ -150,6 +150,7 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
         category: z.string(),
         ownerName: z.string().trim(),
         phone: z.string().trim(),
+        email: z.string().trim(),
         location: z.string().trim(),
       }),
       businessImages: z.array(

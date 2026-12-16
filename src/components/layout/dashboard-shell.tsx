@@ -96,7 +96,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setDrawerOpen(false);
-        drawerButtonRef.current?.focus();
+        drawerButtonRef.current?.focus({ preventScroll: true });
       }
     };
     document.addEventListener("keydown", onKeyDown);

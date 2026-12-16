@@ -2,11 +2,13 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { CentreModal } from "@/components/ui/centre-modal";
 import { orderService, type OrderItem } from "@/lib/api/project-api";
 import { useAuth } from "@/lib/auth/auth-context";
+import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 /**
@@ -28,7 +30,7 @@ export function OrdersSection() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [payment, setPayment] = useState("");
-  const [detail, setDetail] = useState<OrderItem | null>(null);
+  const router = useRouter();
   const ordersQuery = useQuery({
     queryKey: ["my-orders", page, perPage, search, status, payment],
     queryFn: () => orderService.mine({ page, perPage, search, status, payment }),
@@ -40,16 +42,6 @@ export function OrdersSection() {
   });
   const orders = ordersQuery.data?.items ?? [];
   const isSellerSide = user?.role === "SHOPKEEPER" || user?.role === "EMPLOYEE";
-
-  const changeStatus = async (order: OrderItem, next: "packed" | "delivered" | "cancelled") => {
-    try {
-      await orderService.setStatus(order.id, next);
-      setDetail(null);
-      await queryClient.invalidateQueries({ queryKey: ["my-orders"] });
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : c.orders);
-    }
-  };
 
   const act = async (order: OrderItem, decision: "confirm" | "reject") => {
     try {
@@ -107,7 +99,7 @@ export function OrdersSection() {
           <option value="bkash">bKash</option>
           <option value="nagad">Nagad</option>
         </select>
-        <label className="flex items-center gap-1 text-sm text-stone-600">{c.perPage}
+        <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-stone-600">{c.perPage}
           <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }}
             className="rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm">
             {[5, 10, 20, 50].map((n) => <option key={n} value={n}>{formatNumber(n)}</option>)}
@@ -123,8 +115,9 @@ export function OrdersSection() {
       ) : (
         <ul className="space-y-2">
           {orders.map((order) => (
-            <li key={order.id} tabIndex={0} role="button" onClick={() => setDetail(order)}
-              onKeyDown={(e) => { if (e.key === "Enter") setDetail(order); }}
+            <li key={order.id} tabIndex={0} role="button"
+              onClick={() => router.push(routes.dashboardDetails("orders", order.id))}
+              onKeyDown={(e) => { if (e.key === "Enter") router.push(routes.dashboardDetails("orders", order.id)); }}
               className="cursor-pointer rounded-lg border border-emerald-900/10 bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-emerald-50/70 hover:shadow-md active:scale-[0.99] sm:p-4">
               <div className="flex flex-wrap items-center gap-2">
                 {order.productImage ? (
@@ -137,7 +130,7 @@ export function OrdersSection() {
                 <span className="ml-auto font-bold text-emerald-800">৳{formatNumber(order.totalPrice)}</span>
               </div>
               <p className="mt-1 text-xs text-stone-600 sm:text-sm">
-                {order.paymentMethod === "bkash" ? "bKash" : "Nagad"}
+                {order.paymentMethod === "sslcommerz" ? "SSLCommerz" : order.paymentMethod === "bkash" ? "bKash" : "Nagad"}
                 {order.paymentTrxId ? ` · TrxID: ${order.paymentTrxId}` : ""}
                 {order.paymentSenderNumber ? ` · ${order.paymentSenderNumber}` : ""}
                 {" · "}{c.status}: {order.status}
@@ -145,11 +138,11 @@ export function OrdersSection() {
               </p>
               {isSellerSide && (order.status === "pending_verification" || order.status === "pending_payment") ? (
                 <div className="mt-2 flex gap-2">
-                  <button type="button" onClick={() => void act(order, "confirm")}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); void act(order, "confirm"); }}
                     className="rounded-lg bg-gradient-to-r from-emerald-700 to-teal-600 px-3 py-1.5 text-xs font-bold text-white sm:text-sm">
                     {c.verifyConfirm}
                   </button>
-                  <button type="button" onClick={() => void act(order, "reject")}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); void act(order, "reject"); }}
                     className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-bold text-red-700 sm:text-sm">
                     {c.reject}
                   </button>
@@ -168,29 +161,6 @@ export function OrdersSection() {
             onClick={() => setPage(page + 1)}
             className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-40">›</button>
         </div>
-      ) : null}
-      {detail ? (
-        <CentreModal open kind="info" title={`${c.orderNo}: ${detail.productName}`}
-          message={[
-            detail.customerName ? `${c.buyerLabel}: ${detail.customerName}` : "",
-            `${c.quantity}: ${formatNumber(detail.quantity)}`,
-            [detail.variantColour, detail.variantSize].filter(Boolean).join(" / "),
-            `${c.total}: ৳${formatNumber(detail.totalPrice)}`,
-            `${detail.paymentMethod === "bkash" ? "bKash" : "Nagad"}${detail.paymentTrxId ? ` · TrxID: ${detail.paymentTrxId}` : ""}${detail.paymentSenderNumber ? ` · ${detail.paymentSenderNumber}` : ""}`,
-            detail.deliveryLocation ?? "", detail.phone,
-            `${c.status}: ${detail.status}`,
-            new Date(detail.createdAt).toLocaleString(language === "bn" ? "bn-BD" : "en-GB"),
-          ].filter(Boolean).join("\n")}
-          onClose={() => setDetail(null)}
-          actions={[
-            ...(isSellerSide && detail.status === "confirmed"
-              ? [{ label: c.pack, primary: true, onClick: () => void changeStatus(detail, "packed") }] : []),
-            ...(isSellerSide && detail.status === "packed"
-              ? [{ label: c.delivered, primary: true, onClick: () => void changeStatus(detail, "delivered") }] : []),
-            ...(isSellerSide && !["delivered", "rejected", "cancelled"].includes(detail.status)
-              ? [{ label: c.cancelOrder, onClick: () => void changeStatus(detail, "cancelled") }] : []),
-            { label: t.createForms.modalOk, onClick: () => setDetail(null) },
-          ]} />
       ) : null}
       {notice ? (
         <CentreModal open kind="info" title={c.orders} message={notice}

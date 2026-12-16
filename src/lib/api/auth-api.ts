@@ -63,6 +63,9 @@ export const authApi = {
       formData.append("businessCategory", body.business.category);
       formData.append("ownerName", body.business.ownerName);
       formData.append("businessPhone", normalisePhone(body.business.phone));
+      if (body.business.email) formData.append("businessEmail", body.business.email);
+      if (body.business.latitude) formData.append("businessLatitude", body.business.latitude);
+      if (body.business.longitude) formData.append("businessLongitude", body.business.longitude);
       formData.append("businessLocation", body.business.location);
       for (const f of body.businessImages ?? []) formData.append("businessImages", f);
       if (body.businessVideo) formData.append("businessVideo", body.businessVideo);

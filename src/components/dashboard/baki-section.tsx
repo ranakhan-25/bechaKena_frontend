@@ -1,11 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { CentreModal } from "@/components/ui/centre-modal";
 import { Calculator } from "@/components/ui/calculator";
 import { bakiService } from "@/lib/api/project-api";
+import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -23,26 +25,18 @@ export function BakiSection() {
   const [perPage, setPerPage] = useState(5);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", location: "" });
-  const [entry, setEntry] = useState({ type: "due" as "due" | "payment", amount: "", description: "" });
-  const [edit, setEdit] = useState({ name: "", phone: "", location: "" });
 
   const query = useQuery({
     queryKey: ["baki-customers", page, perPage, search, filter],
     queryFn: () => bakiService.customers({ page, perPage, search, filter }),
     retry: false,
   });
-  const detailsQuery = useQuery({
-    queryKey: ["baki-details", selectedId],
-    queryFn: () => bakiService.details(selectedId as string),
-    enabled: Boolean(selectedId), retry: false,
-  });
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["baki-customers"] });
-    void queryClient.invalidateQueries({ queryKey: ["baki-details"] });
   };
   const createCustomer = useMutation({
     mutationFn: () => bakiService.createCustomer({
@@ -51,23 +45,6 @@ export function BakiSection() {
     onSuccess: () => { setShowForm(false); setNotice(c.saved); invalidate(); },
     onError: (error) => setNotice(error instanceof Error ? error.message : c.saved),
   });
-  const addEntry = useMutation({
-    mutationFn: () => bakiService.addEntry(selectedId as string, {
-      type: entry.type, amount: Number(entry.amount) || 0,
-      description: entry.description || undefined,
-    }),
-    onSuccess: () => { setEntry({ type: "due", amount: "", description: "" }); invalidate(); },
-    onError: (error) => setNotice(error instanceof Error ? error.message : c.saved),
-  });
-  const updateCustomer = useMutation({
-    mutationFn: () => bakiService.updateCustomer(selectedId as string, {
-      name: edit.name || undefined, phone: edit.phone || undefined,
-      location: edit.location || undefined,
-    }),
-    onSuccess: () => { setNotice(c.saved); invalidate(); },
-    onError: (error) => setNotice(error instanceof Error ? error.message : c.noUpdatePermission),
-  });
-  const details = detailsQuery.data;
   const inputClass = "w-full rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm";
 
   return (
@@ -111,13 +88,13 @@ export function BakiSection() {
 
       <div className="flex flex-wrap gap-2">
         <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          placeholder={c.searchOrder} className={cn(inputClass, "min-w-40 flex-1")} />
+          placeholder={c.searchBakiCustomer} className={cn(inputClass, "min-w-40 flex-1")} />
         <select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }} className={cn(inputClass, "w-auto")}>
           <option value="">{c.allStatus}</option>
           <option value="due">{c.dueFilter}</option>
           <option value="cleared">{c.clearedFilter}</option>
         </select>
-        <label className="flex items-center gap-1 text-sm text-stone-600">{c.perPage}
+        <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-stone-600">{c.perPage}
           <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }} className={cn(inputClass, "w-auto")}>
             {[5, 10, 20, 50].map((n) => <option key={n} value={n}>{formatNumber(n)}</option>)}
           </select>
@@ -130,8 +107,8 @@ export function BakiSection() {
       ) : (
         <ul className="space-y-2">
           {query.data?.items.map((customer) => (
-            <li key={customer.id} tabIndex={0} role="button" onClick={() => setSelectedId(customer.id)}
-              onKeyDown={(e) => { if (e.key === "Enter") setSelectedId(customer.id); }}
+            <li key={customer.id} tabIndex={0} role="button" onClick={() => router.push(routes.dashboardDetails("customerLedger", customer.id))}
+              onKeyDown={(e) => { if (e.key === "Enter") router.push(routes.dashboardDetails("customerLedger", customer.id)); }}
               className="flex cursor-pointer flex-wrap items-center gap-3 rounded-lg border border-indigo-900/10 bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-indigo-50/70 hover:shadow-md active:scale-[0.99]">
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-teal-500 text-lg font-extrabold text-white">
                 {customer.name.charAt(0)}
@@ -158,70 +135,6 @@ export function BakiSection() {
           <span>{formatNumber(page)} / {formatNumber(Math.max(1, Math.ceil((query.data?.total ?? 0) / perPage)))}</span>
           <button type="button" disabled={page * perPage >= (query.data?.total ?? 0)} onClick={() => setPage(page + 1)} className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-40">›</button>
         </div>
-      ) : null}
-
-      {selectedId && details ? (
-        <section className="rounded-lg border border-indigo-100 bg-indigo-50/50 p-3 sm:p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-extrabold text-stone-900">{details.name}</h3>
-            <span className="text-sm text-stone-600">{[details.phone, details.location].filter(Boolean).join(" · ")}</span>
-            <span className="ml-auto font-extrabold text-indigo-800">{c.balance}: ৳{formatNumber(details.balance)}</span>
-            <button type="button" onClick={() => setSelectedId(null)}
-              className="rounded-lg border border-stone-300 bg-white px-2 py-1 text-sm font-bold">✕</button>
-          </div>
-
-          {details.canUpdateDetails ? (
-            <div className="mt-3 grid gap-2 sm:grid-cols-4">
-              <input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })}
-                placeholder={details.name} className={inputClass} />
-              <input value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })}
-                placeholder={details.phone ?? c.buyerPhone} className={inputClass} />
-              <input value={edit.location} onChange={(e) => setEdit({ ...edit, location: e.target.value })}
-                placeholder={details.location ?? c.location} className={inputClass} />
-              <button type="button" disabled={updateCustomer.isPending}
-                onClick={() => updateCustomer.mutate()}
-                className="rounded-lg bg-gradient-to-r from-indigo-700 to-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 disabled:opacity-50">
-                {c.updateDetails}
-              </button>
-            </div>
-          ) : (
-            <p className="mt-2 text-xs font-semibold text-stone-500">{c.noUpdatePermission}</p>
-          )}
-
-          <div className="mt-3 grid gap-2 sm:grid-cols-4">
-            <select value={entry.type} onChange={(e) => setEntry({ ...entry, type: e.target.value as "due" | "payment" })} className={inputClass}>
-              <option value="due">{c.addDue}</option>
-              <option value="payment">{c.addPayment}</option>
-            </select>
-            <input type="number" min={0} value={entry.amount} placeholder={c.expenseAmount}
-              onChange={(e) => setEntry({ ...entry, amount: e.target.value })} className={inputClass} />
-            <input value={entry.description} placeholder={c.description}
-              onChange={(e) => setEntry({ ...entry, description: e.target.value })} className={inputClass} />
-            <button type="button" disabled={addEntry.isPending || !entry.amount}
-              onClick={() => addEntry.mutate()}
-              className="rounded-lg bg-gradient-to-r from-emerald-700 to-teal-600 px-4 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 disabled:opacity-50">
-              + {entry.type === "due" ? c.addDue : c.addPayment}
-            </button>
-          </div>
-
-          <ul className="mt-3 space-y-1.5">
-            {details.entries.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm shadow-sm transition hover:bg-indigo-50/70">
-                <span className={cn("rounded-lg px-2 py-0.5 text-xs font-bold",
-                  e.type === "payment" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800")}>
-                  {e.type === "payment" ? c.addPayment : c.addDue}
-                </span>
-                <span className="font-bold">৳{formatNumber(e.amount)}</span>
-                {e.description ? <span className="text-stone-600">{e.description}</span> : null}
-                {e.flagged ? <span className="text-xs font-bold text-amber-700">⚠</span> : null}
-                <span className="ml-auto text-xs text-stone-500">
-                  {new Date(e.createdAt).toLocaleString(language === "bn" ? "bn-BD" : "en-GB")}
-                  {" · "}{c.balance}: ৳{formatNumber(e.balanceAfter)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
       ) : null}
 
       {notice ? (

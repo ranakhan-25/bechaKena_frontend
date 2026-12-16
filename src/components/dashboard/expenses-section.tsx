@@ -2,11 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { CentreModal } from "@/components/ui/centre-modal";
 import { Calculator } from "@/components/ui/calculator";
-import { expenseService, publicService, type ExpenseRow } from "@/lib/api/project-api";
+import { expenseService, publicService } from "@/lib/api/project-api";
+import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
 
@@ -22,7 +24,7 @@ export function ExpensesSection() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [period, setPeriod] = useState("");
-  const [detail, setDetail] = useState<ExpenseRow | null>(null);
+  const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
@@ -48,11 +50,6 @@ export function ExpensesSection() {
       productId: form.productId || undefined, paymentMethod: form.paymentMethod,
     }),
     onSuccess: () => { setShowForm(false); setNotice(c.saved); invalidate(); },
-    onError: (error) => setNotice(error instanceof Error ? error.message : c.saved),
-  });
-  const remove = useMutation({
-    mutationFn: (id: string) => expenseService.remove(id),
-    onSuccess: () => { setDetail(null); invalidate(); },
     onError: (error) => setNotice(error instanceof Error ? error.message : c.saved),
   });
   const catLabel = (key: string) => ({
@@ -140,7 +137,7 @@ export function ExpensesSection() {
 
       <div className="flex flex-wrap gap-2">
         <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          placeholder={c.searchOrder} className={cn(inputClass, "min-w-40 flex-1")} />
+          placeholder={c.searchExpense} className={cn(inputClass, "min-w-40 flex-1")} />
         <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className={cn(inputClass, "w-auto")}>
           <option value="">{c.allCategories}</option>
           {CATEGORIES.map((key) => <option key={key} value={key}>{catLabel(key)}</option>)}
@@ -151,7 +148,7 @@ export function ExpensesSection() {
           <option value="month">{c.thisMonth}</option>
           <option value="year">{c.thisYear}</option>
         </select>
-        <label className="flex items-center gap-1 text-sm text-stone-600">{c.perPage}
+        <label className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-stone-600">{c.perPage}
           <select value={perPage} onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1); }} className={cn(inputClass, "w-auto")}>
             {[5, 10, 20, 50].map((n) => <option key={n} value={n}>{formatNumber(n)}</option>)}
           </select>
@@ -164,8 +161,9 @@ export function ExpensesSection() {
       ) : (
         <ul className="space-y-2">
           {query.data?.items.map((expense) => (
-            <li key={expense.id} tabIndex={0} role="button" onClick={() => setDetail(expense)}
-              onKeyDown={(e) => { if (e.key === "Enter") setDetail(expense); }}
+            <li key={expense.id} tabIndex={0} role="button"
+              onClick={() => router.push(routes.dashboardDetails("expenses", expense.id))}
+              onKeyDown={(e) => { if (e.key === "Enter") router.push(routes.dashboardDetails("expenses", expense.id)); }}
               className="flex cursor-pointer flex-wrap items-center gap-3 rounded-lg border border-rose-900/10 bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-rose-50/70 hover:shadow-md active:scale-[0.99]">
               {expense.productImage ? <Image src={expense.productImage} alt="" width={48} height={48} unoptimized className="h-11 w-11 rounded-lg object-cover" /> : null}
               <span className="min-w-0 flex-1">
@@ -190,18 +188,6 @@ export function ExpensesSection() {
         </div>
       ) : null}
 
-      {detail ? (
-        <CentreModal open kind="info" title={catLabel(detail.category)}
-          message={[
-            `৳${formatNumber(detail.amount)} · ${detail.expenseDate} · ${detail.paymentMethod}`,
-            detail.productName ?? "", detail.description ?? "",
-          ].filter(Boolean).join("\n")}
-          onClose={() => setDetail(null)}
-          actions={[
-            { label: language === "bn" ? "মুছে ফেলুন" : "Delete", onClick: () => remove.mutate(detail.id) },
-            { label: t.createForms.modalOk, primary: true, onClick: () => setDetail(null) },
-          ]} />
-      ) : null}
       {notice ? (
         <CentreModal open kind="info" title={c.addExpense} message={notice}
           onClose={() => setNotice(null)}

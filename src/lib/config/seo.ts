@@ -176,3 +176,39 @@ export function noIndexMetadata(title: string, description?: string): Metadata {
     robots: { index: false, follow: false },
   };
 }
+
+/**
+ * Per-item metadata for public details pages (user rule,
+ * 2026-12-16): Bangla title/description from the real item and
+ * its real photo as the OG/Twitter image. Missing item -> the
+ * list page metadata with noindex so a dead link never ranks.
+ */
+export function itemMetadata(input: {
+  title: string;
+  description: string;
+  path: string;
+  imageUrl?: string | null;
+}): Metadata {
+  const url = absoluteUrl(input.path);
+  const image = input.imageUrl
+    ? input.imageUrl.startsWith("http")
+      ? input.imageUrl
+      : absoluteUrl(input.imageUrl)
+    : absoluteUrl(siteConfig.ogImage);
+  return {
+    title: input.title,
+    description: input.description,
+    keywords: baseKeywords,
+    alternates: { canonical: url, languages: { "bn-BD": url, "x-default": url } },
+    openGraph: {
+      type: "website", locale: "bn_BD", url, siteName: siteConfig.name,
+      title: input.title, description: input.description,
+      images: [{ url: image, alt: input.title }],
+    },
+    twitter: {
+      card: "summary_large_image", title: input.title,
+      description: input.description, images: [image],
+    },
+    robots: { index: true, follow: true },
+  };
+}

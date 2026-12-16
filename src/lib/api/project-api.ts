@@ -7,7 +7,9 @@ import { routes } from "@/lib/constants/routes";
 import type { Language } from "@/types/i18n";
 import type { AppNotification, NotificationList } from "@/types/notifications";
 import type {
+  BusinessDetails,
   BusinessListResult,
+  MarketDetails,
   MarketListResult,
   ProductDetails,
   ProductSearchResult,
@@ -218,6 +220,7 @@ export const notificationsService = {
  */
 export const complaintsService = {
   list: () => api.get<ComplaintList>(endpoints.admin.complaints),
+  get: (id: string) => api.get<Complaint>(endpoints.admin.complaint(id)),
   assignRelated: (id: string, relatedUserId: string | null, relation: "against" | "for") =>
     api.patch<Complaint>(endpoints.admin.complaintRelated(id), { relatedUserId, relation }),
   setStatus: (id: string, status: "new" | "read" | "resolved") =>
@@ -245,16 +248,42 @@ const firstPage = "?page=1&limit=20";
 
 export const publicService = {
   stats: () => api.get<PublicStats>(endpoints.public.stats),
-  searchProducts: (query: string, location = "") => {
-    const params = new URLSearchParams({ page: "1", limit: "20" });
+  searchProducts: (query: string, location = "", offer = false,
+    extra: { sort?: string; minPrice?: string; maxPrice?: string;
+      category?: string; stock?: boolean } = {}) => {
+    const params = new URLSearchParams({ page: "1", limit: "50" });
     if (query) params.set("search", query);
     if (location) params.set("location", location);
+    if (offer) params.set("offer", "1");
+    if (extra.sort && extra.sort !== "nearest") params.set("sort", extra.sort);
+    if (extra.minPrice) params.set("minPrice", extra.minPrice);
+    if (extra.maxPrice) params.set("maxPrice", extra.maxPrice);
+    if (extra.category) params.set("category", extra.category);
+    if (extra.stock) params.set("stock", "1");
     return api.get<ProductSearchResult>(`${endpoints.products.base}?${params.toString()}`);
   },
   /** All products (no search/location filter) for /products. */
-  listProducts: () => publicService.searchProducts(""),
-  recordProductView: (id: string) =>
-    api.post<{ viewCount: number }>(endpoints.products.view(id), {}),
+  listProducts: (offer = false,
+    extra?: { sort?: string; minPrice?: string; maxPrice?: string;
+      category?: string; stock?: boolean },
+    query = "", location = "") =>
+    publicService.searchProducts(query, location, offer, extra),
+  recordProductView: (id: string) => {
+    // Stable per-browser viewer key so the backend 30-minute
+    // dedupe works even behind a shared IP (user rule, 2026-12-16).
+    let viewerKey = "";
+    try {
+      viewerKey = window.localStorage.getItem("bechakena.viewerKey") ?? "";
+      if (!viewerKey) {
+        viewerKey = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        window.localStorage.setItem("bechakena.viewerKey", viewerKey);
+      }
+    } catch { /* private mode: backend falls back to IP */ }
+    return api.post<{ viewCount: number }>(
+      endpoints.products.view(id), {},
+      viewerKey ? { headers: { "x-viewer-key": viewerKey } } : undefined,
+    );
+  },
   recordProductShare: (id: string) =>
     api.post<{ shareCount: number }>(endpoints.products.share(id), {}),
   toggleWishlist: (id: string) =>
@@ -290,6 +319,30 @@ export const publicService = {
   listMarkets: () => api.get<MarketListResult>(`${endpoints.markets.base}${firstPage}`),
   productDetails: (id: string) =>
     api.get<ProductDetails>(`${endpoints.products.base}/${id}`),
+  businessDetails: (id: string) =>
+    api.get<BusinessDetails>(`${endpoints.businesses.base}/${id}`),
+  marketDetails: (id: string) =>
+    api.get<MarketDetails>(`${endpoints.markets.base}/${id}`),
+  /** Own product details for the dashboard route (owner/admin). */
+  myProductDetails: (id: string) =>
+    api.get<Record<string, unknown>>(`${endpoints.products.mine}/${id}`),
+  /** Who viewed/shared/wishlisted (product.analytics gate server-side). */
+  productAnalyticsPeople: (id: string, q: {
+    type: "view" | "share" | "wishlist"; page?: number; perPage?: number; search?: string;
+  }) => {
+    const params = new URLSearchParams({ type: q.type });
+    if (q.page) params.set("page", String(q.page));
+    if (q.perPage) params.set("perPage", String(q.perPage));
+    if (q.search) params.set("search", q.search);
+    return api.get<{
+      type: string; total: number; page: number; perPage: number;
+      counts: { viewCount: number; shareCount: number; wishlistCount: number };
+      items: Array<{
+        userId: string | null; guest: boolean; name: string | null;
+        imageUrl: string | null; role: string | null; at: string;
+      }>;
+    }>(`${endpoints.products.mine}/${id}/analytics?${params.toString()}`);
+  },
 };
 
 /**
@@ -359,6 +412,9 @@ function appendBusinessInfo(form: FormData, input: BusinessCreateInput["business
   form.append("businessCategory", input.category);
   form.append("ownerName", input.ownerName);
   form.append("businessPhone", input.phone);
+  if (input.email) form.append("businessEmail", input.email);
+  if (input.latitude) form.append("latitude", input.latitude);
+  if (input.longitude) form.append("longitude", input.longitude);
   form.append("businessLocation", input.location);
 }
 
@@ -369,7 +425,12 @@ export const createService = {
     form.append("category", input.category);
     form.append("description", input.description);
     form.append("retailPrice", String(input.retailPrice));
-    form.append("wholesalePrice", String(input.wholesalePrice));
+    if (input.wholesalePrice != null) form.append("wholesalePrice", String(input.wholesalePrice));
+    if (input.video) form.append("video", input.video);
+    if (input.offerPrice) form.append("offerPrice", String(input.offerPrice));
+    if (input.offerPercent) form.append("offerPercent", String(input.offerPercent));
+    if (input.offerStartsAt) form.append("offerStartsAt", input.offerStartsAt);
+    if (input.offerEndsAt) form.append("offerEndsAt", input.offerEndsAt);
     form.append("stockQuantity", String(input.stockQuantity));
     form.append("variants", JSON.stringify(input.variants));
     for (const image of input.images) form.append("images", image);
@@ -396,6 +457,7 @@ export const createService = {
     form.append("description", input.description);
     form.append("contactPhone", input.contactPhone);
     for (const f of input.images) form.append("images", f);
+    if (input.video) form.append("video", input.video);
     return api.post<MarketRequest>(endpoints.markets.requests, form);
   },
 };
@@ -557,6 +619,7 @@ export const adminService = {
     form.append("description", input.description);
     form.append("contactPhone", input.contactPhone);
     for (const f of input.images) form.append("images", f);
+    if (input.video) form.append("video", input.video);
     return api.post<AdminManagedItem>(endpoints.admin.markets, form);
   },
   getMarket: (id: string) => api.get<AdminMarketDetails>(endpoints.admin.market(id)),
@@ -751,17 +814,18 @@ export interface OrderItem {
   variantSize: string | null; variantColour: string | null;
   unitPrice: number; totalPrice: number;
   fulfilment: "delivery" | "pickup"; deliveryLocation: string | null;
-  phone: string; paymentMethod: "bkash" | "nagad";
+  phone: string; paymentMethod: "bkash" | "nagad" | "sslcommerz";
   paymentSenderNumber: string | null; paymentTrxId: string | null;
   status: string; createdAt: string;
   businessName?: string | null; paymentNumber?: string | null;
+  gatewayUrl?: string; testMode?: boolean; gatewayStatus?: string | null;
   customerName?: string | null; productImage?: string | null;
 }
 export interface CreateOrderInput {
   productId: string; quantity: number;
   variantSize?: string; variantColour?: string;
   fulfilment: "delivery" | "pickup"; deliveryLocation?: string;
-  phone: string; paymentMethod: "bkash" | "nagad";
+  phone: string; paymentMethod: "bkash" | "nagad" | "sslcommerz";
   paymentSenderNumber?: string; paymentTrxId?: string;
 }
 export interface SaleRow {
@@ -784,6 +848,7 @@ export const saleService = {
       summary: Record<"today" | "month" | "year", { products: number; amount: number }>;
     }>(qs ? `/sales?${qs}` : "/sales");
   },
+  details: (id: string) => api.get<SaleRow>(`/sales/${id}`),
   create: (input: {
     items: Array<{ productId: string; quantity: number; unitPrice?: number }>;
     buyerName?: string; buyerPhone?: string;
@@ -814,6 +879,7 @@ export const expenseService = {
   create: (input: { category: string; amount: number; expenseDate: string;
     description?: string; productId?: string; paymentMethod: string }) =>
     api.post<ExpenseRow>("/expenses", input),
+  details: (id: string) => api.get<ExpenseRow>(`/expenses/${id}`),
   remove: (id: string) => api.delete<{ id: string }>(`/expenses/${id}`),
 };
 
@@ -889,20 +955,35 @@ export const employeeService = {
       summary: { total: number; active: number; pendingRequests: number } }>(
       qs ? `/employees?${qs}` : "/employees");
   },
-  performance: (id: string) => api.get<EmployeeRow & {
+  performance: (id: string) => api.get<EmployeeRow & { salary?: number | null;
     performance: Record<"today" | "month" | "year",
       { salesAmount: number; productsSold: number; profit: number | null }>;
     shopDeliveredOrders: number;
   }>(`/employees/${id}/performance`),
   create: (input: { name: string; phone: string; email: string; password: string;
-    designation?: string; salary?: number; permissions?: string[] }) =>
-    api.post<{ id: string }>("/employees", input),
+    designation?: string; salary?: number; joinedAt?: string;
+    permissions?: string[]; image?: File | null }) => {
+    const form = new FormData();
+    form.append("name", input.name);
+    form.append("phone", input.phone);
+    form.append("email", input.email);
+    form.append("password", input.password);
+    if (input.designation) form.append("designation", input.designation);
+    if (input.salary != null) form.append("salary", String(input.salary));
+    if (input.joinedAt) form.append("joinedAt", input.joinedAt);
+    if (input.permissions?.length)
+      form.append("permissions", JSON.stringify(input.permissions));
+    if (input.image) form.append("image", input.image);
+    return api.post<{ id: string }>("/employees", form);
+  },
   setDesignation: (id: string, designation: string) =>
     api.patch<{ id: string; designation: string }>(`/employees/${id}/designation`, { designation }),
 };
 
 export const orderService = {
   create: (input: CreateOrderInput) => api.post<OrderItem>(endpoints.orders.base, input),
+  paymentOptions: () => api.get<{ sslcommerz: boolean; testMode: boolean; sandbox: boolean }>(
+    `${endpoints.orders.base}/payment/options`),
   mine: (q: { page?: number; perPage?: number; search?: string; status?: string; payment?: string } = {}) => {
     const params = new URLSearchParams();
     if (q.page) params.set("page", String(q.page));
@@ -914,6 +995,8 @@ export const orderService = {
     return api.get<{ items: OrderItem[]; total: number; page: number; perPage: number }>(
       qs ? `${endpoints.orders.mine}?${qs}` : endpoints.orders.mine);
   },
+  details: (id: string) =>
+    api.get<OrderItem>(`${endpoints.orders.base}/${id}`),
   setStatus: (id: string, status: "packed" | "delivered" | "cancelled") =>
     api.patch<OrderItem>(`${endpoints.orders.base}/${id}/status`, { status }),
   confirm: (id: string) => api.post<OrderItem>(endpoints.orders.confirm(id)),
@@ -923,4 +1006,75 @@ export const orderService = {
       endpoints.orders.paymentNumbers(businessId), input),
   myBusinesses: () =>
     api.get<{ items: Array<{ id: string; name: string }> }>(`${endpoints.businesses.base}/mine`),
+};
+
+/** Buyer↔seller messaging (Socket.IO chat + REST history). */
+export interface ConversationItem {
+  id: string; productId: string; businessId: string;
+  customerId: string; sellerId: string | null;
+  productName: string | null; productImage: string | null;
+  productPrice: number | null; businessName: string | null;
+  customerName: string | null; customerImage: string | null;
+  lastMessage: string | null; lastMessageAt: string; unreadCount: number;
+}
+export interface ChatMessage {
+  id: string; conversationId: string; senderId: string;
+  senderSide: "CUSTOMER" | "BUSINESS"; body: string;
+  readAt: string | null; createdAt: string;
+}
+export const messagingService = {
+  open: (productId: string) =>
+    api.post<ConversationItem>("/messages/conversations", { productId }),
+  inbox: (q: { page?: number; perPage?: number; search?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (q.page) params.set("page", String(q.page));
+    if (q.perPage) params.set("perPage", String(q.perPage));
+    if (q.search) params.set("search", q.search);
+    const qs = params.toString();
+    return api.get<{ items: ConversationItem[]; total: number; page: number; perPage: number; unreadTotal: number }>(
+      qs ? `/messages/conversations?${qs}` : "/messages/conversations");
+  },
+  history: (id: string, page = 1, perPage = 20) =>
+    api.get<{ conversation: ConversationItem; items: ChatMessage[]; total: number; page: number; perPage: number }>(
+      `/messages/conversations/${id}?page=${page}&perPage=${perPage}`),
+  send: (id: string, body: string) =>
+    api.post<{ message: ChatMessage }>(`/messages/conversations/${id}/messages`, { body }),
+  markRead: (id: string) => api.post<{ read: number }>(`/messages/conversations/${id}/read`),
+  unreadCount: () => api.get<{ unread: number }>("/messages/unread-count"),
+};
+
+/** Follow/star businesses. */
+export interface FollowedBusiness {
+  id: string; name: string; location: string | null; category: string | null;
+  imageUrl: string | null; images: string[]; videoUrl: string | null;
+  phone: string | null; email: string | null;
+  followerCount: number; following: boolean; followedAt: string;
+}
+export const followService = {
+  toggle: (businessId: string) =>
+    api.post<{ businessId: string; following: boolean; followerCount: number }>(
+      `/business-follows/${businessId}/toggle`),
+  status: (businessId: string) =>
+    api.get<{ businessId: string; following: boolean; followerCount: number }>(
+      `/business-follows/${businessId}/status`),
+  mine: (q: { page?: number; perPage?: number; search?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (q.page) params.set("page", String(q.page));
+    if (q.perPage) params.set("perPage", String(q.perPage));
+    if (q.search) params.set("search", q.search);
+    const qs = params.toString();
+    return api.get<{ items: FollowedBusiness[]; total: number; page: number; perPage: number }>(
+      qs ? `/business-follows/mine/list?${qs}` : "/business-follows/mine/list");
+  },
+  myFollowers: () =>
+    api.get<{ items: Array<{ businessId: string; name: string; followerCount: number }>; totalFollowers: number }>(
+      "/business-follows/mine/followers"),
+};
+
+/** Product publish lock: owner edit before publish, request after. */
+export const productEditService = {
+  update: (id: string, form: FormData) =>
+    api.patch<Record<string, unknown>>(`/products/${id}`, form),
+  requestChange: (id: string, note?: string) =>
+    api.post<{ requested: boolean }>(`/products/${id}/request-change`, { note }),
 };

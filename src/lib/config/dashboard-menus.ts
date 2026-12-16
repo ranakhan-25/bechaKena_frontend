@@ -117,7 +117,7 @@ const businessOwner: RoleDashboardConfig = {
     },
     { key: "creditors", icon: "creditors", href: section("creditors"), section: "creditors" },
     { key: "employees", icon: "employees", href: section("employees"), section: "employees" },
-    { key: "settings", icon: "settings", href: routes.settings },
+    { key: "settings", icon: "settings", href: section("settings"), section: "settings" },
   ],
   cards: [
     {
@@ -158,7 +158,7 @@ const customer: RoleDashboardConfig = {
     { key: "dashboard", icon: "dashboard", href: routes.dashboard },
     { key: "orders", icon: "orders", href: section("orders"), section: "orders" },
     { key: "myAccount", icon: "account", href: section("myAccount"), section: "myAccount" },
-    { key: "settings", icon: "settings", href: routes.settings },
+    { key: "settings", icon: "settings", href: section("settings"), section: "settings" },
   ],
   cards: [
     {
@@ -220,6 +220,7 @@ const admin: RoleDashboardConfig = {
       href: section("adminSettings"),
       section: "adminSettings",
     },
+    { key: "settings", icon: "settings", href: section("settings"), section: "settings" },
   ],
   cards: [
     {
@@ -266,7 +267,7 @@ const employee: RoleDashboardConfig = {
     { key: "ledger", icon: "ledger", href: section("ledger"), section: "ledger" },
     { key: "expenses", icon: "expenses", href: section("expenses"), section: "expenses" },
     { key: "mySalary", icon: "account", href: section("mySalary"), section: "mySalary" },
-    { key: "settings", icon: "settings", href: routes.settings },
+    { key: "settings", icon: "settings", href: section("settings"), section: "settings" },
   ],
   cards: [
     {

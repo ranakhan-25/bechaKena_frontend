@@ -442,7 +442,7 @@ const bnContent: LandingContent = {
       {
         icon: "cart",
         title: "অনলাইনে বিক্রি",
-        description: "পণ্য সাইজ-রঙের ভ্যারিয়েন্টসহ তুলুন, খুচরা ও পাইকারি দুই দামেই বিক্রি করুন।",
+        description: "পণ্য সাইজ-রঙের ভ্যারিয়েন্টসহ তুলুন, মূল্য দেখিয়ে বিক্রি করুন।",
       },
       {
         icon: "box",
@@ -493,7 +493,7 @@ const bnContent: LandingContent = {
       {
         title: "৩. স্টক থাকে নিয়ন্ত্রণে",
         description:
-          "কোন পণ্য কত আছে সবসময় জানা থাকে, শেষ হয়ে যাওয়া পণ্যের তালিকা তৈরি থাকে মহাজনের জন্য। খুচরা আর পাইকারি — দুই দামেই বিক্রি করা যায়।",
+          "কোন পণ্য কত আছে সবসময় জানা থাকে, শেষ হয়ে যাওয়া পণ্যের তালিকা তৈরি থাকে মহাজনের জন্য। মূল্য আগেই জানা থাকে, বিক্রি সহজ হয়।",
       },
       {
         title: "৪. বাকির হিসাব হয় স্বচ্ছ",
@@ -527,7 +527,7 @@ const bnContent: LandingContent = {
       {
         title: "পণ্য খুঁজুন, দাম দেখে কিনুন",
         description:
-          "পণ্যের নাম আর এলাকা লিখে খুঁজুন কোন ব্যবসায় পাওয়া যাচ্ছে। খুচরা ও পাইকারি দাম আগেই দেখে নিতে পারবেন, লুকানো কিছু নেই।",
+          "পণ্যের নাম আর এলাকা লিখে খুঁজুন কোন ব্যবসায় পাওয়া যাচ্ছে। মূল্য আগেই দেখে নিতে পারবেন, লুকানো কিছু নেই।",
       },
       {
         title: "ঘরে বসে অর্ডার করুন",
@@ -929,7 +929,7 @@ const enContent: LandingContent = {
       {
         icon: "cart",
         title: "Sell online",
-        description: "List products with size and colour variants, at retail and wholesale prices.",
+        description: "List products with size and colour variants, with the price shown upfront.",
       },
       {
         icon: "box",
@@ -980,7 +980,7 @@ const enContent: LandingContent = {
       {
         title: "3. Stock stays under control",
         description:
-          "You always know what you have, with a ready stock-out list for your supplier. Sell at both retail and wholesale prices.",
+          "You always know what you have, with a ready stock-out list for your supplier. The price is known upfront, selling is easy.",
       },
       {
         title: "4. Credit becomes transparent",
@@ -1014,7 +1014,7 @@ const enContent: LandingContent = {
       {
         title: "Search products, see prices first",
         description:
-          "Search by product name and location to see which business has it. Retail and wholesale prices are visible upfront, nothing hidden.",
+          "Search by product name and location to see which business has it. The price is visible upfront, nothing hidden.",
       },
       {
         title: "Order from home",

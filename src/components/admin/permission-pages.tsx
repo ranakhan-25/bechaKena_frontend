@@ -276,6 +276,7 @@ function UserPermissionsForm({ target, created }: { target: AdminUser; created?:
         </FormField>
       </div>
       <PermissionMenuTicks
+        targetRole={role}
         permissions={permissions}
         menus={menus}
         onPermissionsChange={(next) => {
@@ -402,6 +403,7 @@ function RolePermissionsForm({ role }: { role: AdminRole }) {
       />
       <p className="text-xs leading-relaxed text-stone-600 sm:text-sm">{a.rolePermissionsHint}</p>
       <PermissionMenuTicks
+        targetRole={role.key}
         permissions={permissions}
         menus={menus}
         onPermissionsChange={setPermissions}

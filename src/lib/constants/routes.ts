@@ -21,6 +21,9 @@ export const routes = {
   /** Per-role permission assignment page (same rule, per role). */
   rolePermissions: (key: string) => `/dashboard/roles/${key}/permissions`,
   notifications: "/notifications",
+  messages: "/messages",
+  messageThread: (id: string) => `/messages/${id}`,
+  followedBusinesses: "/followed-businesses",
   /** Product search results: /search?q=<product>&location=<typed area/market> */
   search: "/search",
   searchQuery: (query: string, location = "") => {
@@ -46,8 +49,24 @@ export const routes = {
   about: "/about",
   packages: "/packages",
   contact: "/contact",
-  /** Account settings for ক্রেতা/ব্যবসায়ী/কর্মচারী. */
+  /**
+   * Settings is strictly ADMIN-only (user rule, 2026-12-16): the
+   * plain /settings path exists only to block non-admins with a
+   * centre modal and send them back to their dashboard. No
+   * non-admin sidebar/dropdown ever links here.
+   */
   settings: "/settings",
+  personalSettings: "/dashboard/settings",
+  /** Public details pages (user rule, 2026-12-16): details open
+   *  on their own wide route, never in a modal. */
+  productDetails: (id: string) => `/products/${id}`,
+  businessDetails: (id: string) => `/businesses/${id}`,
+  marketDetails: (id: string) => `/markets/${id}`,
+  shopDetails: (kind: "products" | "businesses" | "markets", id: string) =>
+    `/${kind}/${id}`,
+  /** Dashboard details page, e.g. dashboardDetails("orders", id). */
+  dashboardDetails: (section: string, id: string) =>
+    `/dashboard/${section}/${id}`,
   /** Admin settings (site CMS dropdown) — its OWN route so it never
    *  reads as plain "settings" (user rule, 2026-12-14). */
   adminSettings: "/dashboard/adminSettings",

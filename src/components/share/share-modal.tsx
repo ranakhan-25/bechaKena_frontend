@@ -128,7 +128,7 @@ export function ShareModal({
   // Real share count for products (2026-12-16): any share
   // channel or copy from this modal counts once per action.
   const recordShare = () => {
-    const match = target.path.match(/^\/products\?id=([^&]+)/);
+    const match = target.path.match(/^\/products\/([^/?#]+)/) ?? target.path.match(/^\/products\?id=([^&]+)/);
     if (match) publicService.recordProductShare(match[1]).catch(() => undefined);
   };
 

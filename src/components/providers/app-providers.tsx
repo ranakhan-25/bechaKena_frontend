@@ -7,6 +7,8 @@ import { LanguageProvider } from "@/lib/i18n/language-context";
 import { ToastProvider } from "@/lib/toast/toast-context";
 
 import { QueryProvider } from "./query-provider";
+import { PreferencesApplier } from "@/components/settings/personal-settings";
+import { ScrollManager } from "./scroll-manager";
 
 /**
  * Single place for every global provider (query cache, auth session,
@@ -17,7 +19,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <QueryProvider>
       <LanguageProvider>
         <ToastProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider><PreferencesApplier /><ScrollManager />{children}</AuthProvider>
         </ToastProvider>
       </LanguageProvider>
     </QueryProvider>

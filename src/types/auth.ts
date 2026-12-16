@@ -131,6 +131,9 @@ export interface BusinessInfoInput {
   phone: string;
   /** ব্যবসার লোকেশন (user wording: লোকেশন, not ঠিকানা) */
   location: string;
+  /** যোগাযোগের ইমেইল shown to buyers on product/business details. */
+  email?: string;
+  latitude?: string; longitude?: string;
 }
 
 /** Business info as stored/returned on the session user. */

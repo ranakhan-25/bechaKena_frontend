@@ -32,6 +32,7 @@ export function PermissionMenuTicks({
   onResetToRoleDefault,
   roleDefaultPermissions,
   roleDefaultMenus,
+  targetRole,
 }: {
   permissions: string[];
   menus: string[];
@@ -49,15 +50,22 @@ export function PermissionMenuTicks({
   /** Role defaults, for default/override badges (user page). */
   roleDefaultPermissions?: string[];
   roleDefaultMenus?: string[];
+  /** Settings is strictly admin-only (2026-12-16): settings
+   *  permission/menu ticks are not offered for non-admin targets;
+   *  the server blocks them too. */
+  targetRole?: string;
 }) {
+  const settingsAllowed = targetRole === "ADMIN";
   const allPermissions = useMemo(
     () => [
-      ...permissionCatalog,
+      ...permissionCatalog.filter(
+        (permission) => settingsAllowed || !permission.key.startsWith("settings."),
+      ),
       ...extraPermissions.filter(
         (extra) => !permissionCatalog.some((item) => item.key === extra.key),
       ),
     ],
-    [extraPermissions],
+    [extraPermissions, settingsAllowed],
   );
   const { language, t, formatNumber } = useLanguage();
   const a = t.adminManage;
@@ -70,7 +78,9 @@ export function PermissionMenuTicks({
     retry: false,
     staleTime: 30_000,
   });
-  const apiMenus = (menusQuery.data?.items ?? []).filter((menu) => !allMenuKeys.includes(menu.key));
+  const apiMenus = (menusQuery.data?.items ?? []).filter(
+    (menu) => !allMenuKeys.includes(menu.key) &&
+      (settingsAllowed || (menu.key !== "settings" && menu.key !== "adminSettings")));
 
   const toggle = (list: string[], key: string, apply: (next: string[]) => void) =>
     apply(list.includes(key) ? list.filter((item) => item !== key) : [...list, key]);
@@ -186,7 +196,9 @@ export function PermissionMenuTicks({
         <legend className="px-1 text-sm font-semibold text-stone-800">{a.menusTitle}</legend>
         <p className="text-xs leading-relaxed text-stone-500 sm:text-sm">{a.menusHint}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {allMenuKeys.map((key) => (
+          {allMenuKeys
+            .filter((key) => settingsAllowed || (key !== "settings" && key !== "adminSettings"))
+            .map((key) => (
             <label key={key} className={cn(tickClass)}>
               <input
                 type="checkbox"

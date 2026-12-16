@@ -16,15 +16,22 @@ import { cn } from "@/lib/utils/cn";
  * prev/next, fullscreen; reduced-motion respected.
  */
 export function GalleryViewer({
-  images, name, index, onIndexChange,
+  images, name, index, onIndexChange, large = false, videoUrl,
 }: {
   images: string[];
   name: string;
   index: number;
   onIndexChange: (index: number) => void;
+  /** Wide details-page gallery: taller, full product visible. */
+  large?: boolean;
+  /** Real video (user rule, 2026-12-16): thumbnail beside the
+   *  photos with a play icon; click plays inline in the main
+   *  viewer. No video = nothing shown, never a fake video. */
+  videoUrl?: string | null;
 }) {
   const { language } = useLanguage();
   const [zoom, setZoom] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
   const [auto, setAuto] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
   const dragX = useRef<number | null>(null);
@@ -42,7 +49,7 @@ export function GalleryViewer({
     return () => clearInterval(timer);
   }, [auto, count, step]);
 
-  if (!count) return null;
+  if (!count && !videoUrl) return null;
   const rotateLabel = language === "bn" ? "ঘুরিয়ে দেখুন — টানুন" : "Drag to rotate";
 
   const onPointerMove = (event: React.PointerEvent) => {
@@ -52,7 +59,17 @@ export function GalleryViewer({
       const y = ((event.clientY - rect.top) / rect.height) * 100;
       setOrigin(`${x}% ${y}%`);
     }
-    if (dragX.current == null || zoom || count < 2) return;
+    if (zoom || count < 2) return;
+    if (dragX.current == null) {
+      // Hover-move rotates on desktop so every side is visible
+      // without dragging (touch still drags).
+      if (event.pointerType === "mouse" && rect) {
+        const target = Math.min(count - 1, Math.max(0,
+          Math.floor(((event.clientX - rect.left) / rect.width) * count)));
+        if (target !== index) onIndexChange(target);
+      }
+      return;
+    }
     const dx = event.clientX - dragX.current;
     if (Math.abs(dx) > 24) {
       step(dx < 0 ? 1 : -1);
@@ -66,7 +83,7 @@ export function GalleryViewer({
         ref={boxRef}
         role="img"
         aria-label={`${name} — ${rotateLabel}`}
-        className="relative cursor-grab touch-pan-y select-none overflow-hidden rounded-lg bg-stone-100 active:cursor-grabbing"
+        className="relative cursor-grab touch-pan-y select-none overflow-hidden rounded-lg bg-gradient-to-br from-emerald-50 via-white to-amber-50 active:cursor-grabbing"
         onPointerDown={(e) => { dragX.current = e.clientX; }}
         onPointerUp={() => { dragX.current = null; }}
         onPointerLeave={() => { dragX.current = null; }}
@@ -74,16 +91,35 @@ export function GalleryViewer({
         onWheel={(e) => { if (!zoom) step(e.deltaY > 0 ? 1 : -1); }}
         onDoubleClick={() => setZoom((z) => !z)}
       >
+        {showVideo && videoUrl ? (
+          <video
+            key={videoUrl}
+            src={videoUrl}
+            poster={images[0]}
+            controls
+            autoPlay
+            playsInline
+            preload="metadata"
+            aria-label={`${name} — ${language === "bn" ? "ভিডিও" : "Video"}`}
+            className="aspect-video w-full rounded-lg bg-black object-contain"
+            onPointerDown={(e) => e.stopPropagation()}
+          />
+        ) : count ? (
         <Image
           src={images[index]} alt={name} width={800} height={600} unoptimized draggable={false}
-          className="h-56 w-full object-cover transition-transform duration-200 motion-reduce:transition-none sm:h-72"
+          className={cn("w-full transition-transform duration-200 motion-reduce:transition-none",
+            large
+              ? "h-64 object-contain sm:h-96 lg:h-[30rem]"
+              : "h-56 object-cover sm:h-72")}
           style={zoom ? { transform: "scale(1.9)", transformOrigin: origin } : undefined}
         />
-        {count > 1 ? (
+        ) : null}
+        {count > 1 && !showVideo ? (
           <span className="absolute bottom-2 left-2 rounded-lg bg-black/55 px-2 py-0.5 text-[11px] font-semibold text-white">
             {rotateLabel} · {index + 1}/{count}
           </span>
         ) : null}
+        {!showVideo ? (
         <div className="absolute right-2 top-2 flex gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
           {count > 1 ? (
             <button type="button" onClick={() => setAuto((a) => !a)}
@@ -104,7 +140,8 @@ export function GalleryViewer({
             ⛶
           </button>
         </div>
-        {count > 1 ? (
+        ) : null}
+        {count > 1 && !showVideo ? (
           <>
             <button type="button" aria-label="Previous" onClick={() => step(-1)}
               onPointerDown={(e) => e.stopPropagation()}
@@ -115,19 +152,39 @@ export function GalleryViewer({
           </>
         ) : null}
       </div>
-      {count > 1 ? (
+      {count > 1 || videoUrl ? (
         <ul className="mt-2 flex gap-2 overflow-x-auto pb-1">
           {images.map((src, i) => (
             <li key={`${src}-${i}`}>
-              <button type="button" onClick={() => onIndexChange(i)}
+              <button type="button" onClick={() => { setShowVideo(false); onIndexChange(i); }}
                 aria-label={`${name} ${i + 1}`} aria-current={i === index}
                 className={cn("block overflow-hidden rounded-lg ring-2",
-                  i === index ? "ring-emerald-600" : "ring-transparent hover:ring-emerald-300")}>
+                  i === index && !showVideo ? "ring-emerald-600" : "ring-transparent hover:ring-emerald-300")}>
                 <Image src={src} alt="" width={64} height={64} unoptimized
                   loading="lazy" className="h-12 w-12 object-cover sm:h-14 sm:w-14" />
               </button>
             </li>
           ))}
+          {videoUrl ? (
+            <li>
+              <button type="button" onClick={() => setShowVideo(true)}
+                aria-label={`${name} — ${language === "bn" ? "ভিডিও চালান" : "Play video"}`}
+                aria-current={showVideo}
+                className={cn("relative block overflow-hidden rounded-lg ring-2",
+                  showVideo ? "ring-emerald-600" : "ring-transparent hover:ring-emerald-300")}>
+                {images[0] ? (
+                  <Image src={images[0]} alt="" width={64} height={64} unoptimized
+                    loading="lazy" className="h-12 w-12 object-cover brightness-75 sm:h-14 sm:w-14" />
+                ) : (
+                  <span className="block h-12 w-12 bg-stone-800 sm:h-14 sm:w-14" />
+                )}
+                <span className="absolute inset-0 flex items-center justify-center text-lg font-extrabold text-white drop-shadow">▶</span>
+                <span className="absolute bottom-0 left-0 right-0 bg-black/55 py-px text-center text-[9px] font-bold text-white">
+                  {language === "bn" ? "ভিডিও" : "Video"}
+                </span>
+              </button>
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </div>

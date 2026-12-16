@@ -120,11 +120,16 @@ export function ProfileMenu({
   const items = [
     { label: t.common.profile, href: routes.profile, icon: "user" },
     { label: t.common.dashboard, href: homeRouteForRole(user.role), icon: "grid" },
-    {
-      label: user.role === "ADMIN" ? t.dashboards.menu.adminSettings : t.common.settings,
-      href: settingsRouteForRole(user.role),
-      icon: "gear",
-    },
+    // Personal সেটিংস for every user (own font/colour only);
+    // Admin Settings CMS separate, admin only (2026-12-16).
+    { label: t.dashboards.menu.settings, href: settingsRouteForRole(user.role), icon: "gear" as const },
+    ...(user.role === "ADMIN"
+      ? [{
+          label: t.dashboards.menu.adminSettings,
+          href: routes.adminSettings,
+          icon: "gear" as const,
+        }]
+      : []),
   ] as const;
 
   return (

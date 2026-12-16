@@ -63,8 +63,9 @@ export function homeRouteForRole(role: Role): string {
  * account /settings page. One shared helper so sidebar, profile
  * menu and header links never drift apart.
  */
-export function settingsRouteForRole(role: Role): string {
-  return role === "ADMIN" ? routes.adminSettings : routes.settings;
+/** Settings is strictly admin-only (user rule, 2026-12-16). */
+export function settingsRouteForRole(_role?: Role): string {
+  return routes.personalSettings;
 }
 
 export function loginRouteForRole(role: Role | undefined): string {

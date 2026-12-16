@@ -68,7 +68,6 @@ export function AdminComplaints() {
   const { ask, showSuccess, showError, modals } = useAdminConfirm();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [details, setDetails] = useState<Complaint | null>(null);
   const [assigning, setAssigning] = useState<Complaint | null>(null);
   const [messaging, setMessaging] = useState<{
     complaint: Complaint;
@@ -118,10 +117,10 @@ export function AdminComplaints() {
 
   const rowActions = (item: Complaint) => (
     <ActionMenu label={`${t.adminList.actionMenu}: ${item.name}`}>
-      <button type="button" role="menuitem" className={adminMenuItemClass}
-        onClick={() => setDetails(item)}>
+      <Link role="menuitem" href={routes.dashboardDetails("disputes", item.id)}
+        className={adminMenuItemClass}>
         {c.details}
-      </button>
+      </Link>
       <button type="button" role="menuitem" className={adminMenuItemClass}
         onClick={() => setAssigning(item)}>
         {c.assignRelated}
@@ -257,17 +256,6 @@ export function AdminComplaints() {
 
       <AdminPagination pagination={pagination} />
 
-      {details ? (
-        <ComplaintDetails
-          complaint={details}
-          onClose={() => setDetails(null)}
-          onAssign={() => { setAssigning(details); setDetails(null); }}
-          onMessage={(recipient) => {
-            setMessaging({ complaint: details, recipient });
-            setDetails(null);
-          }}
-        />
-      ) : null}
       {assigning ? (
         <AssignRelatedModal
           complaint={assigning}
@@ -288,112 +276,6 @@ export function AdminComplaints() {
       ) : null}
       {modals}
     </div>
-  );
-}
-
-function ComplaintDetails({
-  complaint,
-  onClose,
-  onAssign,
-  onMessage,
-}: {
-  complaint: Complaint;
-  onClose: () => void;
-  onAssign: () => void;
-  onMessage: (recipient: ComplaintUser) => void;
-}) {
-  const { t, language } = useLanguage();
-  const c = t.complaints;
-  const roleLabel = useRoleLabel();
-  const person = (label: string, user: ComplaintUser | null, fallback: string) => (
-    <div className="rounded-lg border border-emerald-900/10 bg-emerald-50/50 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">{label}</p>
-      {user ? (
-        <>
-          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm font-semibold text-stone-900">
-            {user.name} <AdminBadge>{roleLabel(user.role)}</AdminBadge>
-          </p>
-          <p className="mt-0.5 break-all text-xs text-stone-600">
-            {[user.email, user.phone].filter(Boolean).join(" · ")}
-          </p>
-          <p className="mt-2 flex flex-wrap gap-2">
-            <Link
-              href={routes.dashboardSection("users")}
-              className="text-xs font-semibold text-emerald-800 underline"
-            >
-              {c.viewUser}
-            </Link>
-            <button
-              type="button"
-              onClick={() => onMessage(user)}
-              className="text-xs font-semibold text-emerald-800 underline"
-            >
-              {c.messageUser}
-            </button>
-          </p>
-        </>
-      ) : (
-        <p className="mt-1 text-sm text-stone-600">{fallback}</p>
-      )}
-    </div>
-  );
-  return (
-    <CentreModal
-      open
-      kind="info"
-      title={`${c.topics[complaint.topic] ?? complaint.topic}`}
-      message={formatAdminTime(complaint.createdAt, language)}
-      onClose={onClose}
-      actions={[
-        { label: c.assignRelated, onClick: onAssign },
-        { label: t.createForms.modalOk, primary: true, onClick: onClose },
-      ]}
-    >
-      <div className="space-y-3 text-left">
-        <div className="grid gap-2 sm:grid-cols-2">
-          {person(
-            c.complainant,
-            complaint.complainant,
-            `${complaint.name}${complaint.email ? ` · ${complaint.email}` : ""}${complaint.phone ? ` · ${complaint.phone}` : ""}`,
-          )}
-          {person(
-            `${c.relatedUser}${complaint.relatedUser ? ` (${complaint.relation === "for" ? c.relationFor : c.relationAgainst})` : ""}`,
-            complaint.relatedUser,
-            c.noRelated,
-          )}
-        </div>
-        {complaint.orderNumber ? (
-          <p className="text-sm text-stone-700">
-            {c.orderNumber}: <span className="font-semibold">{complaint.orderNumber}</span>
-          </p>
-        ) : null}
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">{c.message}</p>
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-800">
-            {complaint.message}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">{c.logs}</p>
-          {complaint.messageLogs.length === 0 ? (
-            <p className="mt-1 text-sm text-stone-500">{c.noLogs}</p>
-          ) : (
-            <ul className="mt-1 space-y-1.5">
-              {complaint.messageLogs.map((log) => (
-                <li key={log.id} className="rounded-lg bg-stone-50 p-2 text-xs text-stone-700">
-                  <span className="font-semibold">
-                    {log.channel === "in_site" ? c.channelInSite : log.channel === "email" ? c.channelEmail : c.channelSms}
-                  </span>{" "}
-                  · {log.status === "sent" ? c.resultSent : log.status === "not_configured" ? c.resultNotConfigured : c.resultFailed}
-                  {" · "}{formatAdminTime(log.createdAt, language)}
-                  <span className="mt-0.5 block whitespace-pre-wrap break-words">{log.body}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-    </CentreModal>
   );
 }
 

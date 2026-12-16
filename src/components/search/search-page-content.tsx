@@ -62,10 +62,11 @@ export function SearchPageContent() {
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2">
               {items.map((item) => (
-                <li
-                  key={item.id}
-                  className="rounded-lg border border-emerald-900/10 bg-white px-5 py-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                >
+                <li key={item.id}>
+                  <Link
+                    href={routes.productDetails(item.id)}
+                    className="block rounded-lg border border-emerald-900/10 bg-white px-5 py-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50/60 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  >
                   <p className="font-semibold text-stone-900">{item.name}</p>
                   {item.businessName ? (
                     <p className="mt-0.5 text-sm text-stone-600">{item.businessName}</p>
@@ -74,6 +75,7 @@ export function SearchPageContent() {
                     <p className="mt-0.5 text-sm text-stone-600">{item.categoryName}</p>
                   ) : null}
                   <p className="mt-2 font-bold text-emerald-800">৳{formatNumber(item.price)}</p>
+                  </Link>
                 </li>
               ))}
             </ul>
