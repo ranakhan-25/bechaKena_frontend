@@ -17,6 +17,7 @@ import {
   adminService, bakiService, complaintsService, creditorService,
   employeeService, expenseService, orderService, productEditService, publicService, saleService,
 } from "@/lib/api/project-api";
+import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/auth-context";
 import { dashboardConfigByRole } from "@/lib/config/dashboard-menus";
 import { routes } from "@/lib/constants/routes";
@@ -56,16 +57,26 @@ function Shell({ section, title, children }: {
   );
 }
 
-function State({ section, loading }: { section: string; loading: boolean }) {
+function State({ section, loading, error, onRetry }: {
+  section: string; loading: boolean; error?: unknown; onRetry?: () => void;
+}) {
   const { t } = useLanguage();
   const c = t.compareBuy;
+  const isError = Boolean(error) && !(error instanceof ApiError && error.status === 404);
   return (
     <Shell section={section} title={c.details}>
       <div className="rounded-lg border-2 border-dashed border-emerald-200 bg-white/70 px-5 py-14 text-center">
         <p className="text-base font-bold text-stone-800">
-          {loading ? c.loadingDetails : c.itemNotFound}
+          {loading ? c.loadingDetails : isError ? c.detailsError : c.itemNotFound}
         </p>
-        {!loading ? <p className="mt-2 text-sm text-stone-600">{c.itemNotFoundBody}</p> : null}
+        {!loading ? (
+          <p className="mt-2 text-sm text-stone-600">
+            {isError ? c.detailsErrorBody : c.itemNotFoundBody}
+          </p>
+        ) : null}
+        {isError && onRetry ? (
+          <button type="button" onClick={onRetry} className={`${btnClass} mt-4`}>{c.retry}</button>
+        ) : null}
       </div>
     </Shell>
   );
@@ -249,7 +260,7 @@ function ProductDetails({ id }: { id: string }) {
     retry: false,
   });
   const d = query.data as Record<string, unknown> | undefined;
-  if (query.isLoading || !d) return <State section="products" loading={query.isLoading} />;
+  if (query.isLoading || !d) return <State section="products" loading={query.isLoading} error={query.error} onRetry={() => void query.refetch()} />;
   const images = (d.images as string[]) ?? (d.image ? [d.image as string] : []);
   const analytics = d.analytics as
     { viewCount: number; shareCount: number; wishlistCount: number } | undefined;

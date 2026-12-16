@@ -11,6 +11,7 @@ import { GalleryViewer } from "@/components/shop/gallery-viewer";
 import { PriceWithHistory, type ShopItem } from "@/components/shop/item-details";
 import { ShopCard } from "@/components/shop/shop-card";
 import { CentreModal } from "@/components/ui/centre-modal";
+import { ApiError } from "@/lib/api/client";
 import { orderService, publicService } from "@/lib/api/project-api";
 import { useAuth } from "@/lib/auth/auth-context";
 import { authHref } from "@/lib/auth/return-path";
@@ -48,21 +49,35 @@ function BackBar({ href, label, trail }: { href: string; label: string; trail?: 
   );
 }
 
-function DetailsState({ loading, backHref, backLabel }: {
-  loading: boolean; backHref: string; backLabel: string;
+/** Loading / true not-found (404) / server error are three
+ *  different states (bug fix, 2026-12-16): an API failure must
+ *  never masquerade as "খুঁজে পাওয়া যায়নি". */
+function DetailsState({ loading, error, onRetry, backHref, backLabel }: {
+  loading: boolean; error?: unknown; onRetry?: () => void;
+  backHref: string; backLabel: string;
 }) {
   const { t } = useLanguage();
   const c = t.compareBuy;
+  const isNotFound = error instanceof ApiError && error.status === 404;
+  const isError = Boolean(error) && !isNotFound;
   return (
     <main className="bg-stone-50">
       <div className={cn(landingContainerClass, "py-5 sm:py-8")}>
         <BackBar href={backHref} label={backLabel} />
         <div className="mt-6 rounded-lg border-2 border-dashed border-emerald-200 bg-white/70 px-5 py-14 text-center">
           <p className="text-base font-bold text-stone-800 sm:text-lg">
-            {loading ? c.loadingDetails : c.itemNotFound}
+            {loading ? c.loadingDetails : isError ? c.detailsError : c.itemNotFound}
           </p>
           {!loading ? (
-            <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">{c.itemNotFoundBody}</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">
+              {isError ? c.detailsErrorBody : c.itemNotFoundBody}
+            </p>
+          ) : null}
+          {isError && onRetry ? (
+            <button type="button" onClick={onRetry}
+              className="mt-4 rounded-lg bg-gradient-to-r from-emerald-700 to-teal-600 px-5 py-2.5 text-sm font-extrabold text-white shadow transition active:scale-95">
+              {c.retry}
+            </button>
           ) : null}
         </div>
       </div>
@@ -214,7 +229,7 @@ export function ProductDetailsPage({ id }: { id: string }) {
   const sizes = [...new Set(variants.map((v) => v.size).filter(Boolean))] as string[];
 
   if (query.isLoading || !details)
-    return <DetailsState loading={query.isLoading} backHref={routes.products} backLabel={t.shopPages.products.title} />;
+    return <DetailsState loading={query.isLoading} error={query.error} onRetry={() => void query.refetch()} backHref={routes.products} backLabel={t.shopPages.products.title} />;
 
   const price = details.offerActive && details.offerPrice ? details.offerPrice : details.retailPrice;
   const stock = details.stockQuantity;
@@ -622,7 +637,7 @@ export function BusinessDetailsPage({ id }: { id: string }) {
   });
   const details = query.data;
   if (query.isLoading || !details)
-    return <DetailsState loading={query.isLoading} backHref={routes.businesses} backLabel={t.shopPages.businesses.title} />;
+    return <DetailsState loading={query.isLoading} error={query.error} onRetry={() => void query.refetch()} backHref={routes.businesses} backLabel={t.shopPages.businesses.title} />;
 
   const needle = search.trim().toLowerCase();
   const products = details.products.filter(
@@ -740,7 +755,7 @@ export function MarketDetailsPage({ id }: { id: string }) {
   });
   const details = query.data;
   if (query.isLoading || !details)
-    return <DetailsState loading={query.isLoading} backHref={routes.markets} backLabel={t.shopPages.markets.title} />;
+    return <DetailsState loading={query.isLoading} error={query.error} onRetry={() => void query.refetch()} backHref={routes.markets} backLabel={t.shopPages.markets.title} />;
 
   return (
     <CompareProvider>
