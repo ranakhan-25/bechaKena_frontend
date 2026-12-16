@@ -23,13 +23,19 @@ export function MessageIcon({ className }: { className?: string }) {
   });
   useEffect(() => {
     if (!user) return;
-    const socket = chatSocket();
+    const socket = chatSocket(user.id);
     const onNew = () => {
       queryClient.invalidateQueries({ queryKey: ["messages-unread"] });
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
     };
     socket.on("message:new", onNew);
-    return () => { socket.off("message:new", onNew); };
+    socket.on("message:read", onNew);
+    socket.on("message:deleted", onNew);
+    return () => {
+      socket.off("message:new", onNew);
+      socket.off("message:read", onNew);
+      socket.off("message:deleted", onNew);
+    };
   }, [user, queryClient]);
   if (!user) return null;
   const unread = data?.unread ?? 0;
