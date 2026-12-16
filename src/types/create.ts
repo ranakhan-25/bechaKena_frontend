@@ -75,6 +75,8 @@ export interface ProductVariantInput {
   size?: string;
   colour?: string;
   stockQuantity?: number;
+  /** 0-based index into the product images for this colour. */
+  imageIndex?: number;
 }
 
 export interface ProductCreateInput {
@@ -88,7 +90,7 @@ export interface ProductCreateInput {
   wholesalePrice: number;
   stockQuantity: number;
   variants: ProductVariantInput[];
-  /** 1–5 product photos; sent as repeated multipart `images` parts. */
+  /** 1–10 product photos; sent as repeated multipart `images` parts. */
   images: File[];
 }
 
@@ -99,8 +101,8 @@ export interface ProductCreateResult {
 
 export interface BusinessCreateInput {
   business: BusinessInfoInput;
-  /** Business photo — REQUIRED; multipart `businessImage`. */
-  businessImage: File;
+  /** Business photos 1–10, first = cover; multipart `businessImages`. */
+  businessImages: File[];
   /** Optional business video; multipart `businessVideo`. */
   businessVideo?: File;
 }
@@ -119,8 +121,8 @@ export interface MarketRequestInput {
   description: string;
   /** Contact phone, Bangladeshi mobile normalised to 01XXXXXXXXX. */
   contactPhone: string;
-  /** Market photo; multipart `image` file part. */
-  image: File;
+  /** Market photos 1–10, first = cover; multipart `images` parts. */
+  images: File[];
 }
 
 export interface MarketRequest {

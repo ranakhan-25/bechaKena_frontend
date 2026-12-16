@@ -635,7 +635,7 @@ export function AdminManagedList({ kind }: { kind: ManagedKind }) {
                     onClick={() =>
                       setShareTarget({
                         name: item.name,
-                        path: `/${kind}/${item.id}`,
+                        path: `/${kind}?id=${item.id}`,
                         text: item.location ?? undefined,
                         isPublic: item.status === "active" || item.status === "approved",
                       })

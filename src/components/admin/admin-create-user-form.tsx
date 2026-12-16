@@ -64,11 +64,11 @@ function createAdminUserSchema(language: Language) {
         phone: z.string().trim().optional(),
         location: z.string().trim().optional(),
       }),
-      businessImage: z
-        .custom<File>((value) => value instanceof File)
-        .refine(isAcceptedImageType, v.imageType)
-        .refine(isWithinImageSizeLimit, v.imageSize)
-        .optional(),
+      businessImages: z.array(
+        z.custom<File>((value) => value instanceof File)
+          .refine(isAcceptedImageType, v.imageType)
+          .refine(isWithinImageSizeLimit, v.imageSize),
+      ).max(10).default([]),
       businessVideo: z
         .custom<File>((value) => value instanceof File)
         .refine(isAcceptedVideoType, v.videoType)
@@ -114,10 +114,10 @@ function createAdminUserSchema(language: Language) {
             message: v.businessLocation,
           });
         }
-        if (!values.businessImage) {
+        if (!values.businessImages?.length) {
           ctx.addIssue({
             code: "custom",
-            path: ["businessImage"],
+            path: ["businessImages"],
             message: v.businessImageRequired,
           });
         }
@@ -152,7 +152,7 @@ export function AdminCreateUserForm({ onCreated }: { onCreated: () => void | Pro
       role: "",
       image: undefined,
       business: { name: "", category: "", ownerName: "", phone: "", location: "" },
-      businessImage: undefined,
+      businessImages: [],
       businessVideo: undefined,
       employee: { businessEmail: "", businessPhone: "" },
     },
@@ -160,7 +160,7 @@ export function AdminCreateUserForm({ onCreated }: { onCreated: () => void | Pro
   const errors = form.formState.errors;
   const selectedRole = useWatch({ control: form.control, name: "role" });
   const selectedImage = useWatch({ control: form.control, name: "image" });
-  const selectedBusinessImage = useWatch({ control: form.control, name: "businessImage" });
+  const selectedBusinessImages = useWatch({ control: form.control, name: "businessImages" });
   const selectedBusinessVideo = useWatch({ control: form.control, name: "businessVideo" });
   const selectedCategory = useWatch({ control: form.control, name: "business.category" });
 
@@ -188,7 +188,7 @@ export function AdminCreateUserForm({ onCreated }: { onCreated: () => void | Pro
                 phone: (values.business.phone ?? "").replace(/^\+?880/, "0").replace(/[\s-]/g, ""),
                 location: values.business.location ?? "",
               },
-              businessImage: values.businessImage,
+              businessImages: values.businessImages,
               businessVideo: values.businessVideo,
             }
           : {}),
@@ -326,7 +326,7 @@ export function AdminCreateUserForm({ onCreated }: { onCreated: () => void | Pro
           <BusinessInfoFields
             form={form as never}
             selectedCategory={selectedCategory}
-            selectedImage={selectedBusinessImage}
+            selectedImages={selectedBusinessImages}
             selectedVideo={selectedBusinessVideo}
           />
         ) : null}

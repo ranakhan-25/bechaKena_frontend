@@ -1,8 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import Image from "next/image";
 import Link from "next/link";
+import { useMemo, useState } from "react";
+
+import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
+import { CompareProvider } from "@/components/shop/compare";
+import { ItemDetailsModal, type ShopItem } from "@/components/shop/item-details";
+import { ShopCard } from "@/components/shop/shop-card";
 
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { publicService } from "@/lib/api/project-api";
@@ -29,13 +34,7 @@ const shopTabs: Array<{ kind: ShopListKind; href: string }> = [
   { kind: "markets", href: routes.markets },
 ];
 
-interface ShopCard {
-  id: string;
-  name: string;
-  imageUrl?: string;
-  meta: string[];
-  price?: number;
-}
+type ShopCard = ShopItem & { meta: string[] };
 
 export function ShopListPageContent({ kind }: { kind: ShopListKind }) {
   const { t, formatNumber } = useLanguage();
@@ -49,13 +48,15 @@ export function ShopListPageContent({ kind }: { kind: ShopListKind }) {
         return {
           total: result.total,
           cards: result.items.map((item) => ({
-            id: item.id,
-            name: item.name,
-            imageUrl: item.imageUrl,
+            kind, id: item.id, name: item.name,
+            images: item.images?.length ? item.images : item.imageUrl ? [item.imageUrl] : [],
             meta: [item.businessName, item.categoryName].filter((value): value is string =>
               Boolean(value),
             ),
-            price: item.price,
+            price: item.price, previousPrice: item.previousPrice,
+            wholesalePrice: item.wholesalePrice, category: item.categoryName,
+            businessName: item.businessName, location: item.location,
+            stockQuantity: item.stockQuantity, description: item.description,
           })),
         };
       }
@@ -64,12 +65,12 @@ export function ShopListPageContent({ kind }: { kind: ShopListKind }) {
         return {
           total: result.total,
           cards: result.items.map((item) => ({
-            id: item.id,
-            name: item.name,
-            imageUrl: item.imageUrl,
+            kind, id: item.id, name: item.name,
+            images: item.images?.length ? item.images : item.imageUrl ? [item.imageUrl] : [],
             meta: [item.marketName, item.area, item.categoryName].filter((value): value is string =>
               Boolean(value),
             ),
+            category: item.categoryName, location: item.location ?? item.area,
           })),
         };
       }
@@ -77,9 +78,10 @@ export function ShopListPageContent({ kind }: { kind: ShopListKind }) {
       return {
         total: result.total,
         cards: result.items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          imageUrl: item.imageUrl,
+          kind, id: item.id, name: item.name,
+          images: item.images?.length ? item.images : item.imageUrl ? [item.imageUrl] : [],
+          location: item.location ?? item.area, description: item.description,
+          businessCount: item.businessCount,
           meta: [
             item.area,
             item.businessCount != null
@@ -93,8 +95,19 @@ export function ShopListPageContent({ kind }: { kind: ShopListKind }) {
     staleTime: 30_000,
   });
   const cards = data?.cards ?? [];
+  const [picked, setDetails] = useState<ShopItem | null>(null);
+  const [dismissedId, setDismissedId] = useState<string | null>(null);
+  const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
+  // Share link /products?id=<id> opens that item's details.
+  const linked = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    const id = new URLSearchParams(window.location.search).get("id");
+    return id && id !== dismissedId ? cards.find((card) => card.id === id) ?? null : null;
+  }, [cards, dismissedId]);
+  const details = picked ?? linked;
 
   return (
+    <CompareProvider>
     <section className="bg-stone-50">
       <div className={cn(landingContainerClass, "py-5 sm:py-8")}>
         <h2 className="bk-title pb-1 text-2xl font-extrabold leading-[1.25] sm:text-4xl">
@@ -145,34 +158,8 @@ export function ShopListPageContent({ kind }: { kind: ShopListKind }) {
               </p>
               <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                 {cards.map((card) => (
-                  <li
-                    key={card.id}
-                    className="rounded-lg border border-emerald-900/10 bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-4"
-                  >
-                    {card.imageUrl ? (
-                      <Image
-                        src={card.imageUrl}
-                        alt=""
-                        width={400}
-                        height={256}
-                        unoptimized
-                        className="mb-3 h-24 w-full rounded-lg object-cover sm:h-32"
-                      />
-                    ) : null}
-                    <p className="truncate text-sm font-semibold text-stone-900 sm:text-base">
-                      {card.name}
-                    </p>
-                    {card.meta.length > 0 ? (
-                      <p className="mt-0.5 truncate text-xs text-stone-600 sm:text-sm">
-                        {card.meta.join(" · ")}
-                      </p>
-                    ) : null}
-                    {card.price != null ? (
-                      <p className="mt-2 text-sm font-bold text-emerald-800 sm:text-base">
-                        ৳{formatNumber(card.price)}
-                      </p>
-                    ) : null}
-                  </li>
+                  <ShopCard key={card.id} item={card} meta={card.meta}
+                    onDetails={setDetails} onShare={setShareTarget} />
                 ))}
               </ul>
             </>
@@ -180,5 +167,8 @@ export function ShopListPageContent({ kind }: { kind: ShopListKind }) {
         </div>
       </div>
     </section>
+    {details ? <ItemDetailsModal item={details} onClose={() => { setDetails(null); setDismissedId(details.id); }} /> : null}
+    <ShareModal key={shareTarget?.path ?? "none"} target={shareTarget} onClose={() => setShareTarget(null)} />
+    </CompareProvider>
   );
 }

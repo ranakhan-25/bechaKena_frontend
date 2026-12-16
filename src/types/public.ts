@@ -37,9 +37,38 @@ export interface ProductSearchItem {
   name: string;
   /** Selling price in taka (retail). */
   price: number;
+  wholesalePrice?: number;
+  previousPrice?: number | null;
+  stockQuantity?: number;
+  description?: string;
+  category?: string;
+  location?: string;
   imageUrl?: string;
+  images?: string[];
   businessName?: string;
   categoryName?: string;
+}
+
+export interface ProductDetails {
+  id: string; name: string; price: number;
+  retailPrice: number; wholesalePrice: number;
+  category: string; description: string; stockQuantity: number;
+  images: string[]; imageUrl: string | null;
+  previousPrice: number | null;
+  priceHistory: Array<{
+    oldRetailPrice: number | null; newRetailPrice: number;
+    oldWholesalePrice: number | null; newWholesalePrice: number;
+    changedAt: string;
+  }>;
+  business: {
+    id: string; name: string; location: string;
+    imageUrl: string | null; images: string[];
+    bkashNumber: string | null; nagadNumber: string | null;
+  } | null;
+  variants: Array<{
+    id: string; size: string | null; colour: string | null;
+    stockQuantity: number | null; imageUrl: string | null;
+  }>;
 }
 
 export type ProductSearchResult = PublicListResult<ProductSearchItem>;
@@ -48,6 +77,9 @@ export interface BusinessListItem {
   id: string;
   name: string;
   imageUrl?: string;
+  images?: string[];
+  location?: string;
+  category?: string;
   /** Market this business belongs to, when it is in one. */
   marketName?: string;
   area?: string;
@@ -60,6 +92,9 @@ export interface MarketListItem {
   id: string;
   name: string;
   imageUrl?: string;
+  images?: string[];
+  location?: string;
+  description?: string;
   area?: string;
   /** How many businesses are in this market, when known. */
   businessCount?: number;

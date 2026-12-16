@@ -29,7 +29,7 @@ import { MenuIcon } from "@/components/dashboard/menu-icon";
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
 import { ShareModal, type ShareTarget } from "@/components/share/share-modal";
 import { CentreModal } from "@/components/ui/centre-modal";
-import { ImageUpload } from "@/components/ui/image-upload";
+import { MultiImageUpload } from "@/components/ui/multi-image-upload";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { adminService } from "@/lib/api/project-api";
@@ -136,7 +136,7 @@ export function AdminMarkets() {
         onClick={() =>
           setShareTarget({
             name: item.name,
-            path: `/markets/${item.id}`,
+            path: `/markets?id=${item.id}`,
             text: item.location ?? undefined,
             isPublic: item.status === "approved" || item.status === "active",
           })
@@ -656,10 +656,10 @@ function AdminCreateMarketForm({
   const c = t.createForms;
   const form = useForm<MarketRequestFormInput, unknown, MarketRequestFormValues>({
     resolver: zodResolver(createMarketRequestSchema(language)),
-    defaultValues: { name: "", location: "", description: "", contactPhone: "", image: undefined },
+    defaultValues: { name: "", location: "", description: "", contactPhone: "", images: [] },
   });
   const errors = form.formState.errors;
-  const selectedImage = useWatch({ control: form.control, name: "image" });
+  const selectedImages = useWatch({ control: form.control, name: "images" });
 
   const submit = async (values: MarketRequestFormValues) => {
     try {
@@ -715,17 +715,18 @@ function AdminCreateMarketForm({
               {...form.register("contactPhone")}
             />
           </FormField>
-          <ImageUpload
-            id="admin-market-image"
+          <MultiImageUpload
+            id="admin-market-images"
             label={c.marketImage}
             hint={c.marketImageHint}
             chooseLabel={c.chooseMarketImage}
-            changeLabel={t.authForm.changePhoto}
+            addMoreLabel={c.addAnotherImage}
             removeLabel={t.authForm.removePhoto}
-            value={selectedImage ?? null}
-            error={errors.image?.message}
-            onChange={(file) =>
-              form.setValue("image", (file ?? undefined) as File, {
+            coverLabel={c.coverImage}
+            value={selectedImages ?? []}
+            error={errors.images?.message ?? errors.images?.[0]?.message}
+            onChange={(files) =>
+              form.setValue("images", files, {
                 shouldValidate: true,
                 shouldDirty: true,
               })

@@ -15,7 +15,7 @@ import {
 } from "@/components/create/business-gate";
 import { landingContainerClass } from "@/components/landing/landing-section";
 import { CentreModal, type CentreModalKind } from "@/components/ui/centre-modal";
-import { ImageUpload } from "@/components/ui/image-upload";
+import { MultiImageUpload } from "@/components/ui/multi-image-upload";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { createService, isBackendNotReady, serverErrorMessage } from "@/lib/api/project-api";
@@ -222,6 +222,7 @@ export function ProductCreateForm() {
               size: variant.size?.trim() || undefined,
               colour: variant.colour?.trim() || undefined,
               stockQuantity: variant.stockQuantity,
+              imageIndex: variant.imageIndex,
             }))
             .filter(
               (variant) => variant.size || variant.colour || variant.stockQuantity !== undefined,
@@ -349,7 +350,7 @@ export function ProductCreateForm() {
             </p>
             <div className="mt-3 space-y-3">
               {variants.fields.map((field, index) => (
-                <div key={field.id} className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                <div key={field.id} className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]">
                   <FormField
                     id={`variant-size-${index}`}
                     label={c.size}
@@ -389,6 +390,17 @@ export function ProductCreateForm() {
                       {...form.register(`variants.${index}.stockQuantity`)}
                     />
                   </FormField>
+                  <FormField id={`variant-image-${index}`} label={c.variantImage}>
+                    <Input
+                      id={`variant-image-${index}`}
+                      type="number" inputMode="numeric" min="1" max="10"
+                      placeholder="1"
+                      className="py-2"
+                      {...form.register(`variants.${index}.imageIndex`, {
+                        setValueAs: (v: string) => (v === "" ? undefined : Number(v) - 1),
+                      })}
+                    />
+                  </FormField>
                   <button
                     type="button"
                     onClick={() => variants.remove(index)}
@@ -408,42 +420,18 @@ export function ProductCreateForm() {
             </div>
           </fieldset>
 
-          <div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {(images.length ? images : [undefined]).map((image, index) => (
-                <ImageUpload
-                  key={index}
-                  id={`productImage-${index}`}
-                  label={index === 0 ? c.productImages : `${c.productImages} ${index + 1}`}
-                  hint={index === 0 ? c.productImagesHint : undefined}
-                  chooseLabel={c.chooseProductImage}
-                  changeLabel={t.authForm.changePhoto}
-                  removeLabel={t.authForm.removePhoto}
-                  value={image ?? null}
-                  error={
-                    index === 0
-                      ? (errors.images?.message ?? errors.images?.[0]?.message)
-                      : errors.images?.[index]?.message
-                  }
-                  onChange={(file) => {
-                    const next = [...images];
-                    if (file) next[index] = file;
-                    else next.splice(index, 1);
-                    setImages(next.filter(Boolean));
-                  }}
-                />
-              ))}
-            </div>
-            {images.length > 0 && images.length < 5 ? (
-              <button
-                type="button"
-                onClick={() => setImages([...images, undefined as unknown as File])}
-                className="mt-3 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
-              >
-                + {c.addAnotherImage}
-              </button>
-            ) : null}
-          </div>
+          <MultiImageUpload
+            id="productImages"
+            label={c.productImages}
+            hint={c.productImagesHint}
+            chooseLabel={c.chooseProductImage}
+            addMoreLabel={c.addAnotherImage}
+            removeLabel={t.authForm.removePhoto}
+            coverLabel={c.coverImage}
+            value={images}
+            error={errors.images?.message ?? errors.images?.[0]?.message}
+            onChange={setImages}
+          />
 
           <button type="submit" disabled={submitting} className={submitClass}>
             {submitting ? c.creatingProduct : c.createProduct}
@@ -471,12 +459,12 @@ export function BusinessCreateForm() {
         phone: "",
         location: "",
       },
-      businessImage: undefined,
+      businessImages: [],
       businessVideo: undefined,
     },
   });
   const selectedCategory = useWatch({ control: form.control, name: "business.category" });
-  const selectedImage = useWatch({ control: form.control, name: "businessImage" });
+  const selectedImages = useWatch({ control: form.control, name: "businessImages" });
   const selectedVideo = useWatch({ control: form.control, name: "businessVideo" });
 
   const submit = (values: BusinessCreateFormValues) =>
@@ -484,7 +472,7 @@ export function BusinessCreateForm() {
       () =>
         createService.createBusiness({
           business: values.business,
-          businessImage: values.businessImage,
+          businessImages: values.businessImages,
           businessVideo: values.businessVideo,
         }),
       { message: c.businessCreated, href: routes.businesses, actionLabel: c.backToBusinesses },
@@ -506,7 +494,7 @@ export function BusinessCreateForm() {
           <BusinessInfoFields
             form={form}
             selectedCategory={selectedCategory}
-            selectedImage={selectedImage}
+            selectedImages={selectedImages}
             selectedVideo={selectedVideo}
           />
           <button type="submit" disabled={submitting} className={submitClass}>
@@ -531,11 +519,11 @@ export function MarketRequestForm() {
       location: "",
       description: "",
       contactPhone: "",
-      image: undefined,
+      images: [],
     },
   });
   const errors = form.formState.errors;
-  const selectedImage = useWatch({ control: form.control, name: "image" });
+  const selectedImages = useWatch({ control: form.control, name: "images" });
 
   const submit = (values: MarketRequestFormValues) =>
     run(
@@ -545,7 +533,7 @@ export function MarketRequestForm() {
           location: values.location,
           description: values.description,
           contactPhone: values.contactPhone,
-          image: values.image,
+          images: values.images,
         }),
       { message: c.marketRequestSent, href: routes.markets, actionLabel: c.backToMarkets },
     );
@@ -599,17 +587,18 @@ export function MarketRequestForm() {
                 {...form.register("contactPhone")}
               />
             </FormField>
-            <ImageUpload
-              id="marketImage"
+            <MultiImageUpload
+              id="marketImages"
               label={c.marketImage}
               hint={c.marketImageHint}
               chooseLabel={c.chooseMarketImage}
-              changeLabel={t.authForm.changePhoto}
+              addMoreLabel={c.addAnotherImage}
               removeLabel={t.authForm.removePhoto}
-              value={selectedImage ?? null}
-              error={errors.image?.message}
-              onChange={(file) =>
-                form.setValue("image", (file ?? undefined) as File, {
+              coverLabel={c.coverImage}
+              value={selectedImages ?? []}
+              error={errors.images?.message ?? errors.images?.[0]?.message}
+              onChange={(files) =>
+                form.setValue("images", files, {
                   shouldValidate: true,
                   shouldDirty: true,
                 })

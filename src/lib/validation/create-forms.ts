@@ -19,12 +19,17 @@ function messages(language: Language) {
   };
 }
 
-function requiredImageSchema(language: Language, requiredMessage: string) {
-  const { validation } = messages(language);
+/** Multiple images (1–10, first = cover) — user rule, 2026-12-16. */
+function requiredImagesSchema(language: Language, requiredMessage: string) {
+  const { validation, create } = messages(language);
   return z
-    .custom<File>((value) => value instanceof File, requiredMessage)
-    .refine(isAcceptedImageType, validation.imageType)
-    .refine(isWithinImageSizeLimit, validation.imageSize);
+    .array(
+      z.custom<File>((value) => value instanceof File)
+        .refine(isAcceptedImageType, validation.imageType)
+        .refine(isWithinImageSizeLimit, validation.imageSize),
+    )
+    .min(1, requiredMessage)
+    .max(10, create.productImagesMax);
 }
 
 function optionalVideoSchema(language: Language) {
@@ -63,7 +68,7 @@ export function createBusinessCreateSchema(language: Language) {
   const { validation } = messages(language);
   return z.object({
     business: businessInfoSchema(language),
-    businessImage: requiredImageSchema(language, validation.businessImageRequired),
+    businessImages: requiredImagesSchema(language, validation.businessImageRequired),
     businessVideo: optionalVideoSchema(language),
   });
 }
@@ -95,6 +100,7 @@ export function createProductCreateSchema(language: Language) {
             .int(create.variantStock)
             .min(0, create.variantStock)
             .optional(),
+          imageIndex: z.coerce.number().int().min(0).max(9).optional(),
         }),
       ),
       images: z
@@ -105,7 +111,7 @@ export function createProductCreateSchema(language: Language) {
             .refine(isWithinImageSizeLimit, validation.imageSize),
         )
         .min(1, create.productImagesRequired)
-        .max(5, create.productImagesMax),
+        .max(10, create.productImagesMax),
     })
     .refine((values) => values.wholesalePrice <= values.retailPrice, {
       message: create.wholesaleAboveRetail,
@@ -124,7 +130,7 @@ export function createMarketRequestSchema(language: Language) {
     location: z.string().trim().min(2, create.marketLocation),
     description: z.string().trim().min(10, create.description),
     contactPhone: bdPhoneSchema(language),
-    image: requiredImageSchema(language, create.marketImageRequired),
+    images: requiredImagesSchema(language, create.marketImageRequired),
   });
 }
 

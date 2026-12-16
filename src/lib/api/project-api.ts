@@ -9,6 +9,7 @@ import type { AppNotification, NotificationList } from "@/types/notifications";
 import type {
   BusinessListResult,
   MarketListResult,
+  ProductDetails,
   ProductSearchResult,
   PublicStats,
 } from "@/types/public";
@@ -254,6 +255,8 @@ export const publicService = {
   listProducts: () => publicService.searchProducts(""),
   listBusinesses: () => api.get<BusinessListResult>(`${endpoints.businesses.base}${firstPage}`),
   listMarkets: () => api.get<MarketListResult>(`${endpoints.markets.base}${firstPage}`),
+  productDetails: (id: string) =>
+    api.get<ProductDetails>(`${endpoints.products.base}/${id}`),
 };
 
 /**
@@ -342,7 +345,7 @@ export const createService = {
   createBusiness: (input: BusinessCreateInput) => {
     const form = new FormData();
     appendBusinessInfo(form, input.business);
-    form.append("businessImage", input.businessImage);
+    for (const f of input.businessImages) form.append("businessImages", f);
     if (input.businessVideo) form.append("businessVideo", input.businessVideo);
     return api.post<BusinessCreateResult>(endpoints.businesses.base, form);
   },
@@ -359,7 +362,7 @@ export const createService = {
     form.append("location", input.location);
     form.append("description", input.description);
     form.append("contactPhone", input.contactPhone);
-    form.append("image", input.image);
+    for (const f of input.images) form.append("images", f);
     return api.post<MarketRequest>(endpoints.markets.requests, form);
   },
 };
@@ -431,7 +434,7 @@ export const adminService = {
     if (input.image) form.append("image", input.image);
     if (input.business) {
       appendBusinessInfo(form, input.business);
-      if (input.businessImage) form.append("businessImage", input.businessImage);
+      for (const f of input.businessImages ?? []) form.append("businessImages", f);
       if (input.businessVideo) form.append("businessVideo", input.businessVideo);
     }
     if (input.employee?.businessEmail) {
@@ -520,7 +523,7 @@ export const adminService = {
     form.append("location", input.location);
     form.append("description", input.description);
     form.append("contactPhone", input.contactPhone);
-    form.append("image", input.image);
+    for (const f of input.images) form.append("images", f);
     return api.post<AdminManagedItem>(endpoints.admin.markets, form);
   },
   getMarket: (id: string) => api.get<AdminMarketDetails>(endpoints.admin.market(id)),
@@ -549,7 +552,7 @@ export const adminService = {
   createBusiness: (input: AdminCreateBusinessInput) => {
     const form = new FormData();
     appendBusinessInfo(form, input.business);
-    form.append("businessImage", input.businessImage);
+    for (const f of input.businessImages) form.append("businessImages", f);
     if (input.businessVideo) form.append("businessVideo", input.businessVideo);
     if (input.ownerId) form.append("ownerId", input.ownerId);
     return api.post<AdminManagedItem>(endpoints.admin.businesses, form);
@@ -705,4 +708,36 @@ export const siteSettingsService = {
     form.append("image", image);
     return api.post<{ url: string }>(endpoints.admin.siteSettingUpload, form);
   },
+};
+
+/** Orders (user rule, 2026-12-16): buy from product details,
+ *  manual bKash/Nagad TrxID verification, server-side price/stock. */
+export interface OrderItem {
+  id: string; productId: string; productName: string;
+  businessId: string | null; quantity: number;
+  variantSize: string | null; variantColour: string | null;
+  unitPrice: number; totalPrice: number;
+  fulfilment: "delivery" | "pickup"; deliveryLocation: string | null;
+  phone: string; paymentMethod: "bkash" | "nagad";
+  paymentSenderNumber: string | null; paymentTrxId: string | null;
+  status: string; createdAt: string;
+  businessName?: string | null; paymentNumber?: string | null;
+}
+export interface CreateOrderInput {
+  productId: string; quantity: number;
+  variantSize?: string; variantColour?: string;
+  fulfilment: "delivery" | "pickup"; deliveryLocation?: string;
+  phone: string; paymentMethod: "bkash" | "nagad";
+  paymentSenderNumber?: string; paymentTrxId?: string;
+}
+export const orderService = {
+  create: (input: CreateOrderInput) => api.post<OrderItem>(endpoints.orders.base, input),
+  mine: () => api.get<{ items: OrderItem[] }>(endpoints.orders.mine),
+  confirm: (id: string) => api.post<OrderItem>(endpoints.orders.confirm(id)),
+  reject: (id: string) => api.post<OrderItem>(endpoints.orders.reject(id)),
+  setPaymentNumbers: (businessId: string, input: { bkashNumber?: string; nagadNumber?: string }) =>
+    api.patch<{ id: string; bkashNumber: string | null; nagadNumber: string | null }>(
+      endpoints.orders.paymentNumbers(businessId), input),
+  myBusinesses: () =>
+    api.get<{ items: Array<{ id: string; name: string }> }>(`${endpoints.businesses.base}/mine`),
 };

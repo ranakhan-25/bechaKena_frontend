@@ -18,3 +18,6 @@ export function isAcceptedImageType(file: File): boolean {
 export function isWithinImageSizeLimit(file: File): boolean {
   return file.size <= MAX_IMAGE_SIZE_BYTES;
 }
+
+/** Max images per পণ্য/ব্যবসা/market (user rule, 2026-12-16). */
+export const MAX_IMAGES = 10;

@@ -152,7 +152,11 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
         phone: z.string().trim(),
         location: z.string().trim(),
       }),
-      businessImage: createOptionalImageSchema(m),
+      businessImages: z.array(
+        z.custom<File>((value) => value instanceof File)
+          .refine(isAcceptedImageType, m.imageType)
+          .refine(isWithinImageSizeLimit, m.imageSize),
+      ).max(10, m.imageSize).default([]),
       businessVideo: createOptionalVideoSchema(m),
       // Employee business validation (user rule, 2026-12-13): কর্মচারী
       // gives the BUSINESS's email OR the BUSINESS's phone — any one
@@ -235,11 +239,11 @@ export function createRegisterSchema(language: Language, variant: AuthVariant = 
       }
       // Business photo REQUIRED for ব্যবসায়ী (user rule, 2026-12-13);
       // business video remains optional.
-      if (!values.businessImage) {
+      if (!values.businessImages?.length) {
         ctx.addIssue({
           code: "custom",
           message: m.businessImageRequired,
-          path: ["businessImage"],
+          path: ["businessImages"],
         });
       }
     });

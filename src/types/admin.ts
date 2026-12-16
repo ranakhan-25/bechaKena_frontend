@@ -142,7 +142,7 @@ export interface AdminCreateUserInput {
   image?: File;
   /** ব্যবসার তথ্য — only when role is SHOPKEEPER. */
   business?: BusinessInfoInput;
-  businessImage?: File;
+  businessImages?: File[];
   businessVideo?: File;
   /** Business link — only when role is EMPLOYEE (either one). */
   employee?: { businessEmail?: string; businessPhone?: string };
@@ -344,7 +344,7 @@ export interface AdminUpdateItemInput {
  */
 export interface AdminCreateBusinessInput {
   business: BusinessInfoInput;
-  businessImage: File;
+  businessImages: File[];
   businessVideo?: File;
   /** ব্যবসায়ী account id the business belongs to, when selected. */
   ownerId?: string;

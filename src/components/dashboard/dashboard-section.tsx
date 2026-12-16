@@ -14,6 +14,7 @@ import { SidebarMenusAdmin } from "@/components/admin/sidebar-menus-admin";
 import { CreateEntryButton } from "@/components/create/business-gate";
 import { DashboardEmptyState } from "@/components/dashboard/empty-state";
 import { EmployeeJoinRequests } from "@/components/dashboard/employee-join-requests";
+import { OrdersSection } from "@/components/dashboard/orders-section";
 import { SettingsPageContent } from "@/components/settings/settings-page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -73,7 +74,9 @@ export function DashboardSection({ section }: { section: string }) {
           }
         />
       )}
-      {user.role === "SHOPKEEPER" && sectionKey === "employees" ? (
+      {sectionKey === "orders" ? (
+        <OrdersSection />
+      ) : user.role === "SHOPKEEPER" && sectionKey === "employees" ? (
         <EmployeeJoinRequests />
       ) : user.role === "SHOPKEEPER" && sectionKey === "products" ? (
         <DashboardEmptyState description={t.dashboards.emptyDescription} />

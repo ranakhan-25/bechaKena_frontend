@@ -73,13 +73,13 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
       image: undefined,
       business: { name: "", category: "", ownerName: "", phone: "", location: "" },
       employee: { businessEmail: "", businessPhone: "", businessPassword: "" },
-      businessImage: undefined,
+      businessImages: [],
       businessVideo: undefined,
     },
   });
   const selectedRole = useWatch({ control: form.control, name: "role" }) as Role | "";
   const selectedImage = useWatch({ control: form.control, name: "image" });
-  const selectedBusinessImage = useWatch({ control: form.control, name: "businessImage" });
+  const selectedBusinessImages = useWatch({ control: form.control, name: "businessImages" });
   const selectedBusinessVideo = useWatch({ control: form.control, name: "businessVideo" });
   const selectedBusinessCategory = useWatch({
     control: form.control,
@@ -120,7 +120,7 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
         ...(values.role === ROLES.SHOPKEEPER
           ? {
               business: values.business,
-              businessImage: values.businessImage,
+              businessImages: values.businessImages,
               businessVideo: values.businessVideo,
             }
           : {}),
@@ -252,7 +252,7 @@ export function RegisterForm({ variant = "public" }: { variant?: AuthVariant }) 
                 <BusinessInfoFields
                   form={form}
                   selectedCategory={selectedBusinessCategory}
-                  selectedImage={selectedBusinessImage}
+                  selectedImages={selectedBusinessImages}
                   selectedVideo={selectedBusinessVideo}
                 />
               </section>

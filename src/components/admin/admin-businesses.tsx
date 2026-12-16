@@ -129,7 +129,7 @@ export function AdminBusinesses() {
         onClick={() =>
           setShareTarget({
             name: item.name,
-            path: `/businesses/${item.id}`,
+            path: `/businesses?id=${item.id}`,
             text: [categoryLabel(item.category), item.location].filter(Boolean).join(" · "),
             isPublic: item.status === "approved" || item.status === "active",
           })
@@ -557,19 +557,19 @@ function AdminCreateBusinessForm({ onCreated }: { onCreated: () => void | Promis
     resolver: zodResolver(createBusinessCreateSchema(language)),
     defaultValues: {
       business: { name: "", category: "", ownerName: "", phone: "", location: "" },
-      businessImage: undefined,
+      businessImages: [],
       businessVideo: undefined,
     },
   });
   const selectedCategory = useWatch({ control: form.control, name: "business.category" });
-  const selectedImage = useWatch({ control: form.control, name: "businessImage" });
+  const selectedImages = useWatch({ control: form.control, name: "businessImages" });
   const selectedVideo = useWatch({ control: form.control, name: "businessVideo" });
 
   const submit = async (values: BusinessCreateFormValues) => {
     try {
       await adminService.createBusiness({
         business: values.business,
-        businessImage: values.businessImage,
+        businessImages: values.businessImages,
         businessVideo: values.businessVideo,
         ownerId: ownerId || undefined,
       });
@@ -604,7 +604,7 @@ function AdminCreateBusinessForm({ onCreated }: { onCreated: () => void | Promis
         <BusinessInfoFields
           form={form}
           selectedCategory={selectedCategory}
-          selectedImage={selectedImage}
+          selectedImages={selectedImages}
           selectedVideo={selectedVideo}
         />
         <button

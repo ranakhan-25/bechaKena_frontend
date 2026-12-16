@@ -474,7 +474,7 @@ export const localAuth = {
               ownerName: body.business.ownerName.trim(),
               phone: normalisePhone(body.business.phone),
               location: body.business.location.trim(),
-              imageUrl: body.businessImage ? await imageToDataUrl(body.businessImage) : null,
+              imageUrl: body.businessImages?.[0] ? await imageToDataUrl(body.businessImages[0]) : null,
               videoUrl: null,
               videoName: body.businessVideo ? body.businessVideo.name : null,
             },

@@ -28,6 +28,9 @@ import { HeroSection } from "@/components/landing/hero-section";
 const CategoryArchSection = dynamic(() =>
   import("@/components/landing/category-arch-section").then((m) => m.CategoryArchSection),
 );
+const LandingProductsSection = dynamic(() =>
+  import("@/components/landing/products-section").then((m) => m.LandingProductsSection),
+);
 const ShowcaseSection = dynamic(() =>
   import("@/components/landing/showcase-section").then((m) => m.ShowcaseSection),
 );
@@ -76,6 +79,7 @@ export default function HomePage() {
         <HeroSection />
         <SliderSection />
         <CategoryArchSection />
+        <LandingProductsSection />
         <CustomerSection />
         <BusinessSection />
         <GrowthSection />

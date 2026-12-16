@@ -3,7 +3,7 @@
 import type { FieldErrors, FieldValues, UseFormRegister, UseFormReturn } from "react-hook-form";
 
 import { FormField, fieldErrorProps } from "@/components/auth/form-field";
-import { ImageUpload } from "@/components/ui/image-upload";
+import { MultiImageUpload } from "@/components/ui/multi-image-upload";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { VideoUpload } from "@/components/ui/video-upload";
@@ -28,19 +28,19 @@ export interface BusinessInfoFormShape {
     phone: string;
     location: string;
   };
-  businessImage?: File;
+  businessImages?: File[];
   businessVideo?: File;
 }
 
 export function BusinessInfoFields<T extends BusinessInfoFormShape & FieldValues>({
   form,
   selectedCategory,
-  selectedImage,
+  selectedImages,
   selectedVideo,
 }: {
   form: UseFormReturn<T>;
   selectedCategory: string | undefined;
-  selectedImage: File | undefined;
+  selectedImages: File[] | undefined;
   selectedVideo: File | undefined;
 }) {
   const { language, t } = useLanguage();
@@ -141,17 +141,18 @@ export function BusinessInfoFields<T extends BusinessInfoFormShape & FieldValues
           />
         </FormField>
       </div>
-      <ImageUpload
-        id="businessImage"
+      <MultiImageUpload
+        id="businessImages"
         label={t.authForm.businessPhoto}
         hint={t.authForm.businessPhotoHint}
         chooseLabel={t.authForm.chooseBusinessPhoto}
-        changeLabel={t.authForm.changePhoto}
+        addMoreLabel={t.createForms.addAnotherImage}
         removeLabel={t.authForm.removePhoto}
-        value={selectedImage ?? null}
-        error={errors.businessImage?.message}
-        onChange={(file) =>
-          setValue("businessImage", file ?? undefined, {
+        coverLabel={t.createForms.coverImage}
+        value={selectedImages ?? []}
+        error={errors.businessImages?.message ?? errors.businessImages?.[0]?.message}
+        onChange={(files) =>
+          setValue("businessImages", files, {
             shouldValidate: true,
             shouldDirty: true,
           })

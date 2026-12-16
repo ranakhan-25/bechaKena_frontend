@@ -64,7 +64,7 @@ export const authApi = {
       formData.append("ownerName", body.business.ownerName);
       formData.append("businessPhone", normalisePhone(body.business.phone));
       formData.append("businessLocation", body.business.location);
-      if (body.businessImage) formData.append("businessImage", body.businessImage);
+      for (const f of body.businessImages ?? []) formData.append("businessImages", f);
       if (body.businessVideo) formData.append("businessVideo", body.businessVideo);
     }
     // Employee business validation (কর্মচারী only): businessEmail OR

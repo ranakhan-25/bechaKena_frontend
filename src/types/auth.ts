@@ -175,8 +175,8 @@ export interface RegisterRequest {
   image?: File;
   /** Required when role is SHOPKEEPER; omitted for other roles. */
   business?: BusinessInfoInput;
-  /** Business photo — REQUIRED for SHOPKEEPER; multipart `businessImage`. */
-  businessImage?: File;
+  /** Business photos 1–10 — REQUIRED for SHOPKEEPER; multipart `businessImages`. */
+  businessImages?: File[];
   /** Optional business video; multipart `businessVideo` file part. */
   businessVideo?: File;
   /** Required when role is EMPLOYEE; omitted for other roles. */
