@@ -1,10 +1,9 @@
 "use client";
 
-import { ChartCard } from "@/components/dashboard/chart-card";
+import { DashboardSummary } from "@/components/dashboard/dashboard-summary";
 import { DashboardHero } from "@/components/dashboard/dashboard-hero";
 import { EmployeeJoinRequestsNotice } from "@/components/dashboard/employee-join-requests";
 import { ProfileCard } from "@/components/dashboard/profile-card";
-import { StatCard } from "@/components/dashboard/stat-card";
 import { SummaryLinks } from "@/components/dashboard/summary-links";
 import type { SessionUser } from "@/lib/auth/session";
 import { dashboardConfigByRole } from "@/lib/config/dashboard-menus";
@@ -31,17 +30,8 @@ export function BusinessDashboard({ user }: { user: SessionUser }) {
         description={t.dashboards.businessOwnerDescription}
       />
       <EmployeeJoinRequestsNotice />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {config.cards.map((card) => (
-          <StatCard key={card.key} card={card} />
-        ))}
-      </div>
-      <div className="grid items-start gap-4 sm:gap-6 xl:grid-cols-3">
-        <div className="xl:col-span-2">
-          <ChartCard title={t.dashboards.chart[config.chartTitleKey]} />
-        </div>
-        <ProfileCard user={user} />
-      </div>
+      <DashboardSummary />
+      <ProfileCard user={user} />
       <SummaryLinks items={summaryItems} />
     </div>
   );

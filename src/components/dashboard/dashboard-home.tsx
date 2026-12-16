@@ -4,7 +4,7 @@ import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { BusinessDashboard } from "@/components/dashboard/business-dashboard";
 import { CustomerDashboard } from "@/components/dashboard/customer-dashboard";
 import { EmployeeDashboard } from "@/components/dashboard/employee-dashboard";
-import { DashboardEmptyState } from "@/components/dashboard/empty-state";
+import { DashboardSummary } from "@/components/dashboard/dashboard-summary";
 import { DashboardHero } from "@/components/dashboard/dashboard-hero";
 import { ProfileCard } from "@/components/dashboard/profile-card";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -42,12 +42,8 @@ export function DashboardHome() {
             title={t.dashboards.customerTitle}
             description={t.dashboards.customerDescription}
           />
-          <div className="grid items-start gap-4 sm:gap-6 xl:grid-cols-3">
-            <div className="xl:col-span-2">
-              <DashboardEmptyState description={t.dashboards.emptyDescription} />
-            </div>
-            <ProfileCard user={user} />
-          </div>
+          <DashboardSummary />
+          <ProfileCard user={user} />
         </div>
       );
   }
