@@ -11,6 +11,7 @@ import {
 
 import { authApi } from "@/lib/api/auth-api";
 import { loginRouteForRole, type SessionUser } from "@/lib/auth/session";
+import { disconnectChatSocket } from "@/lib/chat/socket";
 
 /**
  * Global auth state. In api mode the session lives in the backend
@@ -51,6 +52,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refetch]);
 
   const logout = useCallback(async () => {
+    // Chat socket carries the old user's identity; drop it so
+    // the next login cannot send as the previous user.
+    disconnectChatSocket();
     try {
       await authApi.logout();
     } catch {

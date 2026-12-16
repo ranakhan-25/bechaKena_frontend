@@ -1055,6 +1055,8 @@ export const messagingService = {
   edit: (id: string, messageId: string, body: string) =>
     api.patch<{ message: ChatMessage }>(
       `/messages/conversations/${id}/messages/${messageId}`, { body }),
+  remove: (id: string, messageId: string) =>
+    api.delete<{ messageId: string }>(`/messages/conversations/${id}/messages/${messageId}`),
   markRead: (id: string) => api.post<{ read: number }>(`/messages/conversations/${id}/read`),
   unreadCount: () => api.get<{ unread: number }>("/messages/unread-count"),
 };

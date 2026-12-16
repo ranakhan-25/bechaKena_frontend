@@ -65,7 +65,7 @@ export function InboxPage() {
   });
   useEffect(() => {
     if (!user) return;
-    const socket = chatSocket();
+    const socket = chatSocket(user.id);
     const onNew = () => queryClient.invalidateQueries({ queryKey: ["messages-inbox"] });
     socket.on("message:new", onNew);
     return () => { socket.off("message:new", onNew); };
@@ -168,6 +168,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -189,6 +190,14 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
     setMessages(data.items);
     setTotal(data.total);
   }
+  // History load marks this thread read server-side; refresh the
+  // navbar badge + inbox unread right away (user bug 2026-12-16:
+  // badge ১ stayed after viewing).
+  useEffect(() => {
+    if (!data) return;
+    queryClient.invalidateQueries({ queryKey: ["messages-unread"] });
+    queryClient.invalidateQueries({ queryKey: ["messages-inbox"] });
+  }, [data, queryClient]);
 
   const upsert = (message: ChatMessage) =>
     setMessages((prev) => prev.some((m) => m.id === message.id)
@@ -197,7 +206,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
 
   useEffect(() => {
     if (!user) return;
-    const socket = chatSocket();
+    const socket = chatSocket(user.id);
     const join = () => {
       socket.emit("conversation:join", { conversationId });
       socket.emit("message:read", { conversationId });
@@ -214,6 +223,11 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
     const onEdited = (message: ChatMessage) => {
       if (message.conversationId === conversationId) upsert(message);
     };
+    const onDeleted = (payload: { messageId: string; conversationId: string }) => {
+      if (payload.conversationId !== conversationId) return;
+      setMessages((prev) => prev.filter((m) => m.id !== payload.messageId));
+      setTotal((prev) => Math.max(0, prev - 1));
+    };
     const onTyping = (payload: { conversationId: string; userId: string; typing: boolean }) => {
       if (payload.conversationId === conversationId && payload.userId !== user.id)
         setTyping(payload.typing);
@@ -229,6 +243,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
     };
     socket.on("message:new", onNew);
     socket.on("message:edited", onEdited);
+    socket.on("message:deleted", onDeleted);
     socket.on("typing", onTyping);
     socket.on("message:read", onRead);
     socket.on("presence", onPresence);
@@ -236,6 +251,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
       socket.off("connect", join);
       socket.off("message:new", onNew);
       socket.off("message:edited", onEdited);
+      socket.off("message:deleted", onDeleted);
       socket.off("typing", onTyping);
       socket.off("message:read", onRead);
       socket.off("presence", onPresence);
@@ -260,7 +276,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
     const body = text.trim();
     if (!body || busy) return;
     setText("");
-    const socket = chatSocket();
+    const socket = chatSocket(user?.id);
     socket.emit("typing", { conversationId, typing: false });
     // Ack timeout → REST fallback, so a dead socket never eats
     // the message silently (board-empty bug, 2026-12-16).
@@ -347,6 +363,16 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
     setBusy(false);
   };
 
+  const confirmDelete = async () => {
+    if (!deletingId) return;
+    try {
+      await messagingService.remove(conversationId, deletingId);
+      setMessages((prev) => prev.filter((m) => m.id !== deletingId));
+      setTotal((prev) => Math.max(0, prev - 1));
+    } catch { setNotice(t.compareBuy.sendFailed); }
+    setDeletingId(null);
+  };
+
   const saveEdit = async (messageId: string) => {
     try {
       const result = await messagingService.edit(conversationId, messageId, editText.trim());
@@ -405,7 +431,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
           <p className="py-10 text-center text-sm text-stone-500">{t.compareBuy.chatEmpty}</p>
         ) : null}
         {messages.map((message) => {
-          const mine = message.senderSide === mySide;
+          const mine = message.senderId === user.id || message.senderSide === mySide;
           return (
             <div key={message.id} className={mine ? "flex justify-end" : "flex justify-start"}>
               {!mine ? (
@@ -421,9 +447,6 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
               <div className={mine
                 ? "max-w-[85%] rounded-lg rounded-br-none bg-gradient-to-r from-emerald-600 to-teal-600 px-3 py-2 text-white shadow sm:max-w-[70%]"
                 : "max-w-[85%] rounded-lg rounded-bl-none border border-stone-200 bg-white px-3 py-2 text-stone-800 shadow-sm sm:max-w-[70%]"}>
-                {!mine && message.senderName ? (
-                  <p className="mb-0.5 text-[11px] font-bold text-violet-700">{message.senderName}</p>
-                ) : null}
                 {message.attachmentUrl && message.attachmentType === "image" ? (
                   <button type="button" onClick={() => setLightbox(message.attachmentUrl)}
                     className="mb-1 block">
@@ -474,11 +497,18 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
                     : ""}
                   {mine && message.readAt ? ` · ✓✓ ${t.compareBuy.seen}` : mine ? " · ✓" : ""}
                   {mine && message.senderId === user.id && editingId !== message.id ? (
-                    <button type="button"
-                      onClick={() => { setEditingId(message.id); setEditText(message.body); }}
-                      className="ml-2 font-bold underline">
-                      {t.compareBuy.editMessage}
-                    </button>
+                    <>
+                      <button type="button"
+                        onClick={() => { setEditingId(message.id); setEditText(message.body); }}
+                        className="ml-2 font-bold underline">
+                        {t.compareBuy.editMessage}
+                      </button>
+                      <button type="button"
+                        onClick={() => setDeletingId(message.id)}
+                        className="ml-2 font-bold underline">
+                        {t.compareBuy.deleteMessage}
+                      </button>
+                    </>
                   ) : null}
                 </p>
               </div>
@@ -555,7 +585,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
         <textarea value={text} rows={1}
           onChange={(e) => {
             setText(e.target.value);
-            const socket = chatSocket();
+            const socket = chatSocket(user.id);
             socket.emit("typing", { conversationId, typing: true });
             if (typingTimer.current) clearTimeout(typingTimer.current);
             typingTimer.current = setTimeout(
@@ -571,6 +601,14 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
           {t.compareBuy.send} ➤
         </button>
       </div>
+
+      <CentreModal open={Boolean(deletingId)} title={t.compareBuy.deleteMessage}
+        message={t.compareBuy.deleteConfirm}
+        actions={[
+          { label: t.compareBuy.cancel, onClick: () => setDeletingId(null) },
+          { label: t.compareBuy.deleteMessage, onClick: confirmDelete },
+        ]}
+        onClose={() => setDeletingId(null)} />
 
       <CentreModal open={Boolean(notice)} title={t.compareBuy.messages}
         message={notice ?? ""}
