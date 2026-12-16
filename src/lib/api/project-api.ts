@@ -1020,6 +1020,11 @@ export interface ConversationItem {
 export interface ChatMessage {
   id: string; conversationId: string; senderId: string;
   senderSide: "CUSTOMER" | "BUSINESS"; body: string;
+  senderName: string | null; senderImage: string | null;
+  attachmentUrl: string | null;
+  attachmentType: "image" | "video" | "audio" | null;
+  attachmentName: string | null; attachmentSize: number | null;
+  durationSeconds: number | null; editedAt: string | null;
   readAt: string | null; createdAt: string;
 }
 export const messagingService = {
@@ -1039,6 +1044,17 @@ export const messagingService = {
       `/messages/conversations/${id}?page=${page}&perPage=${perPage}`),
   send: (id: string, body: string) =>
     api.post<{ message: ChatMessage }>(`/messages/conversations/${id}/messages`, { body }),
+  sendAttachment: (id: string, file: File, body = "", durationSeconds?: number) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (body) form.append("body", body);
+    if (durationSeconds) form.append("durationSeconds", String(Math.round(durationSeconds)));
+    return api.post<{ message: ChatMessage }>(
+      `/messages/conversations/${id}/attachments`, form);
+  },
+  edit: (id: string, messageId: string, body: string) =>
+    api.patch<{ message: ChatMessage }>(
+      `/messages/conversations/${id}/messages/${messageId}`, { body }),
   markRead: (id: string) => api.post<{ read: number }>(`/messages/conversations/${id}/read`),
   unreadCount: () => api.get<{ unread: number }>("/messages/unread-count"),
 };
