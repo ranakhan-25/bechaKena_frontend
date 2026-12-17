@@ -131,6 +131,7 @@ export function DashboardDetails({ section, id }: { section: string; id: string 
     case "sales": return <SaleDetails id={id} />;
     case "expenses": return <ExpenseDetails id={id} />;
     case "customerLedger": return <BakiDetails id={id} />;
+    case "myAccount": return <MyAccountDetails id={id} />;
     case "creditors": return <CreditorDetails id={id} />;
     case "employees": return <EmployeeDetails id={id} />;
     case "businesses": return <AdminBusinessDetails id={id} />;
@@ -767,6 +768,164 @@ function BakiDetails({ id }: { id: string }) {
 }
 
 /* ---------------- পাওনাদার ---------------- */
+function MyAccountDetails({ id }: { id: string }) {
+  const { t, language, formatNumber } = useLanguage();
+  const c = t.compareBuy;
+  const queryClient = useQueryClient();
+  const [notice, setNotice] = useState<string | null>(null);
+  const query = useQuery({
+    queryKey: ["my-account-detail", id],
+    queryFn: () => bakiService.myAccountDetails(id),
+    retry: false,
+  });
+  const flag = useMutation({
+    mutationFn: (entryId: string) => bakiService.flagEntry(entryId),
+    onSuccess: () => {
+      setNotice(c.myAccountFlagged);
+      void queryClient.invalidateQueries({ queryKey: ["my-account-detail", id] });
+      void queryClient.invalidateQueries({ queryKey: ["my-account"] });
+    },
+    onError: (e) => setNotice(e instanceof Error ? e.message : c.detailsError),
+  });
+
+  const details = query.data;
+  if (query.isLoading || !details) {
+    return <State section="myAccount" loading={query.isLoading} error={query.error} onRetry={() => void query.refetch()} />;
+  }
+
+  if (details.kind === "order") {
+    const { order, business } = details;
+    return (
+      <Shell section="myAccount" title={order.productName}>
+        <section className={cn(cardClass, "space-y-4")}>
+          <div className="flex flex-wrap items-center gap-3">
+            {order.productImageUrl ? (
+              <Image src={order.productImageUrl} alt={order.productName} width={64} height={64} className="h-16 w-16 rounded-lg object-cover" />
+            ) : null}
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-lg font-extrabold text-stone-900 sm:text-2xl">{order.productName}</h1>
+              <p className="text-sm text-stone-600">{order.businessName}</p>
+            </div>
+            <Calculator />
+          </div>
+          <dl>
+            <Row label={c.myAccountBoughtPrice}>৳{formatNumber(order.unitPrice)}</Row>
+            <Row label={c.myAccountListPrice}>৳{formatNumber(order.listPrice)}</Row>
+            <Row label={c.quantity}>{formatNumber(order.quantity)}</Row>
+            <Row label={c.myAccountSpent}><strong>৳{formatNumber(order.totalPrice)}</strong></Row>
+            <Row label={c.paymentMethod}>{order.paymentMethod}</Row>
+            <Row label={c.allStatus}>{order.status}</Row>
+            {order.deliveryLocation ? <Row label={c.location}>{order.deliveryLocation}</Row> : null}
+            <Row label={c.createdLabel}>
+              {new Date(order.createdAt).toLocaleString(language === "bn" ? "bn-BD" : "en-GB")}
+            </Row>
+          </dl>
+          {business ? (
+            <Link href={routes.dashboardDetails("myAccount", business.id)} className={cn(btnClass, "inline-block")}>
+              {c.myAccountByBusiness}: {business.businessName}
+            </Link>
+          ) : null}
+        </section>
+      </Shell>
+    );
+  }
+
+  const { business, orders } = details;
+  return (
+    <Shell section="myAccount" title={business.businessName}>
+      <section className={cn(cardClass, "border-emerald-100 bg-emerald-50/40")}>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words text-lg font-extrabold text-stone-900 sm:text-2xl">{business.businessName}</h1>
+            {business.businessLocation ? <p className="text-sm text-stone-600">{business.businessLocation}</p> : null}
+          </div>
+          <Calculator />
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <span className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm">
+            <span className="block text-xs font-bold text-stone-500">{c.myAccountSpent}</span>
+            <span className="block text-lg font-extrabold text-emerald-800">৳{formatNumber(business.totalSpent)}</span>
+          </span>
+          <span className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm">
+            <span className="block text-xs font-bold text-stone-500">{c.myAccountOrdersCount}</span>
+            <span className="block text-lg font-extrabold text-amber-700">{formatNumber(business.orderCount)}</span>
+          </span>
+          <span className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm">
+            <span className="block text-xs font-bold text-stone-500">{c.myAccountDueToShops}</span>
+            <span className="block text-lg font-extrabold text-rose-700">৳{formatNumber(business.dueToShop)}</span>
+          </span>
+          <span className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm">
+            <span className="block text-xs font-bold text-stone-500">{c.myAccountReceivable}</span>
+            <span className="block text-lg font-extrabold text-teal-700">৳{formatNumber(business.receivableFromShop)}</span>
+          </span>
+        </div>
+      </section>
+
+      <section className={cardClass}>
+        <h2 className="mb-3 text-base font-extrabold text-stone-900">{c.myAccountOrderedProducts}</h2>
+        {orders.length === 0 ? (
+          <p className="text-sm text-stone-500">{c.noBusinessProducts}</p>
+        ) : (
+          <ul className="space-y-2">
+            {orders.map((o) => (
+              <li key={o.id}>
+                <Link href={routes.dashboardDetails("myAccount", `order-${o.id}`)}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 p-2.5 transition hover:bg-emerald-50/50">
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-stone-900">{o.productName}</span>
+                    <span className="block text-xs text-stone-600">
+                      {formatNumber(o.quantity)} × ৳{formatNumber(o.unitPrice)}
+                      {o.listPrice !== o.unitPrice ? ` (${c.myAccountListPrice}: ৳${formatNumber(o.listPrice)})` : ""}
+                      {" · "}
+                      {new Date(o.createdAt).toLocaleDateString(language === "bn" ? "bn-BD" : "en-GB")}
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    <span className="block font-extrabold text-emerald-800">৳{formatNumber(o.totalPrice)}</span>
+                    <span className="block text-xs text-stone-500">{o.status}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className={cardClass}>
+        <h2 className="mb-3 text-base font-extrabold text-stone-900">{c.balance}</h2>
+        {business.entries.length === 0 ? (
+          <p className="text-sm text-stone-500">{c.myAccountSettled}</p>
+        ) : (
+          <ul className="space-y-2">
+            {business.entries.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 p-2.5 text-sm">
+                <div className="min-w-0">
+                  <span className={cn("font-bold", e.type === "payment" ? "text-emerald-700" : "text-rose-700")}>
+                    {e.type === "payment" ? c.addPayment : c.addDue}: ৳{formatNumber(e.amount)}
+                  </span>
+                  {e.description ? <p className="text-xs text-stone-600">{e.description}</p> : null}
+                  <p className="text-xs text-stone-500">
+                    {new Date(e.createdAt).toLocaleString(language === "bn" ? "bn-BD" : "en-GB")} · {c.balance}: ৳{formatNumber(e.balanceAfter)}
+                  </p>
+                </div>
+                {e.flagged ? (
+                  <span className="rounded-md bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">{c.myAccountFlagged}</span>
+                ) : (
+                  <button type="button" disabled={flag.isPending} onClick={() => flag.mutate(e.id)}
+                    className="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 hover:bg-rose-100">
+                    {c.myAccountFlagWrong}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <Notice message={notice} onClose={() => setNotice(null)} />
+    </Shell>
+  );
+}
+
 function CreditorDetails({ id }: { id: string }) {
   const { t, language, formatNumber } = useLanguage();
   const c = t.compareBuy;
