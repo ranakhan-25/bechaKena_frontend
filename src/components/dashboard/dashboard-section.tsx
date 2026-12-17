@@ -19,6 +19,7 @@ import { OrdersSection } from "@/components/dashboard/orders-section";
 import { BakiSection } from "@/components/dashboard/baki-section";
 import { CreditorsSection } from "@/components/dashboard/creditors-section";
 import { ExpensesSection } from "@/components/dashboard/expenses-section";
+import { MyAccountSection } from "@/components/dashboard/my-account-section";
 import { SalesSection } from "@/components/dashboard/sales-section";
 import { StockSection } from "@/components/dashboard/stock-section";
 import { SettingsPageContent } from "@/components/settings/settings-page-content";
@@ -118,6 +119,8 @@ export function DashboardSection({ section }: { section: string }) {
         <BakiSection />
       ) : sectionKey === "creditors" ? (
         <CreditorsSection />
+      ) : sectionKey === "myAccount" ? (
+        <MyAccountSection />
       ) : user.role === "SHOPKEEPER" && sectionKey === "employees" ? (
         <EmployeesSection />
       ) : (user.role === "SHOPKEEPER" || user.role === "EMPLOYEE") && sectionKey === "products" ? (

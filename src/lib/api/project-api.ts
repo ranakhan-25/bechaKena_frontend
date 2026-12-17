@@ -883,6 +883,38 @@ export const expenseService = {
   remove: (id: string) => api.delete<{ id: string }>(`/expenses/${id}`),
 };
 
+export interface MyAccountEntryItem {
+  id: string; type: string; amount: number; balanceAfter: number;
+  description: string | null; flagged: boolean; createdAt: string; businessName?: string;
+}
+export interface MyAccountOrderItem {
+  id: string; productId: string; productName: string; productImageUrl: string | null;
+  businessId: string | null; businessName: string; sellerId: string | null;
+  quantity: number; unitPrice: number; listPrice: number; totalPrice: number;
+  paymentMethod: string; status: string; fulfilment: string;
+  deliveryLocation: string | null; createdAt: string;
+}
+export interface MyAccountBusinessItem {
+  id: string; bakiCustomerId: string | null; businessId: string | null; sellerId: string | null;
+  businessName: string; businessLocation: string | null; businessImageUrl: string | null;
+  orderCount: number; totalSpent: number; bakiBalance: number;
+  dueToShop: number; receivableFromShop: number;
+  lastTransactionAt: string | null; entries: MyAccountEntryItem[];
+}
+export interface MyAccountResponse {
+  balance: number;
+  summary: {
+    totalOrders: number; totalSpent: number;
+    totalDueToShops: number; totalReceivableFromShops: number; totalBusinesses: number;
+  };
+  businesses: MyAccountBusinessItem[];
+  orders: MyAccountOrderItem[];
+  entries: MyAccountEntryItem[];
+}
+export type MyAccountDetailResponse =
+  | { kind: "business"; business: MyAccountBusinessItem; orders: MyAccountOrderItem[] }
+  | { kind: "order"; order: MyAccountOrderItem; business: MyAccountBusinessItem | null };
+
 export interface BakiCustomerRow {
   id: string; name: string; phone: string | null; location: string | null;
   imageUrl: string | null; balance: number; lastTransactionAt: string | null;
@@ -908,6 +940,9 @@ export const bakiService = {
     api.patch<{ id: string }>(`/baki/customers/${id}`, input),
   addEntry: (id: string, input: { type: "due" | "payment" | "correction"; amount: number; description?: string }) =>
     api.post<{ id: string; balanceAfter: number }>(`/baki/customers/${id}/entries`, input),
+  myAccount: () => api.get<MyAccountResponse>("/baki/my-account"),
+  myAccountDetails: (id: string) => api.get<MyAccountDetailResponse>(`/baki/my-account/${encodeURIComponent(id)}`),
+  flagEntry: (id: string) => api.post<{ id: string; flagged: boolean }>(`/baki/entries/${id}/flag`),
 };
 
 export interface CreditorRow {
