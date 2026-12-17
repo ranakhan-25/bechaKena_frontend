@@ -8,6 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { LocalizedKeyChips } from "@/components/admin/localized-key-chips";
 import { SendNotificationModal } from "@/components/admin/send-notification-modal";
+import { PeriodSpendCards } from "@/components/dashboard/my-account-section";
 import { CompareProvider } from "@/components/shop/compare";
 import { GalleryViewer } from "@/components/shop/gallery-viewer";
 import { PriceWithHistory } from "@/components/shop/item-details";
@@ -42,14 +43,24 @@ function Shell({ section, title, children }: {
   section: string; title: string; children: ReactNode;
 }) {
   const { t } = useLanguage();
+  const router = useRouter();
   const backSection = section === "roles" ? "rolesPermissions" : section;
   return (
     <div className="space-y-4">
-      <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
-        <Link href={routes.dashboardSection(backSection)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 py-1.5 font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-50 active:scale-95">
+      <nav aria-label="breadcrumb" className="relative z-10 flex flex-wrap items-center gap-2 text-sm">
+        <button
+          type="button"
+          onClick={() => {
+            if (section === "myAccount" && typeof window !== "undefined" && window.history.length > 1) {
+              router.back();
+            } else {
+              router.push(routes.dashboardSection(backSection));
+            }
+          }}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 py-1.5 font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-50 active:scale-95"
+        >
           ← {t.compareBuy.back}
-        </Link>
+        </button>
         <span className="min-w-0 truncate font-semibold text-stone-700">{title}</span>
       </nav>
       {children}
@@ -793,6 +804,103 @@ function MyAccountDetails({ id }: { id: string }) {
     return <State section="myAccount" loading={query.isLoading} error={query.error} onRetry={() => void query.refetch()} />;
   }
 
+  if (details.kind === "summary") {
+    const titleMap = {
+      spent: c.myAccountSpent,
+      orders: c.myAccountOrdersCount,
+      due: c.myAccountDueToShops,
+      receivable: c.myAccountReceivable,
+    } as const;
+    return (
+      <Shell section="myAccount" title={titleMap[details.summaryKind]}>
+        <section className={cn(cardClass, "border-emerald-100 bg-emerald-50/40")}>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-lg font-extrabold text-stone-900 sm:text-2xl">{titleMap[details.summaryKind]}</h1>
+              <p className="text-sm text-stone-600">
+                {details.summaryKind === "spent" ? `৳${formatNumber(details.summary.totalSpent)}`
+                  : details.summaryKind === "orders" ? formatNumber(details.summary.totalOrders)
+                  : details.summaryKind === "due" ? `৳${formatNumber(details.summary.totalDueToShops)}`
+                  : `৳${formatNumber(details.summary.totalReceivableFromShops)}`}
+              </p>
+            </div>
+            <Calculator />
+          </div>
+          {details.summaryKind === "spent" ? (
+            <div className="mt-4">
+              <PeriodSpendCards orders={details.orders} allTimeSpent={details.summary.totalSpent} />
+            </div>
+          ) : null}
+        </section>
+
+        {details.businesses.length > 0 ? (
+          <section className={cardClass}>
+            <h2 className="mb-3 text-base font-extrabold text-stone-900">{c.myAccountByBusiness}</h2>
+            <ul className="space-y-2">
+              {details.businesses.map((b) => (
+                <li key={b.id}>
+                  <Link href={routes.dashboardDetails("myAccount", b.id)}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 p-2.5 transition hover:bg-emerald-50/50">
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-stone-900">{b.businessName}</span>
+                      <span className="block text-xs text-stone-600">
+                        {b.businessLocation ? `${b.businessLocation} · ` : ""}
+                        {c.myAccountOrdersCount}: {formatNumber(b.orderCount)} · {c.myAccountSpent}: ৳{formatNumber(b.totalSpent)}
+                      </span>
+                    </span>
+                    <span className="text-right text-sm font-extrabold">
+                      {details.summaryKind === "due" ? (
+                        <span className="text-rose-700">৳{formatNumber(b.dueToShop)}</span>
+                      ) : details.summaryKind === "receivable" ? (
+                        <span className="text-emerald-700">৳{formatNumber(b.receivableFromShop)}</span>
+                      ) : (
+                        <span className="text-emerald-800">৳{formatNumber(b.totalSpent)}</span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {details.orders.length > 0 ? (
+          <section className={cardClass}>
+            <h2 className="mb-3 text-base font-extrabold text-stone-900">{c.myAccountOrderedProducts}</h2>
+            <ul className="space-y-2">
+              {details.orders.map((o) => (
+                <li key={o.id}>
+                  <Link href={routes.dashboardDetails("myAccount", `order-${o.id}`)}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 p-2.5 transition hover:bg-emerald-50/50">
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-stone-900">{o.productName}</span>
+                      <span className="block text-xs text-stone-600">
+                        {o.businessName} · {formatNumber(o.quantity)} × ৳{formatNumber(o.unitPrice)}
+                        {o.listPrice !== o.unitPrice ? ` (${c.myAccountListPrice}: ৳${formatNumber(o.listPrice)})` : ""}
+                        {" · "}
+                        {new Date(o.createdAt).toLocaleDateString(language === "bn" ? "bn-BD" : "en-GB")}
+                      </span>
+                    </span>
+                    <span className="text-right">
+                      <span className="block font-extrabold text-emerald-800">৳{formatNumber(o.totalPrice)}</span>
+                      <span className="block text-xs text-stone-500">{o.status}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {details.businesses.length === 0 && details.orders.length === 0 ? (
+          <section className={cardClass}>
+            <p className="py-6 text-center text-sm font-semibold text-stone-500">{c.myAccountNoData}</p>
+          </section>
+        ) : null}
+      </Shell>
+    );
+  }
+
   if (details.kind === "order") {
     const { order, business } = details;
     return (
@@ -842,22 +950,26 @@ function MyAccountDetails({ id }: { id: string }) {
           <Calculator />
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <span className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm">
+          <Link href={routes.dashboardDetails("myAccount", "summary-spent")}
+            className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50/60 hover:shadow">
             <span className="block text-xs font-bold text-stone-500">{c.myAccountSpent}</span>
             <span className="block text-lg font-extrabold text-emerald-800">৳{formatNumber(business.totalSpent)}</span>
-          </span>
-          <span className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm">
+          </Link>
+          <Link href={routes.dashboardDetails("myAccount", "summary-orders")}
+            className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm transition hover:-translate-y-0.5 hover:bg-amber-50/60 hover:shadow">
             <span className="block text-xs font-bold text-stone-500">{c.myAccountOrdersCount}</span>
             <span className="block text-lg font-extrabold text-amber-700">{formatNumber(business.orderCount)}</span>
-          </span>
-          <span className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm">
+          </Link>
+          <Link href={routes.dashboardDetails("myAccount", "summary-due")}
+            className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm transition hover:-translate-y-0.5 hover:bg-rose-50/60 hover:shadow">
             <span className="block text-xs font-bold text-stone-500">{c.myAccountDueToShops}</span>
             <span className="block text-lg font-extrabold text-rose-700">৳{formatNumber(business.dueToShop)}</span>
-          </span>
-          <span className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm">
+          </Link>
+          <Link href={routes.dashboardDetails("myAccount", "summary-receivable")}
+            className="rounded-lg bg-white px-3 py-2.5 text-center shadow-sm transition hover:-translate-y-0.5 hover:bg-teal-50/60 hover:shadow">
             <span className="block text-xs font-bold text-stone-500">{c.myAccountReceivable}</span>
             <span className="block text-lg font-extrabold text-teal-700">৳{formatNumber(business.receivableFromShop)}</span>
-          </span>
+          </Link>
         </div>
       </section>
 

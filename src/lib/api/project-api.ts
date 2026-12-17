@@ -905,6 +905,7 @@ export interface MyAccountResponse {
   balance: number;
   summary: {
     totalOrders: number; totalSpent: number;
+    todaySpent: number; monthSpent: number; yearSpent: number;
     totalDueToShops: number; totalReceivableFromShops: number; totalBusinesses: number;
   };
   businesses: MyAccountBusinessItem[];
@@ -913,7 +914,14 @@ export interface MyAccountResponse {
 }
 export type MyAccountDetailResponse =
   | { kind: "business"; business: MyAccountBusinessItem; orders: MyAccountOrderItem[] }
-  | { kind: "order"; order: MyAccountOrderItem; business: MyAccountBusinessItem | null };
+  | { kind: "order"; order: MyAccountOrderItem; business: MyAccountBusinessItem | null }
+  | {
+      kind: "summary";
+      summaryKind: "spent" | "orders" | "due" | "receivable";
+      summary: MyAccountResponse["summary"];
+      businesses: MyAccountBusinessItem[];
+      orders: MyAccountOrderItem[];
+    };
 
 export interface BakiCustomerRow {
   id: string; name: string; phone: string | null; location: string | null;

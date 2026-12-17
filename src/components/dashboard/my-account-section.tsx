@@ -2,14 +2,96 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { Calculator } from "@/components/ui/calculator";
-import { bakiService } from "@/lib/api/project-api";
+import { bakiService, type MyAccountOrderItem } from "@/lib/api/project-api";
+import { useAuth } from "@/lib/auth/auth-context";
 import { routes } from "@/lib/constants/routes";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils/cn";
+
+type PeriodKey = "day" | "month" | "year";
+const INACTIVE_ORDER_STATUSES = new Set(["rejected", "cancelled", "failed"]);
+
+function periodStartMs(period: PeriodKey): number {
+  const now = new Date();
+  if (period === "day") return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (period === "month") return new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  return new Date(now.getFullYear(), 0, 1).getTime();
+}
+
+function readResetAfter(userId: string | undefined, period: PeriodKey): number {
+  if (typeof window === "undefined" || !userId) return 0;
+  const raw = Number(window.localStorage.getItem(`bk_my_account_reset:${userId}:${period}`) || 0);
+  const start = periodStartMs(period);
+  return Number.isFinite(raw) && raw >= start ? raw : 0;
+}
+
+export function PeriodSpendCards({
+  orders,
+  allTimeSpent,
+}: {
+  orders: MyAccountOrderItem[];
+  allTimeSpent: number;
+}) {
+  const { t, formatNumber } = useLanguage();
+  const c = t.compareBuy;
+  const { user } = useAuth();
+  const [, setTick] = useState(0);
+
+  const active = useMemo(
+    () => orders.filter((o) => !INACTIVE_ORDER_STATUSES.has(o.status)),
+    [orders],
+  );
+
+  const sumFor = (period: PeriodKey) => {
+    const cutoff = Math.max(periodStartMs(period), readResetAfter(user?.id, period));
+    return active.reduce((sum, o) => {
+      const ts = new Date(o.createdAt).getTime();
+      return ts >= cutoff ? sum + o.totalPrice : sum;
+    }, 0);
+  };
+
+  const resetPeriod = (period: PeriodKey) => {
+    if (typeof window === "undefined" || !user?.id) return;
+    window.localStorage.setItem(`bk_my_account_reset:${user.id}:${period}`, String(Date.now()));
+    setTick((n) => n + 1);
+  };
+
+  const cards: Array<{ key: PeriodKey; label: string; amount: number }> = [
+    { key: "day", label: c.myAccountTodaySpent, amount: sumFor("day") },
+    { key: "month", label: c.myAccountMonthSpent, amount: sumFor("month") },
+    { key: "year", label: c.myAccountYearSpent, amount: sumFor("year") },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {cards.map((card) => (
+        <div
+          key={card.key}
+          className="flex flex-col justify-between rounded-lg border border-emerald-900/10 bg-white px-3 py-2.5 text-center shadow-sm"
+        >
+          <span className="block text-xs font-bold text-stone-600">{card.label}</span>
+          <span className="my-1 block text-lg font-extrabold text-emerald-800">৳{formatNumber(card.amount)}</span>
+          <button
+            type="button"
+            onClick={() => resetPeriod(card.key)}
+            className="mx-auto rounded border border-stone-200 bg-stone-50 px-2 py-0.5 text-[11px] font-bold text-stone-600 transition hover:bg-rose-50 hover:text-rose-700"
+          >
+            {c.myAccountResetPeriod}
+          </button>
+        </div>
+      ))}
+      <div className="flex flex-col justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 text-center shadow-sm">
+        <span className="block text-xs font-bold text-emerald-800">{c.myAccountAllTimeSpent}</span>
+        <span className="mt-1 block text-lg font-extrabold text-emerald-900">৳{formatNumber(allTimeSpent)}</span>
+      </div>
+    </div>
+  );
+}
 
 /**
  * ক্রেতার "আমার হিসাব" (buyer ledger):
@@ -94,23 +176,31 @@ export function MyAccountSection() {
 
       {data?.summary ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <span className="rounded-lg bg-emerald-50 px-3 py-3 text-center text-emerald-800">
+          <Link href={routes.dashboardDetails("myAccount", "summary-spent")}
+            className="cursor-pointer rounded-lg bg-emerald-50 px-3 py-3 text-center text-emerald-800 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-100/70 hover:shadow-md active:scale-95">
             <span className="block text-xs font-bold">{c.myAccountSpent}</span>
             <span className="block text-xl font-extrabold">৳{formatNumber(data.summary.totalSpent)}</span>
-          </span>
-          <span className="rounded-lg bg-amber-50 px-3 py-3 text-center text-amber-800">
+          </Link>
+          <Link href={routes.dashboardDetails("myAccount", "summary-orders")}
+            className="cursor-pointer rounded-lg bg-amber-50 px-3 py-3 text-center text-amber-800 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-amber-100/70 hover:shadow-md active:scale-95">
             <span className="block text-xs font-bold">{c.myAccountOrdersCount}</span>
             <span className="block text-xl font-extrabold">{formatNumber(data.summary.totalOrders)}</span>
-          </span>
-          <span className="rounded-lg bg-rose-50 px-3 py-3 text-center text-rose-800">
+          </Link>
+          <Link href={routes.dashboardDetails("myAccount", "summary-due")}
+            className="cursor-pointer rounded-lg bg-rose-50 px-3 py-3 text-center text-rose-800 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-rose-100/70 hover:shadow-md active:scale-95">
             <span className="block text-xs font-bold">{c.myAccountDueToShops}</span>
             <span className="block text-xl font-extrabold">৳{formatNumber(data.summary.totalDueToShops)}</span>
-          </span>
-          <span className="rounded-lg bg-teal-50 px-3 py-3 text-center text-teal-800">
+          </Link>
+          <Link href={routes.dashboardDetails("myAccount", "summary-receivable")}
+            className="cursor-pointer rounded-lg bg-teal-50 px-3 py-3 text-center text-teal-800 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-teal-100/70 hover:shadow-md active:scale-95">
             <span className="block text-xs font-bold">{c.myAccountReceivable}</span>
             <span className="block text-xl font-extrabold">৳{formatNumber(data.summary.totalReceivableFromShops)}</span>
-          </span>
+          </Link>
         </div>
+      ) : null}
+
+      {data?.summary ? (
+        <PeriodSpendCards orders={data.orders} allTimeSpent={data.summary.totalSpent} />
       ) : null}
 
       <div className="flex flex-wrap gap-2">
@@ -134,9 +224,9 @@ export function MyAccountSection() {
         </label>
       </div>
 
-      {query.isLoading ? (
+      {query.isLoading && !data ? (
         <p className="py-10 text-center text-stone-600">{t.common.loading}</p>
-      ) : query.isError ? (
+      ) : query.isError && !data ? (
         <div className="rounded-lg border-2 border-dashed border-rose-200 bg-rose-50/50 px-4 py-10 text-center">
           <p className="font-semibold text-rose-700">{c.detailsError}</p>
           <button
