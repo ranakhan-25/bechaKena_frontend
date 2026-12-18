@@ -14,6 +14,7 @@ import { GalleryViewer } from "@/components/shop/gallery-viewer";
 import { PriceWithHistory } from "@/components/shop/item-details";
 import { Calculator } from "@/components/ui/calculator";
 import { CentreModal } from "@/components/ui/centre-modal";
+import { MultiImageUpload } from "@/components/ui/multi-image-upload";
 import {
   adminService, bakiService, complaintsService, creditorService,
   employeeService, expenseService, orderService, productEditService, publicService, saleService,
@@ -266,6 +267,7 @@ function ProductDetails({ id }: { id: string }) {
   const [lockModal, setLockModal] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", category: "", description: "", retailPrice: "", stockQuantity: "", videoUrl: "" });
+  const [editImages, setEditImages] = useState<File[]>([]);
   const query = useQuery({
     queryKey: ["my-product-details", id],
     queryFn: () => publicService.myProductDetails(id),
@@ -344,6 +346,7 @@ function ProductDetails({ id }: { id: string }) {
                       stockQuantity: String(d.stockQuantity ?? "0"),
                       videoUrl: String(d.videoUrl ?? ""),
                     });
+                    setEditImages([]);
                     setEditOpen(!editOpen);
                   }}>
                   ✏️ {c.editProduct}
@@ -378,6 +381,10 @@ function ProductDetails({ id }: { id: string }) {
                     const files = fd.getAll(key).filter((v): v is File => v instanceof File && v.size > 0);
                     fd.delete(key);
                     for (const f of files) fd.append(key, f);
+                  }
+                  if (editImages.length > 0) {
+                    fd.delete("images");
+                    for (const f of editImages) fd.append("images", f);
                   }
                   try {
                     await productEditService.update(id, fd);
@@ -415,7 +422,17 @@ function ProductDetails({ id }: { id: string }) {
                   <input type="datetime-local" name="offerEndsAt" className={inputClass}
                     aria-label={c.offerEnds} />
                 </div>
-                <input type="file" name="images" accept="image/*" multiple className="text-sm" />
+                <MultiImageUpload
+                  id="edit-product-images"
+                  label={t.createForms.productImages}
+                  hint={t.createForms.productImagesHint}
+                  chooseLabel={t.createForms.chooseProductImage}
+                  addMoreLabel={t.createForms.addAnotherImage}
+                  removeLabel={t.authForm.removePhoto}
+                  coverLabel={t.createForms.coverImage}
+                  value={editImages}
+                  onChange={setEditImages}
+                />
                 <input type="file" name="video" accept="video/*" className="text-sm" />
                 <button type="submit" className={btnClass}>{t.adminManage.save}</button>
               </form>
