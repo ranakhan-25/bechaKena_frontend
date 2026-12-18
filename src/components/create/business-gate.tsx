@@ -38,9 +38,14 @@ export type GateBlockedReason = "loggedOut" | "wrongRole" | "noPermission";
 
 export function useBusinessGate(kind?: CreateKind) {
   const { user, isLoading } = useAuth();
-  const isBusinessOwner = user?.role === ROLES.SHOPKEEPER;
+  const isBusinessOwner =
+    user?.role === ROLES.SHOPKEEPER ||
+    (kind === "product" && user?.role === ROLES.ADMIN);
   const requiredPermission = kind ? createPermissionByKind[kind] : undefined;
-  const hasRequiredPermission = !requiredPermission || hasPermission(user, requiredPermission);
+  const hasRequiredPermission =
+    !requiredPermission ||
+    (kind === "product" && user?.role === ROLES.ADMIN) ||
+    hasPermission(user, requiredPermission);
   const blockedReason: GateBlockedReason | null = isLoading
     ? null
     : !user

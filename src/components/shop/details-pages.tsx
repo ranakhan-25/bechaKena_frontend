@@ -207,7 +207,7 @@ export function ProductDetailsPage({ id }: { id: string }) {
   const wishlistQuery = useQuery({
     queryKey: ["my-wishlist"],
     queryFn: () => publicService.myWishlistIds(),
-    enabled: user?.role === "CUSTOMER",
+    enabled: Boolean(user),
     retry: false,
   });
   const wishlisted = wishlistOverride
@@ -352,7 +352,7 @@ export function ProductDetailsPage({ id }: { id: string }) {
                   aria-pressed={wishlisted}
                   disabled={toggleWishlist.isPending}
                   onClick={() => {
-                    if (!user || user.role !== "CUSTOMER") {
+                    if (!user) {
                       setMessage(c.loginForWishlist);
                       return;
                     }
@@ -425,7 +425,7 @@ export function ProductDetailsPage({ id }: { id: string }) {
                 ) : !checkout ? (
                   <button type="button"
                     onClick={() => {
-                      if (!user || user.role !== "CUSTOMER") {
+                      if (!user) {
                         setLoginPrompt(true);
                         return;
                       }
@@ -562,7 +562,7 @@ export function ProductDetailsPage({ id }: { id: string }) {
           </span>
           <button type="button" disabled={stock <= 0}
             onClick={() => {
-              if (!user || user.role !== "CUSTOMER") {
+              if (!user) {
                 setLoginPrompt(true);
                 return;
               }
