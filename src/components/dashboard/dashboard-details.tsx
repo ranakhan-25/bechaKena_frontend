@@ -265,7 +265,7 @@ function ProductDetails({ id }: { id: string }) {
   const [editOpen, setEditOpen] = useState(false);
   const [lockModal, setLockModal] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", category: "", description: "", retailPrice: "", videoUrl: "" });
+  const [form, setForm] = useState({ name: "", category: "", description: "", retailPrice: "", stockQuantity: "", videoUrl: "" });
   const query = useQuery({
     queryKey: ["my-product-details", id],
     queryFn: () => publicService.myProductDetails(id),
@@ -341,6 +341,7 @@ function ProductDetails({ id }: { id: string }) {
                       name: String(d.name ?? ""), category: String(d.category ?? ""),
                       description: String(d.description ?? ""),
                       retailPrice: String(d.retailPrice ?? ""),
+                      stockQuantity: String(d.stockQuantity ?? "0"),
                       videoUrl: String(d.videoUrl ?? ""),
                     });
                     setEditOpen(!editOpen);
@@ -371,7 +372,13 @@ function ProductDetails({ id }: { id: string }) {
                   fd.set("name", form.name); fd.set("category", form.category);
                   fd.set("description", form.description);
                   fd.set("retailPrice", form.retailPrice);
+                  fd.set("stockQuantity", form.stockQuantity);
                   fd.set("videoUrl", form.videoUrl);
+                  for (const key of ["images", "video"]) {
+                    const files = fd.getAll(key).filter((v): v is File => v instanceof File && v.size > 0);
+                    fd.delete(key);
+                    for (const f of files) fd.append(key, f);
+                  }
                   try {
                     await productEditService.update(id, fd);
                     setEditOpen(false);
@@ -383,12 +390,15 @@ function ProductDetails({ id }: { id: string }) {
                 }}>
                 <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
                   className={inputClass} aria-label={t.adminManage.name} />
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="grid gap-2.5 sm:grid-cols-3">
                   <input required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className={inputClass} aria-label={c.category} />
                   <input required type="number" min="0" value={form.retailPrice}
                     onChange={(e) => setForm({ ...form, retailPrice: e.target.value })}
                     className={inputClass} aria-label={c.price} />
+                  <input required type="number" min="0" value={form.stockQuantity}
+                    onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })}
+                    className={inputClass} aria-label={c.stock} />
                 </div>
                 <textarea value={form.description} rows={3}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}

@@ -367,6 +367,14 @@ export function ProductDetailsPage({ id }: { id: string }) {
                 >
                   {wishlisted ? "♥" : "♡"} {wishlisted ? c.removeWishlist : c.addWishlist}
                 </button>
+                {user && (user.role === "ADMIN" || ((user.role === "SHOPKEEPER" || user.role === "EMPLOYEE") && details.status !== "active")) ? (
+                  <Link
+                    href={routes.dashboardDetails("products", id)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-emerald-700/20 bg-emerald-50 px-3 text-sm font-bold text-emerald-800 shadow-sm transition hover:bg-emerald-100 active:scale-95"
+                  >
+                    ✏️ {c.editProduct}
+                  </Link>
+                ) : null}
               </div>
 
               <div className="mt-5 space-y-4 rounded-lg border border-emerald-100 bg-emerald-50/50 p-3 sm:p-4">

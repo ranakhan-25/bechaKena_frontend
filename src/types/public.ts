@@ -54,7 +54,7 @@ export interface ProductSearchItem {
 }
 
 export interface ProductDetails {
-  id: string; name: string; price: number;
+  id: string; name: string; price: number; status?: string;
   retailPrice: number; wholesalePrice: number;
   category: string; description: string; stockQuantity: number;
   images: string[]; imageUrl: string | null;
