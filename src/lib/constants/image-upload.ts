@@ -8,8 +8,8 @@ export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as
 /** Value for <input type="file" accept>. */
 export const IMAGE_ACCEPT = ACCEPTED_IMAGE_TYPES.join(",");
 
-/** Maximum image size: 5 MB. */
-export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+/** Maximum image size: 25 MB. */
+export const MAX_IMAGE_SIZE_BYTES = 25 * 1024 * 1024;
 
 export function isAcceptedImageType(file: File): boolean {
   return (ACCEPTED_IMAGE_TYPES as readonly string[]).includes(file.type);
